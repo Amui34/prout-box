@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFD23F">
+<meta name="apple-itunes-app" content="app-id=6827309393"><!-- version web ouverte sur iPhone : bandeau vers l'App Store -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Prout Box</title>
 <style>body{margin:0}[hidden]{display:none!important}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -82,6 +86,7 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; 
 .name { flex: 1; min-width: 0; text-align: center; }
 .name b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .5px; line-height: 1.1; padding-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name b.long { font-size: 17px; line-height: 1.15; white-space: normal; } /* nom de prout long (jusqu'à 24 caractères) : deux lignes */
+.name .acts { display: flex; justify-content: center; gap: 6px; }
 .name button { background: none; border: none; padding: 4px 8px; font: 800 13px var(--body); color: var(--ink); text-decoration: underline; cursor: pointer; min-height: 32px; }
 .name .tag { display: block; font-family: var(--pixel); font-size: 9px; line-height: 1.6; color: var(--ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 6px 1px; margin: 4px auto 0; width: max-content; max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -117,6 +122,7 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; 
 }
 .pxbtn.dim { color: #9AA; border-color: #9AA; box-shadow: 4px 4px 0 #445; text-shadow: none; }
 .pxbtn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--neon); }
+.pxbtn:disabled { opacity: .35; cursor: default; }
 .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: auto; padding-top: 18px; }
 
 .bigscore { font-size: 34px; line-height: 1; color: #fff; text-shadow: 0 0 12px var(--phosphor), 0 0 24px var(--phosphor); margin: 6px 0 12px; letter-spacing: 2px; }
@@ -132,6 +138,8 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; 
 .fun { font-size: 8px; line-height: 2; color: #9FF; text-align: center; margin: 10px 0 14px; text-shadow: 0 0 6px rgba(153,255,255,.5); }
 .total { font-size: 10px; color: #fff; margin-top: 6px; }
 #nameIn { text-align: center; margin: 10px 0 0; }
+/* partager : aperçu de la vidéo en cours de fabrication */
+#shareCanvas { width: min(56vw, 30vh); aspect-ratio: 9 / 16; border: 3px solid var(--phosphor); box-shadow: 4px 4px 0 var(--neon); background: #FFD23F; margin: 6px 0 4px; }
 /* le nom du prout : trois propositions à toucher, ou ce qu'on veut dans le champ */
 .lab { font-size: 10px; color: var(--gold); margin-top: 14px !important; }
 .ideas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 340px; margin: 10px 0 0; }
@@ -421,7 +429,7 @@ button:active { transform: scale(.96); }
     <div class="name">
       <b id="soundName">La Trompette</b>
       <span class="tag" id="tag" hidden></span>
-      <button id="delBtn" type="button" hidden>Supprimer</button>
+      <span class="acts"><button id="shareBtn" type="button" hidden>Partager</button><button id="delBtn" type="button" hidden>Supprimer</button></span>
     </div>
     <button class="arrow" id="next" type="button" aria-label="Prout suivant">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
@@ -494,6 +502,18 @@ button:active { transform: scale(.96); }
   <p>TON PROUT CONCOURT DANS CE PAYS</p>
   <div class="clist" id="clist"></div>
   <div class="row"><button class="pxbtn dim" id="countryClose" type="button">Retour</button></div>
+</div>
+
+<!-- Retro screen : share one of my prouts as a short vertical video -->
+<div class="screen" id="shareScreen" hidden role="dialog" aria-label="Partager ton prout">
+  <h2>PARTAGER</h2>
+  <p id="shareText">CRÉATION DE LA VIDÉO…</p>
+  <canvas id="shareCanvas" width="720" height="1280" aria-hidden="true"></canvas>
+  <p class="status" id="shareStatus"></p>
+  <div class="row">
+    <button class="pxbtn" id="shareGo" type="button" disabled>Envoyer</button>
+    <button class="pxbtn dim" id="shareClose" type="button">Retour</button>
+  </div>
 </div>
 
 <!-- Retro screen 5: my groups -->
@@ -796,7 +816,7 @@ button:active { transform: scale(.96); }
     var c = current();
     $('soundName').textContent = c.kind === 'preset' ? T(c.name) : c.name;
     $('soundName').classList.toggle('long', $('soundName').textContent.length > 13);
-    $('delBtn').hidden = c.kind !== 'rec';
+    $('delBtn').hidden = c.kind !== 'rec'; $('shareBtn').hidden = c.kind !== 'rec';
     var hasScore = c.kind === 'rec' && c.rec.score != null;
     $('tag').hidden = !hasScore;
     if (hasScore) $('tag').textContent = pad6(c.rec.score) + ' PTS · ' + (c.rec.title ? c.rec.name : T((c.rec.stats && c.rec.stats.species) || '???')); // prout baptisé : le nom en gros, l'auteur ici
@@ -906,7 +926,7 @@ button:active { transform: scale(.96); }
         if (!blob.size) return;
         var r = { id: String(Date.now()), name: '', blob: blob, created: Date.now() };
         note(T('Analyse du prout…'));
-        analyzeBlob(blob).catch(function () { return { score: 1500, loud: .3, dur: .3, peak: .3, bursts: 1 }; })
+        portableBlob(blob).then(function (pb) { r.blob = pb; return analyzeBlob(pb); }).catch(function () { return { score: 1500, loud: .3, dur: .3, peak: .3, bursts: 1 }; })
           .then(function (st) { r.stats = st; r.score = st.score; note(''); openScore(r); });
       };
       recording = true; recStart = Date.now(); note('');
@@ -919,6 +939,20 @@ button:active { transform: scale(.96); }
     });
   }
   function stopRec() { if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop(); }
+  // Version web : Firefox et les vieux Chrome d'Android enregistrent en WebM / Ogg, que tous les iPhone ne savent pas
+  // relire (galerie de groupe, classement). On garde alors un WAV mono 22 kHz (6 s = 265 Ko, sous la limite de 400 Ko).
+  function portableBlob(blob) {
+    if (/mp4|m4a|aac|wav/.test(blob.type)) return Promise.resolve(blob);
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return Promise.resolve(blob);
+    return blob.arrayBuffer().then(function (ab) {
+      var oc = new OAC(1, 2, 22050);
+      return new Promise(function (res, rej) { var q = oc.decodeAudioData(ab, res, rej); if (q && q.then) q.then(res, rej); });
+    }).then(function (buf) {
+      var oc = new OAC(1, Math.max(1, Math.ceil(buf.duration * 22050)), 22050), src = oc.createBufferSource();
+      src.buffer = buf; src.connect(oc.destination); src.start();
+      return oc.startRendering();
+    }).then(wavBlob).catch(function () { return blob; });
+  }
   $('recBtn').addEventListener('click', function () { recording ? stopRec() : startRec(); });
 
   // ================= the prout-o-meter: a score out of 10 000 =================
@@ -1062,7 +1096,7 @@ button:active { transform: scale(.96); }
   // ================= retro screens =================
   var screenOpen = false;
   function openScreen(id) { screenOpen = true; $(id).hidden = false; }
-  function closeScreens() { screenOpen = false; ['scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen'].forEach(function (id) { $(id).hidden = true; }); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
@@ -1071,7 +1105,8 @@ button:active { transform: scale(.96); }
     groupsScreen: function () { closeScreens(); },
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
-    medalsScreen: function () { closeScreens(); }
+    medalsScreen: function () { closeScreens(); },
+    shareScreen: function () { closeShare(); }
   };
   Object.keys(BACK).forEach(function (id) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'back'; b.textContent = '‹'; b.setAttribute('aria-label', T('Retour'));
@@ -1345,7 +1380,7 @@ button:active { transform: scale(.96); }
     publish(r).then(function () {
       pubRec = null; closeScreens(); jingle();
       exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
-      note(withMedal(T('Envoyé ! Il apparaîtra dans le TOP PROUTS {0} après un contrôle rapide', flag(country))));
+      note(withMedal(T('En ligne ! Ton prout est dans le TOP PROUTS {0}', flag(country))));
       boardTab = 'mine'; openBoard();
     }).catch(function (e) { $('pubOk').disabled = false; $('pubStatus').textContent = friendly(e); });
   });
@@ -1575,6 +1610,112 @@ button:active { transform: scale(.96); }
   $('skinBtn').addEventListener('click', function () { skin = skin === 'can' ? 'cushion' : 'can'; try { localStorage.setItem('proutbox.skin', skin); } catch (e) {} applySkin(); blip(skin === 'can' ? 700 : 500, .08); if (skin === 'cushion' && !X.cushion) exploit({ cushion: true }); });
   applySkin();
 
+  // ================= partager un de ses prouts : une petite vidéo verticale (boîte, nom, score, le son) =================
+  // La vidéo est filmée en direct sur un canvas 720 × 1280 (MediaRecorder sur canvas.captureStream + la piste audio du
+  // moteur), puis envoyée par la feuille de partage du téléphone (navigator.share avec un fichier). Le partage doit
+  // partir d'un toucher : d'où le bouton « Envoyer » une fois la vidéo prête. Sans vidéo possible : le son, sinon le texte.
+  var shareFile = null, shareSeq = 0, shareMsg = '';
+  function skinPicture() {
+    return new Promise(function (res) {
+      var svg = (skin === 'cushion' ? $('skinCushion') : $('skinCan')).cloneNode(true), label = null, t = svg.querySelector('text');
+      if (t) { label = { x: +t.getAttribute('x'), y: +t.getAttribute('y'), size: +t.getAttribute('font-size'), fill: t.getAttribute('fill'), text: t.textContent.trim() }; t.remove(); } // le texte est redessiné sur le canvas (la police n'existe pas dans une image SVG)
+      svg.removeAttribute('style'); svg.removeAttribute('id'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '480'); svg.setAttribute('height', '680');
+      var img = new Image();
+      img.onload = function () { res({ img: img, label: label }); }; img.onerror = function () { res({ img: null, label: label }); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    });
+  }
+  function fitText(g, text, font, max, size) { do { g.font = '400 ' + size + 'px ' + font; size -= 2; } while (g.measureText(text).width > max && size > 14); }
+  function drawShare(g, pic, r, t, t0, dur) { // t : secondes depuis le début ; le prout sonne de t0 à t0 + dur
+    var W = 720, H = 1280, on = t >= t0 && t < t0 + dur, k = Math.max(0, Math.min(1, (t - t0) / Math.max(.6, dur)));
+    g.fillStyle = on ? '#8BD450' : '#FFD23F'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(42,27,18,.06)'; for (var y = 60; y < H - 190; y += 120) for (var x = (y / 120 % 2) * 60 + 30; x < W; x += 120) { g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill(); }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.fillStyle = '#2A1B12'; g.font = '400 70px "Luckiest Guy", "Arial Black", sans-serif'; g.fillText('PROUT BOX', W / 2, 120);
+    // la boîte, qui tremble pendant le son
+    g.save(); g.translate(W / 2, 470);
+    if (on) { g.rotate(Math.sin(t * 46) * .05); g.translate(Math.sin(t * 61) * 5, 0); }
+    g.fillStyle = 'rgba(42,27,18,.18)'; g.beginPath(); g.ellipse(0, 300, 170, 22, 0, 0, 6.3); g.fill();
+    if (pic.img) g.drawImage(pic.img, -212, -300, 424, 600);
+    if (pic.label) { var q = 424 / 240; g.font = '400 ' + Math.round(pic.label.size * q) + 'px "Luckiest Guy", "Arial Black", sans-serif'; g.lineWidth = 5 * q; g.strokeStyle = '#2A1B12'; g.strokeText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); g.fillStyle = pic.label.fill || '#FF5A3C'; g.fillText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); }
+    g.restore();
+    if (on) { // la bulle
+      g.save(); g.translate(545, 250); g.rotate(.12); g.fillStyle = '#fff'; g.strokeStyle = '#2A1B12'; g.lineWidth = 8; g.beginPath();
+      for (var i = 0; i < 28; i++) { var a = i / 28 * 6.2832, rr = i % 2 ? 96 : 138; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr * 1.15, Math.sin(a) * rr); }
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#FF5A3C'; var lines = T('PROUT\nMAISON !').split('\n'); g.font = '400 40px "Luckiest Guy", "Arial Black", sans-serif';
+      lines.forEach(function (l, j) { g.fillText(l, 0, (j - (lines.length - 1) / 2) * 42 + 14); }); g.restore();
+    }
+    // le nom du prout, son auteur, le score qui monte
+    var name = r.title ? T(r.title) : T((r.stats && r.stats.species) || 'PROUT MAISON');
+    g.fillStyle = '#2A1B12'; fitText(g, name, '"Luckiest Guy", "Arial Black", sans-serif', 660, 64); g.fillText(name, W / 2, 880);
+    g.font = '400 22px "Press Start 2P", monospace'; g.fillText(T('PAR {0}', r.name || '???'), W / 2, 930);
+    g.fillStyle = '#FF5A3C'; g.font = '400 46px "Press Start 2P", monospace'; g.fillText(T('{0} PTS', pad6((r.score || 0) * (t < t0 ? 0 : 1 - Math.pow(1 - k, 3)))), W / 2, 1010);
+    if (r.title && r.stats && r.stats.species && t > t0 + .3) { g.fillStyle = '#2A1B12'; g.font = '400 18px "Press Start 2P", monospace'; g.fillText(T(r.stats.species), W / 2, 1052); }
+    // le bandeau
+    g.fillStyle = '#2A1B12'; g.fillRect(0, H - 170, W, 170);
+    g.fillStyle = '#FFE600'; g.font = '400 24px "Press Start 2P", monospace'; g.fillText(T('FAIS MIEUX SUR PROUT BOX'), W / 2, H - 100);
+    g.fillStyle = '#39FF14'; g.font = '400 26px "Press Start 2P", monospace'; g.fillText('proutbox.com', W / 2, H - 50);
+  }
+  function openShare(r) {
+    if (!unlockAudio()) return;
+    var seq = ++shareSeq, cv = $('shareCanvas'), g = cv.getContext('2d');
+    shareFile = null; $('shareGo').disabled = true; $('shareStatus').textContent = '';
+    shareMsg = T('{0} : {1} points au Prout-o-mètre. Fais mieux sur Prout Box !', r.title ? T(r.title) : (r.name || 'PROUT'), Math.round(r.score || 0)) + ' https://proutbox.com';
+    closeScreens(); openScreen('shareScreen');
+    var video = !!(window.MediaRecorder && cv.captureStream && ctx.createMediaStreamDestination);
+    $('shareText').textContent = video ? T('CRÉATION DE LA VIDÉO…') : T('PRÉPARATION…');
+    var audioOnly = function () { // pas de vidéo possible ici : on envoie le son
+      if (seq !== shareSeq) return;
+      var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /wav/.test(r.blob.type) ? 'wav' : /webm/.test(r.blob.type) ? 'webm' : 'ogg';
+      try { shareFile = new File([r.blob], 'prout-box.' + ext, { type: r.blob.type || 'audio/mp4' }); } catch (e) { shareFile = null; }
+      $('shareText').textContent = T('TON PROUT EST PRÊT !'); $('shareGo').disabled = false;
+    };
+    Promise.all([skinPicture(), r.buffer ? Promise.resolve(r.buffer) : decodeBlob(r.blob).then(function (b) { r.buffer = b; return b; })]).then(function (res) {
+      if (seq !== shareSeq) return;
+      var pic = res[0], buf = res[1], t0 = .5, dur = buf.duration, total = Math.max(4, t0 + dur + 1.6);
+      drawShare(g, pic, r, 0, t0, dur);
+      if (!video) { audioOnly(); return; }
+      var types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      var type = types.filter(function (x) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x); })[0];
+      var dest = ctx.createMediaStreamDestination(), stream = cv.captureStream(30), parts = [], rec;
+      dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+      try { rec = type ? new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 }) : new MediaRecorder(stream); } catch (e) { audioOnly(); return; }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (seq !== shareSeq) return;
+        var mime = (rec.mimeType || type || 'video/mp4').split(';')[0], blob = new Blob(parts, { type: mime });
+        if (blob.size < 2000) { audioOnly(); return; }
+        try { shareFile = new File([blob], 'prout-box.' + (/mp4/.test(mime) ? 'mp4' : 'webm'), { type: mime }); } catch (e) { audioOnly(); return; }
+        $('shareText').textContent = T('TA VIDÉO EST PRÊTE !'); $('shareGo').disabled = false; jingle();
+      };
+      keepAudio(total + 1);
+      var src = ctx.createBufferSource(), gain = ctx.createGain(), heard = ctx.createGain(); src.buffer = buf; gain.gain.value = 1; heard.gain.value = .55;
+      src.connect(gain); gain.connect(dest); src.connect(heard); heard.connect(master);
+      var start = performance.now(); rec.start(); src.start(ctx.currentTime + t0);
+      (function frame(now) {
+        var t = (now - start) / 1000;
+        if (seq !== shareSeq) { try { src.stop(); } catch (e) {} if (rec.state !== 'inactive') rec.stop(); return; }
+        drawShare(g, pic, r, t, t0, dur);
+        if (t < total) requestAnimationFrame(frame); else if (rec.state !== 'inactive') rec.stop();
+      })(start);
+    }).catch(function () { if (seq === shareSeq) audioOnly(); });
+  }
+  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); }
+  $('shareBtn').addEventListener('click', function () { var c = current(); if (c.kind === 'rec') openShare(c.rec); });
+  $('shareClose').addEventListener('click', closeShare);
+  $('shareGo').addEventListener('click', function () {
+    var data = { text: shareMsg };
+    if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) data.files = [shareFile];
+    if (navigator.share) {
+      navigator.share(data).then(function () { $('shareStatus').textContent = T('ENVOYÉ !'); }).catch(function (e) { if (e && e.name !== 'AbortError') $('shareStatus').textContent = T('PARTAGE IMPOSSIBLE SUR CET APPAREIL'); });
+    } else if (shareFile) { // ordinateur : on télécharge le fichier
+      var a = document.createElement('a'); a.href = URL.createObjectURL(shareFile); a.download = shareFile.name; document.body.appendChild(a); a.click(); a.remove();
+      $('shareStatus').textContent = T('VIDÉO ENREGISTRÉE DANS TES TÉLÉCHARGEMENTS');
+    } else $('shareStatus').textContent = T('PARTAGE IMPOSSIBLE SUR CET APPAREIL');
+  });
+
   // ================= groups: friends, a private gallery, challenges =================
   var recContext = null; // set by a challenge: {group, kind:'jour'|'imitation', theme?, target?}
   var THEMES = ['LE PLUS DISCRET', 'FAÇON TROMPETTE', 'LE PLUS LONG', 'LE PLUS MOUILLÉ', 'EN RAFALE', 'LE PLUS GRINÇANT', 'LE PLUS TIMIDE', 'UN PROUT DE DINOSAURE', 'LE PROUT DU MATIN', 'LE PROUT DE MAMIE', 'UN PROUT ÉLÉGANT', 'LE PROUT QUI S’EXCUSE', 'LE PROUT SURPRISE', 'FAÇON MOTEUR', 'LE PROUT SOUS LA COUETTE', 'LE PROUT DE ROBOT', 'EN TROIS TEMPS', 'LE PLUS AIGU'];
@@ -1653,7 +1794,7 @@ button:active { transform: scale(.96); }
     closeScreens(); openScreen('groupScreen'); loadGroup();
   }
   $('gCode').addEventListener('click', function () {
-    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', curGroup.name, curGroup.code) + ' https://apps.apple.com/app/id6827309393';
+    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', curGroup.name, curGroup.code) + ' https://proutbox.com';
     if (navigator.share) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { gStatus(T('CODE COPIÉ !')); }, function () {});
   });

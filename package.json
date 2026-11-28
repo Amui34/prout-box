@@ -8,7 +8,8 @@
     "assets": "capacitor-assets generate --ios --iconBackgroundColor '#FFD23F' --splashBackgroundColor '#FFD23F'",
     "sync:ios": "cap copy ios",
     "open:ios": "cap open ios",
-    "serve": "python3 -m http.server 4817 --directory www"
+    "serve": "python3 -m http.server 4817 --directory www",
+    "sync:web": "node scripts/sync-web.mjs"
   },
   "keywords": [
     "prout",

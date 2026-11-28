@@ -31,7 +31,7 @@ try {
     if (pct(s.db_bytes, 500 * 1048576) >= 70 || pct(s.storage_bytes, 1024 * 1048576) >= 70) console.log('⚠ PLUS DE 70 % DE L’OFFRE GRATUITE : prévoir le passage à l’offre payante ou un ménage');
   }
   const q = await rpc('admin_queue', { p_token: token });
-  if (!q.length) console.log('file vide, rien à juger (le robot scripts/moderate.mjs trie toutes les 10 minutes).');
+  if (!q.length) console.log('rien à juger (tout est publié d'office, le robot réécoute après coup ; seuls les prouts signalés arrivent ici).');
   for (const p of q) {
     const d = new Date(p.created_at);
     console.log(`- ${p.initials} ${p.country}${p.city ? ' · ' + p.city : ''} · ${p.species || '?'} · score ${p.jury} · ${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${p.votes} vote(s)${p.reports ? ' · ⚠ ' + p.reports + ' signalement(s)' : ''}${p.approved ? ' · en ligne' : ' · EN ATTENTE'}${p.hidden ? ' · masqué' : ''}`);

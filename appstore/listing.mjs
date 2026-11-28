@@ -24,20 +24,15 @@ MISSIONS, MÉDAILLES ET TITRES
 27 médailles à décrocher (Prout d'or, Marathonien, Fin nez, Chef de bande…), 12 médailles mystères à deviner grâce à un indice, et des titres qui montent avec tes exploits, d'Apprenti péteur à Légende du slip. Les 1000 premiers joueurs reçoivent la médaille Pionnier.
 
 LE CLASSEMENT MONDIAL
-Choisis ton nom et publie ton prout dans le classement de ton pays ou du monde entier : tout le monde l'écoute et le note de 1 à 5. Chaque publication est contrôlée avant d'apparaître, les voix sont refusées, et tu peux retirer la tienne quand tu veux.
+Choisis ton nom et publie ton prout dans le classement de ton pays ou du monde entier : tout le monde l'écoute et le note de 1 à 5. Ton prout apparaît tout de suite dans le classement. L'app refuse de publier ce qui ressemble clairement à une voix, un contrôle automatique réécoute ensuite chaque enregistrement et retire les voix, chaque prout peut être signalé en un geste, et tu peux retirer le tien quand tu veux.
 
 LA BOÎTE
 Et pour s'échauffer : retourne ton téléphone, ça prout. Six prouts classiques synthétisés en direct, en canette ou en coussin péteur.
 
 En français, en anglais et en espagnol. Aucun compte, aucune pub, 100 % gratuit. Bon prout !`,
-  whatsNew: `• Prout Box parle maintenant français, anglais et espagnol, et le classement accueille tous les pays du monde.
-• Les mini-jeux entre potes ont enfin leur écran : Qui a pété ?, Le prout du jour et L'imitateur, chacun sur sa grande carte.
-• Choisis ton nom (fini les 3 initiales) et baptise ton prout : trois propositions sur mesure, ou le nom que tu veux.
-• Missions avec barres de progression, 27 médailles, 12 médailles mystères et des titres à gravir.
-• Les 1000 premiers joueurs reçoivent la médaille Pionnier.
-• Un coussin péteur tout neuf.
-• Un classement plus vivant, avec de vrais enregistrements d'archives pour lancer la partie et un contrôle automatique qui écarte les voix.
-• Corrections : l'app ne reste plus affichée comme un lecteur de musique sur l'écran verrouillé, le clavier ne zoome plus l'écran.`
+  whatsNew: `• Partage ton prout : une petite vidéo avec ta boîte, le nom de ton prout et ton score, prête à envoyer à tes potes.
+• Ton prout est en ligne tout de suite dans le TOP PROUTS, sans attendre.
+• Les invitations de groupe renvoient vers proutbox.com.`
 };
 
 const en = {
@@ -60,20 +55,15 @@ MISSIONS, MEDALS AND TITLES
 27 medals to earn (Golden Toot, Marathon Runner, Sharp Nose, Gang Leader…), 12 secret medals to work out from a single clue, and titles that rise with your feats, from Toot Trainee to Legend of the Underpants. The first 1000 players receive the Pioneer medal.
 
 THE WORLD RANKING
-Pick your name and publish your toot in your country's ranking or the world's: everyone can listen and rate it from 1 to 5. Every entry is checked before it appears, voices are refused, and you can remove yours whenever you like.
+Pick your name and publish your toot in your country's ranking or the world's: everyone can listen and rate it from 1 to 5. Your toot appears in the ranking right away. The app refuses to publish anything that clearly sounds like a voice, an automated check then listens to every recording again and removes voices, every entry has a Report button, and you can remove yours whenever you like.
 
 THE BOX
 And to warm up: flip your phone and it toots. Six classic toots synthesized live, as a can or as a whoopee cushion.
 
 In English, French and Spanish. No account, no ads, 100% free. Happy tooting!`,
-  whatsNew: `• Prout Box now speaks English, French and Spanish, and the ranking welcomes every country in the world.
-• The mini-games with friends finally get their own screen: Who tooted?, Toot of the day and The copycat, each on its own big card.
-• Pick your own name instead of three initials, and name your toot: three made-to-measure suggestions, or anything you like.
-• Missions with progress bars, 27 medals, 12 secret medals and titles to climb.
-• The first 1000 players receive the Pioneer medal.
-• A brand new whoopee cushion.
-• A livelier ranking, seeded with real archive recordings, and an automatic check that filters out voices.
-• Fixes: the app no longer shows up as a music player on the lock screen, and the keyboard no longer zooms the screen.`
+  whatsNew: `• Share your toot: a short video with your box, the name of your toot and your score, ready to send to your friends.
+• Your toot is online in the TOP TOOTS right away, no more waiting.
+• Group invitations now link to proutbox.com.`
 };
 
 const es = {
@@ -96,20 +86,15 @@ MISIONES, MEDALLAS Y TÍTULOS
 27 medallas por conseguir, 12 medallas secretas que descubrir con una sola pista y títulos que suben con tus hazañas. Los primeros 1000 jugadores reciben la medalla Pionero.
 
 LA CLASIFICACIÓN MUNDIAL
-Elige tu nombre y publica tu pedo en la clasificación de tu país o del mundo entero: todos pueden escucharlo y puntuarlo del 1 al 5. Cada publicación se revisa antes de aparecer, las voces se rechazan y puedes retirar la tuya cuando quieras.
+Elige tu nombre y publica tu pedo en la clasificación de tu país o del mundo entero: todos pueden escucharlo y puntuarlo del 1 al 5. Tu pedo aparece enseguida en la clasificación. La app se niega a publicar lo que suena claramente a una voz, un control automático vuelve a escuchar después cada grabación y retira las voces, cada pedo tiene su botón Reportar y puedes retirar el tuyo cuando quieras.
 
 LA CAJA
 Y para calentar: dale la vuelta al teléfono y suena. Seis pedos clásicos sintetizados en directo, en lata o en cojín de broma.
 
 En español, inglés y francés. Sin cuenta, sin publicidad, 100 % gratis. ¡Buen provecho!`,
-  whatsNew: `• Prout Box ahora habla español, inglés y francés, y la clasificación acoge a todos los países del mundo.
-• Los minijuegos entre amigos por fin tienen su pantalla: ¿Quién ha sido?, El pedo del día y El imitador, cada uno en su tarjeta grande.
-• Elige tu nombre en lugar de tres iniciales y bautiza tu pedo: tres propuestas a medida, o el nombre que quieras.
-• Misiones con barras de progreso, 27 medallas, 12 medallas secretas y títulos que escalar.
-• Los primeros 1000 jugadores reciben la medalla Pionero.
-• Un cojín de broma nuevo.
-• Una clasificación más viva, con grabaciones reales de archivo para empezar la partida y un control automático que descarta las voces.
-• Correcciones: la app ya no aparece como un reproductor de música en la pantalla bloqueada y el teclado ya no amplía la pantalla.`
+  whatsNew: `• Comparte tu pedo: un vídeo corto con tu caja, el nombre de tu pedo y tu puntuación, listo para enviar a tus amigos.
+• Tu pedo aparece enseguida en el TOP PEDOS, sin esperar.
+• Las invitaciones de grupo ahora llevan a proutbox.com.`
 };
 
 // Langues de la fiche. en-US sert aussi aux boutiques anglophones sans traduction propre ; es-MX couvre l'Amérique latine.
@@ -120,6 +105,6 @@ export const REVIEW_NOTES = `Prout Box is a party game built around user recordi
 
 What is new in 1.3: the app is localized in English, French and Spanish (language button at the top left of the main screen), players choose a name (2 to 12 characters) instead of three initials, missions with progress bars, and a redesigned second skin for the box.
 
-User-generated content safeguards: player names and the optional title of a recording (three suggestions from the app, or free text up to 24 characters) go through a server-side blocklist; every public recording goes through an automated check before it is shown (speech is refused, doubtful recordings are held for manual review by the developer); each entry has a Report button, entries are hidden automatically after three reports, authors can delete their own entries, and private groups hide a reported entry immediately. Contact: see the support URL.
+User-generated content safeguards: player names and the optional title of a recording (three suggestions from the app, or free text up to 24 characters) go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
 
 Demo without an account or a microphone: on the main screen, tap the title "Prout Box" five times quickly. Four sample recordings are generated and the jury screen opens. Then open TOP PROUTS / TOP TOOTS and MINI-JEUX / MINI-GAMES (the three group games: Who tooted?, Toot of the day, The copycat). No login is required anywhere in the app.`;

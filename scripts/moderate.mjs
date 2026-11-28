@@ -1,11 +1,11 @@
-// Modération automatique du TOP PROUTS : écoute chaque prout en attente à la place de Noa.
+// Modération automatique du TOP PROUTS, APRÈS publication (depuis le 28/11/2026 un prout est en ligne tout de suite).
+// Le robot réécoute chaque prout pas encore contrôlé (RPC admin_unchecked) à la place de Noa :
 //   - décode l'audio (ffmpeg, sinon afconvert sur macOS) et le passe dans le Prout-o-mètre de l'app
-//     (voiceScore et la boucle d'analyse sont extraits de www/index.html : une seule source de vérité) ;
-//   - verdict « prout » (moins de 45 % de son « chanté ») → publié (admin_decide ok)
-//   - verdict « voix » (une phrase clairement articulée)   → refusé (admin_decide hide)
-//   - rien d'audible → refusé (enregistrement vide)
-//   - verdict « doute » (prout très chantant ou voix brève), trop long ou illisible → laissé dans la file
-//     « À valider » pour une écoute humaine. Calibrage : 47 vrais pets et 26 voix, voir CLAUDE.md.
+//     (voiceCheck et la boucle d'analyse sont extraits de www/index.html : une seule source de vérité) ;
+//   - verdict « voix » (une phrase clairement articulée) ou rien d'audible → masqué (admin_decide hide) ;
+//   - tout le reste (prout, doute, trop long, illisible) → reste en ligne, marqué comme vu (admin_decide seen).
+//   Noa ne voit plus que les prouts signalés par les joueurs (page d'admin). Calibrage : 47 vrais pets et 26 voix,
+//   voir CLAUDE.md. Les anciens prouts jamais validés (approved = false) sont encore traités comme avant.
 // Usage : node scripts/moderate.mjs [--dry-run]
 // Jeton : variable PROUTBOX_ADMIN_TOKEN (GitHub Actions) ou ~/.proutbox/admin-token.txt. Jamais affiché.
 // Journal volontairement pauvre (le dépôt est public) : ni initiales, ni chemin (il contient le device_id).
@@ -54,8 +54,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const H = { apikey: key, Authorization: 'Bearer ' + key };
   const rpc = async (fn, args) => { const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); if (!r.ok) throw new Error(fn + ' HTTP ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; };
   const all = (await rpc('admin_queue', { p_token: token })) || [];
-  const queue = all.filter(p => !p.approved && !p.hidden), tally = { ok: 0, hide: 0, wait: 0 };
-  if (!queue.length) console.log('file vide');
+  const legacy = all.filter(p => !p.approved && !p.hidden).map(p => ({ ...p, legacy: true }));        // jamais validés (avant le 28/11)
+  const fresh = ((await rpc('admin_unchecked', { p_token: token, p_limit: 100 })) || []).filter(p => !legacy.some(l => l.id === p.id));
+  const queue = legacy.concat(fresh), tally = { ok: 0, hide: 0, wait: 0, seen: 0 };
+  if (!queue.length) console.log('rien à réécouter');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'proutbox-mod-'));
   for (const p of queue) {
     const tag = p.id.slice(0, 8); let action = 'wait', why = 'illisible', m = null;
@@ -64,12 +66,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const f = path.join(tmp, tag); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
       const { d, sr } = decode(f); m = measure(d, sr); [action, why] = verdict(m);
     } catch (e) { why = 'illisible (' + String(e.message).slice(0, 60) + ')'; }
+    if (!p.legacy && action !== 'hide') action = 'seen'; // déjà en ligne : on ne retire que les voix et les vides
     if (action !== 'wait' && !DRY) await rpc('admin_decide', { p_token: token, p_prout: p.id, p_action: action });
     tally[action]++;
-    console.log(`${tag}  ${action === 'ok' ? 'PUBLIÉ ' : action === 'hide' ? 'REFUSÉ ' : 'EN FILE'}  ${why}` + (m ? `  · ${m.seconds.toFixed(1)} s, chanté à ${m.voice} %, score mesuré ${m.score} (déclaré ${p.jury})` : '') + (DRY ? '  [essai]' : ''));
+    console.log(`${tag}  ${action === 'ok' ? 'PUBLIÉ ' : action === 'hide' ? 'RETIRÉ ' : action === 'seen' ? 'VU     ' : 'EN FILE'}  ${why}` + (m ? `  · ${m.seconds.toFixed(1)} s, chanté à ${m.voice} %, score mesuré ${m.score} (déclaré ${p.jury})` : '') + (DRY ? '  [essai]' : ''));
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  if (queue.length) console.log(`${tally.ok} publié(s), ${tally.hide} refusé(s), ${tally.wait} laissé(s) à une écoute humaine`);
+  if (queue.length) console.log(`${tally.seen} réécouté(s) et gardé(s), ${tally.hide} retiré(s), ${tally.ok} ancien(s) publié(s), ${tally.wait} ancien(s) laissé(s) à une écoute humaine`);
 
   // --- ménage : prouts masqués depuis plus de 30 jours, fichiers déposés mais jamais publiés ---
   const reported = all.filter(p => p.reports > 0 && !p.hidden).length; let purged = 0, orphans = 0;

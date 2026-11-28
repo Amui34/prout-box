@@ -42,7 +42,7 @@
 <body>
 <main>
   <h1>JURY SUPRÊME</h1>
-  <p class="sub">PROUT BOX · VALIDATION DES PROUTS AVANT LE TOP PROUTS</p>
+  <p class="sub">PROUT BOX · LES PROUTS SIGNALÉS PAR LES JOUEURS</p>
 
   <section id="login">
     <p>TON JETON D'ADMIN (RESTE SUR CET APPAREIL) :</p>
@@ -53,8 +53,8 @@
   <section id="panel" hidden>
     <div class="stats" id="stats"></div>
     <div class="tabs">
-      <button type="button" class="on" data-tab="pending" id="tabPending">⏳ À VALIDER</button>
-      <button type="button" data-tab="reported" id="tabReported">🚩 SIGNALÉS</button>
+      <button type="button" data-tab="pending" id="tabPending">⏳ ANCIENS À VALIDER</button>
+      <button type="button" class="on" data-tab="reported" id="tabReported">🚩 SIGNALÉS</button>
     </div>
     <ol id="list"></ol>
     <p class="empty" id="empty" hidden>RIEN À JUGER. BRAVO !</p>
@@ -67,7 +67,7 @@
   // Même projet que www/supabase-config.js (clé publique). Tout passe par les RPC admin_* qui vérifient le jeton.
   var SB = { url: 'https://ufiwiuhtjtmiglishmgl.supabase.co', anonKey: 'sb_publishable_a2mw94570qkiU1Dbop2_fA_3DvBAYrT' };
   var $ = function (id) { return document.getElementById(id); };
-  var token = '', tab = 'pending', rows = [];
+  var token = '', tab = 'reported', rows = []; // depuis le 28/11/2026 tout est publié d'office : on arrive sur les signalés
   try { token = localStorage.getItem('proutbox.admin') || ''; } catch (e) {}
   function headers(extra) { var h = { apikey: SB.anonKey, Authorization: 'Bearer ' + SB.anonKey }; for (var k in extra) h[k] = extra[k]; return h; }
   function rpc(fn, args) {

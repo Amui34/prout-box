@@ -1,0 +1,2327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<meta name="apple-itunes-app" content="app-id=6827309393"><!-- version web ouverte sur iPhone : bandeau vers l'App Store -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Prout Box</title>
+<style>body{margin:0}[hidden]{display:none!important}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<style>/* Polices embarquées (www/fonts, copiées de @fontsource) : l'app garde son style hors connexion, aucune requête vers Google. */
+@font-face{font-family:"Luckiest Guy";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/luckiest-guy-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2")}
+</style>
+<style>
+/* Layout: one screen. The box in the middle, the sound picker under it, one record button at the bottom. */
+:root {
+  --sun: #FFD23F;
+  --gas: #8BD450;
+  --tomato: #FF5A3C;
+  --ink: #2A1B12;
+  --white: #FFFFFF;
+  --display: 'Luckiest Guy', 'Arial Black', Impact, system-ui, sans-serif;
+  --body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --pixel: 'Press Start 2P', 'Courier New', monospace;
+  --crt: #0A0A1F;
+  --phosphor: #39FF14;
+  --neon: #FF2EA6;
+  --gold: #FFE600;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body {
+  background: var(--sun); color: var(--ink); font-family: var(--body);
+  transition: background .2s; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation; /* pas de zoom au double tap : la page restait zoomée et coupée sur iPhone */
+  -webkit-text-size-adjust: 100%;
+}
+body.playing { background: var(--gas); }
+.app {
+  height: 100%; max-width: 460px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px;
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: 1px; line-height: 1; }
+
+.hero { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+/* The box shrinks with the space left in the hero (so the hint never overlaps it), capped by max-height. */
+/* The box height is set by fitCan() in JS: the room left in the hero, capped by --canmax of the screen height. */
+:root { --canmax: .46; }
+.canbtn { background: none; border: none; padding: 0; margin: 0; cursor: grab; touch-action: none; border-radius: 30px; flex: 0 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.can { width: min(240px, 60vw); transition: transform .5s cubic-bezier(.4,1.8,.5,1); transform-origin: 50% 55%; }
+.hint, .skinlink { flex-shrink: 0; }
+.can.dragging { transition: none; }
+.can.flipped { transform: rotate(180deg); }
+.can.wiggle { animation: wiggle .12s linear infinite; }
+@keyframes wiggle { 0%,100% { translate: 0 0 } 25% { translate: -4px 2px } 75% { translate: 4px -2px } }
+.hint { margin: 0; font-weight: 900; font-size: 17px; text-align: center; text-wrap: balance; }
+
+.burst {
+  position: absolute; top: 2%; right: 0; width: 150px; height: 150px; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  transform: scale(0) rotate(-20deg); transition: transform .25s cubic-bezier(.3,1.8,.5,1);
+}
+.burst.show { transform: scale(1) rotate(8deg); }
+.burst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.burst span {
+  position: relative; font-family: var(--display); font-size: 26px; line-height: .95; text-align: center; white-space: pre-line;
+  color: var(--tomato); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; padding: 0 20px;
+}
+
+.picker { display: flex; align-items: center; gap: 10px; width: 100%; }
+.arrow {
+  width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--ink); background: var(--white); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex-shrink: 0;
+}
+.name { flex: 1; min-width: 0; text-align: center; }
+.name b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .5px; line-height: 1.1; padding-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name b.long { font-size: 17px; line-height: 1.15; white-space: normal; } /* nom de prout long (jusqu'à 24 caractères) : deux lignes */
+.name .acts { display: flex; justify-content: center; gap: 6px; }
+.name button { background: none; border: none; padding: 4px 8px; font: 800 13px var(--body); color: var(--ink); text-decoration: underline; cursor: pointer; min-height: 32px; }
+.name .tag { display: block; font-family: var(--pixel); font-size: 9px; line-height: 1.6; color: var(--ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 6px 1px; margin: 4px auto 0; width: max-content; max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.lead {
+  width: 100%; height: 48px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px;
+  background: var(--ink); color: var(--phosphor); cursor: pointer;
+  font-family: var(--pixel); font-size: 12px; letter-spacing: 1px; padding-top: 3px;
+  text-shadow: 0 0 6px rgba(57,255,20,.7); box-shadow: 4px 4px 0 var(--neon);
+}
+
+/* Retro arcade screens: score reveal + leaderboard */
+.screen {
+  position: fixed; inset: 0; z-index: 10; background: var(--crt); color: var(--phosphor);
+  font-family: var(--pixel); font-size: 12px; line-height: 1.7; text-shadow: 0 0 6px rgba(57,255,20,.6);
+  display: flex; flex-direction: column; align-items: center; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: max(28px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+}
+.screen::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px); }
+.screen::after { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75)); }
+.screen > * { position: relative; z-index: 1; }
+.screen h2 { margin: 0 0 18px; font: 400 20px/1.4 var(--pixel); color: var(--gold); text-align: center; text-shadow: 3px 3px 0 var(--neon); }
+.back + h2 { padding: 0 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; } /* room for the back button (44 px + ombre) : rien ne passe dessous */
+/* Back button, same place on every retro screen (top left), big enough for a thumb. */
+.back { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); left: 12px; z-index: 2; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--phosphor); border: 2px solid var(--phosphor); cursor: pointer; font-family: var(--pixel); font-size: 14px; line-height: 1; text-shadow: inherit; box-shadow: 3px 3px 0 var(--neon); }
+.back:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--neon); }
+@media (max-height: 700px) { .screen { font-size: 10px; } .screen h2 { font-size: 16px; } .bigscore { font-size: 28px; } .pxbtn { font-size: 10px; padding: 11px 12px 9px; } }
+.screen p { margin: 0; text-align: center; }
+.blink { animation: rblink 1s steps(2) infinite; }
+@keyframes rblink { 50% { opacity: 0; } }
+.pxbtn {
+  font-family: var(--pixel); font-size: 12px; line-height: 1; padding: 14px 16px 11px; cursor: pointer; text-transform: uppercase;
+  background: transparent; color: var(--phosphor); border: 3px solid var(--phosphor); box-shadow: 4px 4px 0 var(--neon); text-shadow: inherit;
+}
+.pxbtn.dim { color: #9AA; border-color: #9AA; box-shadow: 4px 4px 0 #445; text-shadow: none; }
+.pxbtn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--neon); }
+.pxbtn:disabled { opacity: .35; cursor: default; }
+.row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: auto; padding-top: 18px; }
+
+.bigscore { font-size: 34px; line-height: 1; color: #fff; text-shadow: 0 0 12px var(--phosphor), 0 0 24px var(--phosphor); margin: 6px 0 12px; letter-spacing: 2px; }
+.verdict { color: var(--neon); text-shadow: 0 0 8px var(--neon); font-size: 13px; min-height: 22px; text-align: center; }
+.verdict.bad, .fun .bad { color: #FF7A7A; text-shadow: 0 0 8px rgba(255,122,122,.6); }
+.jury { width: 100%; max-width: 340px; margin: 14px 0 4px; display: flex; flex-direction: column; gap: 12px; }
+.judge { display: grid; grid-template-columns: 36px 1fr; gap: 4px 10px; align-items: center; opacity: 0; transform: translateX(-14px); transition: opacity .25s, transform .25s; }
+.judge.in { opacity: 1; transform: none; }
+.judge .face { grid-row: span 2; font-size: 28px; line-height: 1; text-align: center; text-shadow: none; filter: drop-shadow(0 0 4px var(--phosphor)); }
+.judge .who { font-size: 9px; color: var(--gold); display: flex; justify-content: space-between; gap: 8px; }
+.judge .who i { font-style: normal; color: #fff; white-space: nowrap; }
+.judge q { quotes: none; font-size: 9px; line-height: 1.6; color: var(--phosphor); }
+.fun { font-size: 8px; line-height: 2; color: #9FF; text-align: center; margin: 10px 0 14px; text-shadow: 0 0 6px rgba(153,255,255,.5); }
+.total { font-size: 10px; color: #fff; margin-top: 6px; }
+#nameIn { text-align: center; margin: 10px 0 0; }
+/* partager : aperçu de la vidéo en cours de fabrication */
+#shareCanvas { width: min(56vw, 30vh); aspect-ratio: 9 / 16; border: 3px solid var(--phosphor); box-shadow: 4px 4px 0 var(--neon); background: #FFD23F; margin: 6px 0 4px; }
+/* le nom du prout : trois propositions à toucher, ou ce qu'on veut dans le champ */
+.lab { font-size: 10px; color: var(--gold); margin-top: 14px !important; }
+.ideas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 340px; margin: 10px 0 0; }
+.ideas button { font-family: var(--pixel); font-size: 8px; line-height: 1.4; padding: 9px 8px 7px; background: transparent; color: var(--phosphor); border: 2px solid rgba(57,255,20,.5); cursor: pointer; text-shadow: inherit; }
+.ideas button.on { border-color: var(--gold); color: var(--gold); box-shadow: 3px 3px 0 var(--neon); }
+.ideas button.dice { border-style: dashed; color: #9FF; border-color: rgba(153,255,255,.5); text-shadow: none; }
+#titleIn { text-align: center; margin: 10px 0 14px; max-width: 372px; padding-inline: 2px; letter-spacing: -1.5px; } /* 24 caractères doivent tenir : champ plus large, lettres resserrées (16 px obligatoires) */
+
+.board { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; }
+.board li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 10px 6px; border-bottom: 2px dashed rgba(57,255,20,.25); cursor: pointer; }
+.board .rk { white-space: nowrap; }
+.board li.hot { background: rgba(255,46,166,.18); }
+.board li:nth-child(1) { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
+.board li:nth-child(2) { color: #DDE6FF; }
+.board li:nth-child(3) { color: #FFA54F; }
+.board .rk::before { content: '> '; opacity: 0; }
+.board li.hot .rk::before { opacity: 1; }
+.board .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .nm small { display: block; font-size: 7px; color: var(--phosphor); text-shadow: none; opacity: .85; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .sc { text-align: right; }
+.board .sc small { display: block; font-size: 7px; opacity: .8; margin-top: 3px; }
+.board li.open { background: rgba(57,255,20,.08); }
+.board .rate { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 4px; color: var(--phosphor); text-shadow: none; }
+.board .rate .crottes { display: flex; gap: 6px; }
+.board .rate .crottes button { background: none; border: none; font-size: 26px; line-height: 1; padding: 4px; cursor: pointer; filter: grayscale(1) opacity(.45); transition: transform .1s; }
+.board .rate .crottes button.lit { filter: none; transform: scale(1.1); }
+.board .rate .actions { display: flex; gap: 18px; }
+.link { background: none; border: none; color: var(--gold); font-family: var(--pixel); font-size: 9px; text-decoration: underline; cursor: pointer; padding: 6px; text-shadow: inherit; }
+.link.danger { color: #FF7A7A; }
+.tabs { display: flex; gap: 8px; margin: 0 0 10px; width: 100%; max-width: 360px; }
+.tab { flex: 1; font-family: var(--pixel); font-size: 8px; line-height: 1.3; padding: 10px 4px 8px; background: transparent; color: var(--phosphor); border: 2px solid rgba(57,255,20,.4); cursor: pointer; text-shadow: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab.on { border-color: var(--gold); color: var(--gold); box-shadow: 3px 3px 0 var(--neon); }
+.status { font-size: 8px; color: #9FF; min-height: 14px; margin-top: 8px; }
+.pub { display: block; margin: 6px 0 0 auto; font-family: var(--pixel); font-size: 8px; padding: 8px 10px 6px; background: var(--gold); color: var(--crt); border: none; cursor: pointer; text-shadow: none; }
+.clist { width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.clist button { font-family: var(--pixel); font-size: 8px; line-height: 1.4; text-align: left; padding: 10px 8px 8px; background: transparent; color: var(--phosphor); border: 2px solid rgba(57,255,20,.35); cursor: pointer; text-shadow: inherit; }
+.clist button.on { border-color: var(--gold); color: var(--gold); }
+
+/* title row with the medals button on the right */
+.top { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; }
+.medalbtn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink); background: var(--white); font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.langbtn { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink); background: var(--white); color: var(--ink); font: 900 13px/1 var(--body); cursor: pointer; padding: 0; }
+.board li.sep { display: block; text-align: center; font-size: 8px; line-height: 1.8; color: #9FF; text-shadow: none; cursor: default; border-bottom: none; padding: 16px 6px 4px; }
+.medalbtn b { position: absolute; top: -7px; right: -7px; min-width: 14px; background: var(--tomato); color: #fff; font: 800 11px/1 var(--body); border: 2px solid var(--ink); border-radius: 10px; padding: 3px 5px; }
+.medalbtn.todo::after { content: ''; position: absolute; bottom: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--gas); border: 2px solid var(--ink); animation: blink 1.2s steps(2) infinite; }
+.xbody { width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 22px; box-sizing: border-box; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+.xbody .hint { font-size: 8px; color: #9FF; margin: 0 0 10px; }
+.rank { width: 100%; max-width: 360px; text-align: center; margin: -6px 0 12px; }
+.rank b { display: block; font-weight: 400; font-size: 11px; color: var(--gold); text-shadow: 0 0 8px rgba(255,230,0,.5); }
+.rank small { display: block; font-size: 7px; color: #9FF; margin: 4px 0 6px; }
+.bar { height: 8px; border: 2px solid rgba(57,255,20,.45); background: rgba(0,0,0,.4); }
+.bar i { display: block; height: 100%; background: var(--phosphor); box-shadow: 0 0 6px var(--phosphor); transition: width .4s; }
+.medals { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.medal { position: relative; border: 2px solid rgba(57,255,20,.3); padding: 10px 4px 8px; text-align: center; font-size: 7px; line-height: 1.5; color: rgba(57,255,20,.7); text-shadow: none; }
+.medal .ic { display: block; font-size: 26px; line-height: 1; margin-bottom: 6px; filter: grayscale(1) opacity(.35); }
+.medal b { display: block; font-weight: 400; font-size: 8px; margin-bottom: 2px; }
+.medal em { display: block; font-style: normal; font-size: 5px; letter-spacing: 1px; margin-top: 5px; opacity: .8; }
+.medal.on { border-color: var(--gold); color: var(--gold); text-shadow: 0 0 6px rgba(255,230,0,.5); }
+.medal.on .ic { filter: none; }
+.medal.on small { color: var(--phosphor); }
+.medal.on.new { animation: medalpop 1.2s ease-in-out infinite alternate; }
+@keyframes medalpop { from { box-shadow: 0 0 0 rgba(255,230,0,0); } to { box-shadow: 0 0 14px rgba(255,230,0,.8); } }
+.medal small { display: block; font-size: 6px; opacity: .8; }
+/* rarity colours: RARE cyan, ÉPIQUE neon pink, LÉGENDAIRE gold, MYSTÈRE violet */
+.r-rare.on, .mission.r-rare em { border-color: #5FF; color: #5FF; }
+.r-pique.on, .mission.r-pique em { border-color: var(--neon); color: var(--neon); text-shadow: 0 0 6px rgba(255,46,166,.6); }
+.r-lgendaire.on, .mission.r-lgendaire em { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255,230,0,.5); }
+.r-mystre.on { border-color: #C58CFF; color: #C58CFF; text-shadow: 0 0 6px rgba(197,140,255,.6); }
+.r-mystre:not(.on) .ic { filter: none; opacity: .5; }
+.mission { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 10px 6px; border-bottom: 2px dashed rgba(57,255,20,.25); text-align: left; }
+.mission .ic { font-size: 20px; line-height: 1; text-align: center; text-shadow: none; }
+.mission b { display: block; font-weight: 400; font-size: 8px; color: var(--gold); margin-bottom: 3px; }
+.mission small { display: block; font-size: 6px; line-height: 1.6; color: rgba(57,255,20,.8); margin-bottom: 5px; }
+.mission em { font-style: normal; font-size: 6px; color: #9FF; white-space: nowrap; text-align: right; line-height: 1.6; }
+
+/* two retro buttons side by side under the record button */
+.leads { display: flex; gap: 10px; width: 100%; }
+.leads .lead { flex: 1; font-size: 10px; padding-inline: 4px; white-space: nowrap; }
+.skinlink { margin: -6px 0 0; background: none; border: none; font: 800 12px var(--body); color: var(--ink); text-decoration: underline; cursor: pointer; opacity: .75; }
+.can { display: flex; align-items: center; justify-content: center; }
+.can svg.skin { display: block; width: 100%; height: 100%; } /* scales inside the box set by fitCan(), keeps its ratio */
+
+/* groups */
+.gcard { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 12px 8px; border: 2px solid rgba(57,255,20,.35); margin-bottom: 10px; cursor: pointer; text-align: left; background: transparent; color: var(--phosphor); font-family: var(--pixel); text-shadow: inherit; }
+.gcard b { display: block; font-weight: 400; font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+.gcard small { display: block; font-size: 7px; opacity: .85; line-height: 1.6; }
+.gcard .badge { font-size: 8px; background: var(--neon); color: #fff; padding: 4px 6px 2px; text-shadow: none; }
+.pxinput { width: 100%; max-width: 320px; box-sizing: border-box; font-family: var(--pixel); font-size: 16px; /* 16 px minimum, sinon iOS zoome sur le champ */ padding: 12px 10px 10px; background: #000; color: #fff; border: 3px solid var(--phosphor); outline: none; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 14px; }
+.pxinput::placeholder { color: rgba(57,255,20,.4); text-transform: none; letter-spacing: 0; }
+.pxinput:focus { border-color: var(--gold); }
+.code { font-size: 22px; color: #fff; letter-spacing: 6px; text-shadow: 0 0 10px var(--phosphor); margin: 6px 0; }
+/* hub d'un groupe : une grande carte par mini-jeu (avant : 4 petits onglets, on ne voyait pas les jeux) */
+.ghub { width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; }
+.screen p.ghead { font-size: 8px; line-height: 1.6; color: #9FF; text-shadow: none; text-align: left; margin: 2px 0 8px; }
+.game { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 40px 1fr auto; gap: 0 10px; align-items: center; padding: 13px 10px 11px; margin: 0 0 12px; border: 3px solid var(--phosphor); box-shadow: 4px 4px 0 var(--neon); background: rgba(57,255,20,.07); color: var(--phosphor); font-family: var(--pixel); text-align: left; text-shadow: inherit; cursor: pointer; }
+.game:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--neon); }
+.game .ic { font-size: 28px; line-height: 1; text-align: center; text-shadow: none; }
+.game b { display: block; font-weight: 400; font-size: 11px; line-height: 1.5; color: var(--gold); margin-bottom: 4px; }
+.game small { display: block; font-size: 7px; line-height: 1.7; opacity: .9; }
+.game .go { display: inline-block; margin-top: 7px; font-size: 7px; line-height: 1.3; padding: 5px 6px 3px; background: var(--neon); color: #fff; text-shadow: none; }
+.game .go.ok { background: transparent; color: #9FF; border: 1px solid rgba(153,255,255,.5); }
+.game .ar { font-size: 12px; color: var(--gold); }
+.gduo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gduo .game { grid-template-columns: 1fr; text-align: center; border-width: 2px; border-color: rgba(57,255,20,.5); box-shadow: 3px 3px 0 #445; background: transparent; padding: 11px 6px 9px; }
+.gduo .game .ic { font-size: 22px; margin-bottom: 6px; }
+.gduo .game .ar { display: none; }
+.game.teaser { cursor: default; border-style: dashed; border-width: 2px; box-shadow: none; }
+.game.teaser:active { transform: none; }
+.gsub { font-size: 12px; line-height: 1.5; color: var(--gold); text-shadow: none; margin: 0 0 12px !important; }
+.board.flow { flex: none; overflow: visible; }
+.defi.mystery { margin-bottom: 4px; border-style: solid; border-color: var(--phosphor); box-shadow: 4px 4px 0 var(--neon); background: rgba(57,255,20,.07); }
+.guess .ask { font-size: 9px; color: #9FF; text-shadow: none; margin-top: 6px; }
+.guess .who button { min-height: 48px; }
+.defi .theme { font-size: 13px; line-height: 1.5; color: #fff; text-shadow: 0 0 8px var(--phosphor); margin: 2px 0 10px; }
+.guess { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.guess .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.guess .who button { font-family: var(--pixel); font-size: 9px; line-height: 1.4; padding: 12px 6px 10px; background: transparent; color: var(--phosphor); border: 2px solid var(--phosphor); cursor: pointer; text-shadow: inherit; overflow: hidden; text-overflow: ellipsis; }
+.guess .who button.hit { border-color: var(--gold); color: var(--gold); box-shadow: 3px 3px 0 var(--neon); }
+.guess .who button.miss { border-color: #FF7A7A; color: #FF7A7A; }
+.guess .big { font-size: 13px; color: var(--gold); text-shadow: 0 0 8px var(--gold); min-height: 22px; }
+.defi { width: 100%; max-width: 360px; box-sizing: border-box; border: 2px dashed rgba(57,255,20,.4); padding: 12px 10px; margin-bottom: 12px; text-align: center; }
+.defi h3 { margin: 0 0 6px; font: 400 11px/1.5 var(--pixel); color: var(--gold); }
+.defi p { font-size: 8px; line-height: 1.7; margin: 0 0 10px; }
+.defi .row { margin-top: 4px; padding-top: 4px; }
+.defi select { text-align: center; text-align-last: center; font-family: var(--pixel); font-size: 9px; background: #000; color: var(--phosphor); border: 2px solid var(--phosphor); padding: 8px; margin-bottom: 8px; }
+.board .nm .tag2 { display: inline-block; font-size: 7px; background: var(--neon); color: #fff; padding: 2px 4px 1px; margin-left: 6px; text-shadow: none; vertical-align: middle; }
+
+.rec {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 64px; box-sizing: border-box;
+  border: 3px solid var(--ink); border-radius: 32px; background: var(--tomato); color: var(--white); cursor: pointer;
+  font-family: var(--display); font-size: 22px; letter-spacing: 1px; padding-top: 4px;
+}
+.rec .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); margin-top: -4px; }
+.rec.on { background: var(--ink); color: var(--white); }
+.rec.on .dot { border-radius: 4px; background: var(--tomato); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.note { margin: -4px 0 0; font-size: 13px; font-weight: 800; text-align: center; min-height: 18px; }
+
+/* Small phones (iPhone SE, 568-667 pt high): everything a notch tighter so nothing overlaps. */
+@media (max-height: 700px) {
+  .app { gap: 8px; padding-block: 10px 14px; }
+  h1 { font-size: 26px; }
+  .hero { gap: 6px; }
+  :root { --canmax: .36; } .can { width: min(200px, 52vw); }
+  .hint { font-size: 14px; }
+  .skinlink { font-size: 11px; margin-top: -4px; }
+  .arrow { width: 44px; height: 44px; }
+  .name b { font-size: 20px; }
+  .rec { height: 52px; font-size: 17px; }
+  .rec .dot { width: 16px; height: 16px; }
+  .lead { height: 40px; }
+  .leads .lead { font-size: 9px; }
+  .burst { width: 120px; height: 120px; }
+  .burst span { font-size: 21px; }
+}
+@media (max-height: 580px) {
+  :root { --canmax: .30; }
+  .note { display: none; }
+}
+/* Big phones (Pro Max): let the box breathe and grow with the screen. */
+@media (min-height: 860px) {
+  h1 { font-size: 40px; }
+  :root { --canmax: .48; } .can { width: min(300px, 68vw); }
+  .hint { font-size: 19px; }
+  .name b { font-size: 30px; }
+  .rec { height: 70px; font-size: 24px; }
+  .lead { height: 54px; }
+  .leads .lead { font-size: 11px; }
+}
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+button:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .can, .can.wiggle, .burst, .rec.on .dot { animation: none !important; transition: none; } }
+</style>
+
+<div class="app">
+  <div class="top">
+    <button class="langbtn" id="langBtn" type="button" aria-label="Changer de langue" hidden>FR</button>
+    <h1 id="title">Prout Box</h1>
+    <button class="medalbtn" id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour">🏅<b id="medalCount" hidden></b></button>
+  </div>
+
+  <div class="hero">
+    <button class="canbtn" id="canBtn" type="button" aria-label="Retourner la boîte">
+      <div class="can" id="can">
+      <!-- skin 2: the whoopee cushion -->
+      <svg class="skin" id="skinCushion" viewBox="0 0 240 340" aria-hidden="true" style="display:none">
+        <defs>
+          <radialGradient id="cushRed" cx=".5" cy=".4" r=".75">
+            <stop offset="0" stop-color="#FF6A4E"/><stop offset=".75" stop-color="#F0502F"/><stop offset="1" stop-color="#D93E22"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="126" cy="318" rx="112" ry="13" fill="rgba(42,27,18,.22)"/>
+        <!-- the flat rubber tongue you blow into: two sheets sealed along the edges (lighter flanges), a slit at the end -->
+        <g transform="rotate(-30 84 130)">
+          <path d="M50 132 L48 44 Q48 30 60 30 L108 30 Q120 30 120 44 L118 132 Z" fill="#FF9A82" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M62 128 L61 46 L107 46 L106 128 Z" fill="#F0502F"/>
+          <path d="M52 44 L116 44" fill="none" stroke="#2A1B12" stroke-width="4" stroke-linecap="round"/>
+          <path d="M66 70 L65 118 M102 70 L103 118" fill="none" stroke="#2A1B12" stroke-width="2" stroke-linecap="round" opacity=".25"/>
+          <path d="M70 56 L98 56" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+        </g>
+        <!-- the pouch: a flat round bladder with a lighter sealed rim all around -->
+        <path d="M86 120 C136 102 208 120 228 174 C246 224 220 284 160 306 C100 328 26 304 16 238 C8 186 42 136 86 120 Z" fill="#FF9A82" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M94 136 C134 122 194 138 212 182 C228 224 204 272 154 290 C104 308 44 288 36 234 C30 192 56 150 94 136 Z" fill="url(#cushRed)" stroke="#2A1B12" stroke-width="2.5" opacity=".95"/>
+        <!-- the gathered collar where the tongue meets the pouch -->
+        <path d="M54 140 Q86 156 114 126" fill="none" stroke="#2A1B12" stroke-width="5" stroke-linecap="round"/>
+        <!-- soft creases of the rubber -->
+        <path d="M82 156 Q70 200 80 252 M100 154 Q104 198 112 256" fill="none" stroke="#2A1B12" stroke-width="2.5" stroke-linecap="round" opacity=".16"/>
+        <!-- gloss -->
+        <path d="M150 142 C176 148 196 166 204 192" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+        <!-- mascot -->
+        <g transform="translate(38 78) scale(.78)">
+          <g fill="#2A1B12">
+            <circle cx="92" cy="166" r="25"/><circle cx="120" cy="146" r="31"/><circle cx="150" cy="164" r="25"/>
+            <circle cx="106" cy="182" r="21"/><circle cx="136" cy="184" r="21"/>
+          </g>
+          <g fill="#8BD450">
+            <circle cx="92" cy="166" r="21"/><circle cx="120" cy="146" r="27"/><circle cx="150" cy="164" r="21"/>
+            <circle cx="106" cy="182" r="17"/><circle cx="136" cy="184" r="17"/><circle cx="120" cy="170" r="22"/>
+          </g>
+          <circle cx="108" cy="140" r="7" fill="#B9EC8A" opacity=".7"/>
+          <circle cx="109" cy="156" r="5.5" fill="#2A1B12"/><circle cx="133" cy="156" r="5.5" fill="#2A1B12"/>
+          <circle cx="111" cy="154" r="1.8" fill="#fff"/><circle cx="135" cy="154" r="1.8" fill="#fff"/>
+          <ellipse cx="100" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/><ellipse cx="142" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/>
+          <path d="M110 167 Q121 180 132 167" fill="#2A1B12"/>
+        </g>
+        <text x="126" y="282" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="29" letter-spacing="2" fill="#FFD23F" stroke="#2A1B12" stroke-width="5" paint-order="stroke" stroke-linejoin="round">PROUT</text>
+      </svg>
+      <!-- skin 1: the can -->
+      <svg class="skin" id="skinCan" viewBox="0 0 240 340" aria-hidden="true">
+        <defs>
+          <linearGradient id="redSide" x1="0" x2="1">
+            <stop offset="0" stop-color="#FF8A6E"/><stop offset=".35" stop-color="#FF5A3C"/><stop offset="1" stop-color="#D9381E"/>
+          </linearGradient>
+          <linearGradient id="labelSide" x1="0" x2="1">
+            <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF9EC"/><stop offset="1" stop-color="#F1E2C4"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="120" cy="326" rx="96" ry="10" fill="rgba(42,27,18,.22)"/>
+        <!-- body -->
+        <path d="M20 46 V292 A100 24 0 0 0 220 292 V46 Z" fill="url(#redSide)" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
+        <!-- polka dots -->
+        <g fill="#FFD23F" stroke="#2A1B12" stroke-width="2">
+          <circle cx="44" cy="84" r="6"/><circle cx="82" cy="78" r="6"/><circle cx="120" cy="84" r="6"/><circle cx="158" cy="78" r="6"/><circle cx="196" cy="84" r="6"/>
+          <circle cx="44" cy="270" r="6"/><circle cx="82" cy="278" r="6"/><circle cx="120" cy="270" r="6"/><circle cx="158" cy="278" r="6"/><circle cx="196" cy="270" r="6"/>
+        </g>
+        <!-- label -->
+        <rect x="20" y="100" width="200" height="150" fill="url(#labelSide)"/>
+        <path d="M20 100 H220 M20 250 H220" stroke="#2A1B12" stroke-width="4"/>
+        <!-- mascot: a little gas cloud (1.15× around its centre) -->
+        <g transform="translate(-18 -31) scale(1.15)">
+          <g fill="#2A1B12">
+            <circle cx="92" cy="166" r="25"/><circle cx="120" cy="146" r="31"/><circle cx="150" cy="164" r="25"/>
+            <circle cx="106" cy="182" r="21"/><circle cx="136" cy="184" r="21"/>
+          </g>
+          <g fill="#8BD450">
+            <circle cx="92" cy="166" r="21"/><circle cx="120" cy="146" r="27"/><circle cx="150" cy="164" r="21"/>
+            <circle cx="106" cy="182" r="17"/><circle cx="136" cy="184" r="17"/><circle cx="120" cy="170" r="22"/>
+          </g>
+          <circle cx="108" cy="140" r="7" fill="#B9EC8A" opacity=".7"/>
+          <g id="face">
+            <circle cx="109" cy="156" r="5.5" fill="#2A1B12"/><circle cx="133" cy="156" r="5.5" fill="#2A1B12"/>
+            <circle cx="111" cy="154" r="1.8" fill="#fff"/><circle cx="135" cy="154" r="1.8" fill="#fff"/>
+            <ellipse cx="100" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/><ellipse cx="142" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/>
+            <path d="M110 167 Q121 180 132 167" fill="#2A1B12"/>
+          </g>
+        </g>
+        <text x="120" y="236" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="34" letter-spacing="2" fill="#FF5A3C" stroke="#2A1B12" stroke-width="5" paint-order="stroke" stroke-linejoin="round">PROUT</text>
+        <!-- lid -->
+        <ellipse cx="120" cy="46" rx="100" ry="24" fill="#FFD23F" stroke="#2A1B12" stroke-width="5"/>
+        <ellipse cx="120" cy="46" rx="80" ry="17" fill="#F2B705" stroke="#2A1B12" stroke-width="3"/>
+        <g id="holes" fill="#2A1B12"></g>
+      </svg>
+      </div>
+    </button>
+    <div class="burst" id="burst" aria-live="polite">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><polygon id="burstStar" fill="#FFFFFF" stroke="#2A1B12" stroke-width="6" stroke-linejoin="round" points=""/></svg>
+      <span id="burstText"></span>
+    </div>
+    <p class="hint" id="hint">Retourne la boîte !</p>
+    <button class="skinlink" id="skinBtn" type="button">Changer de boîte</button>
+  </div>
+
+  <div class="picker">
+    <button class="arrow" id="prev" type="button" aria-label="Prout précédent">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="name">
+      <b id="soundName">La Trompette</b>
+      <span class="tag" id="tag" hidden></span>
+      <span class="acts"><button id="shareBtn" type="button" hidden>Partager</button><button id="delBtn" type="button" hidden>Supprimer</button></span>
+    </div>
+    <button class="arrow" id="next" type="button" aria-label="Prout suivant">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <button class="rec" id="recBtn" type="button"><span class="dot"></span><span id="recLabel">Enregistrer mon prout</span></button>
+  <div class="leads">
+    <button class="lead" id="groupsBtn" type="button">👯 MINI-JEUX</button>
+    <button class="lead" id="boardBtn" type="button">★ TOP PROUTS</button>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
+</div>
+
+<!-- Retro screen 1: the score of a freshly recorded prout -->
+<div class="screen" id="scoreScreen" hidden role="dialog" aria-label="Score de ton prout">
+  <h2>NOUVEAU PROUT !</h2>
+  <p>SCORE</p>
+  <div class="bigscore" id="bigScore">000000</div>
+  <div class="verdict" id="verdict"></div>
+  <div class="jury" id="jury" aria-live="polite"></div>
+  <div class="total" id="juryTotal"></div>
+  <div class="fun" id="fun"></div>
+  <p class="lab">LE NOM DE TON PROUT</p>
+  <div class="ideas" id="titleIdeas"></div>
+  <input class="pxinput" id="titleIn" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="OU CE QUE TU VEUX" aria-label="Le nom de ton prout">
+  <p class="blink">TON NOM</p>
+  <input class="pxinput" id="nameIn" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="PROUTMAN" aria-label="Ton nom dans le classement">
+  <p class="status" id="scoreStatus"></p>
+  <div class="row">
+    <button class="pxbtn" id="scoreOk" type="button">Valider</button>
+    <button class="pxbtn dim" id="scoreTrash" type="button">Jeter</button>
+  </div>
+</div>
+
+<!-- Retro screen 2: the leaderboard (online by country / world, plus my local prouts) -->
+<div class="screen" id="boardScreen" hidden role="dialog" aria-label="Classement des meilleurs prouts">
+  <h2>TOP PROUTS</h2>
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab on" type="button" data-tab="country" id="tabCountry" role="tab">🌍 PAYS</button>
+    <button class="tab" type="button" data-tab="world" role="tab">🌍 MONDE</button>
+    <button class="tab" type="button" data-tab="mine" role="tab">📱 MOI</button>
+  </div>
+  <p id="boardHint">TOUCHE UN PROUT POUR L'ÉCOUTER ET LE NOTER</p>
+  <ol class="board" id="board"></ol>
+  <p class="blink" id="boardEmpty" hidden>AUCUN PROUT...<br>ENREGISTRE LE TIEN !</p>
+  <p class="status" id="boardStatus"></p>
+  <div class="row">
+    <button class="pxbtn dim" id="countryBtn" type="button">Pays</button>
+    <button class="pxbtn" id="boardClose" type="button">Retour</button>
+  </div>
+</div>
+
+<!-- Retro screen 3: publish a freshly recorded prout to the online leaderboard -->
+<div class="screen" id="pubScreen" hidden role="dialog" aria-label="Publier ton prout">
+  <h2>PUBLIER ?</h2>
+  <p id="pubText">ENVOYER TON PROUT DANS LE TOP PROUTS ?</p>
+  <button class="link" id="pubCity" type="button" hidden></button>
+  <p class="status" id="pubStatus"></p>
+  <button class="link" id="pubCountry" type="button">CHANGER DE PAYS</button>
+  <div class="row">
+    <button class="pxbtn" id="pubOk" type="button">Publier</button>
+    <button class="pxbtn dim" id="pubLater" type="button">Plus tard</button>
+  </div>
+</div>
+
+<!-- Retro screen 4: pick your country -->
+<div class="screen" id="countryScreen" hidden role="dialog" aria-label="Choisir ton pays">
+  <h2>TON PAYS</h2>
+  <p>TON PROUT CONCOURT DANS CE PAYS</p>
+  <div class="clist" id="clist"></div>
+  <div class="row"><button class="pxbtn dim" id="countryClose" type="button">Retour</button></div>
+</div>
+
+<!-- Retro screen : share one of my prouts as a short vertical video -->
+<div class="screen" id="shareScreen" hidden role="dialog" aria-label="Partager ton prout">
+  <h2>PARTAGER</h2>
+  <p id="shareText">CRÉATION DE LA VIDÉO…</p>
+  <canvas id="shareCanvas" width="720" height="1280" aria-hidden="true"></canvas>
+  <p class="status" id="shareStatus"></p>
+  <div class="row">
+    <button class="pxbtn" id="shareGo" type="button" disabled>Envoyer</button>
+    <button class="pxbtn dim" id="shareClose" type="button">Retour</button>
+  </div>
+</div>
+
+<!-- Retro screen 5: my groups -->
+<div class="screen" id="groupsScreen" hidden role="dialog" aria-label="Mini-jeux entre potes">
+  <h2>MINI-JEUX</h2>
+  <p>À JOUER AVEC TES POTES, EN GROUPE PRIVÉ</p>
+  <div id="glist" style="width:100%;max-width:360px;flex:1;min-height:0;overflow-y:auto;margin-top:14px"></div>
+  <p class="blink" id="gEmpty" hidden>CRÉE UN GROUPE OU REJOINS-EN UN POUR JOUER !</p>
+  <p class="status" id="gStatus"></p>
+  <div class="row">
+    <button class="pxbtn" id="gCreateBtn" type="button">Créer</button>
+    <button class="pxbtn" id="gJoinBtn" type="button">Rejoindre</button>
+    <button class="pxbtn dim" id="groupsClose" type="button">Retour</button>
+  </div>
+</div>
+
+<!-- Retro screen 6: create or join a group -->
+<div class="screen" id="gformScreen" hidden role="dialog" aria-label="Créer ou rejoindre un groupe">
+  <h2 id="gformTitle">CRÉER UN GROUPE</h2>
+  <p id="gformHint">UN CODE À PARTAGER SERA GÉNÉRÉ</p>
+  <label class="status" for="gName" id="gNameLabel">NOM DU GROUPE</label>
+  <input class="pxinput" id="gName" maxlength="24" autocomplete="off" placeholder="Les Pétomanes">
+  <label class="status" for="gPseudo">TON PSEUDO DANS LE GROUPE</label>
+  <input class="pxinput" id="gPseudo" maxlength="12" autocomplete="off" placeholder="Noa">
+  <p class="status" id="gformStatus"></p>
+  <div class="row">
+    <button class="pxbtn" id="gformOk" type="button">Valider</button>
+    <button class="pxbtn dim" id="gformCancel" type="button">Annuler</button>
+  </div>
+</div>
+
+<!-- Retro screen 7: one group (gallery, guess game, challenges, scores) -->
+<div class="screen" id="groupScreen" hidden role="dialog" aria-label="Groupe">
+  <h2 id="gTitle">GROUPE</h2>
+  <button class="link" id="gCode" type="button">CODE : ABCDEF · PARTAGER</button>
+  <p class="gsub" id="gSub" hidden></p>
+  <div class="ghub" id="gHub" hidden></div>
+  <div class="guess" id="gGuess" hidden></div>
+  <div id="gDefis" hidden style="width:100%;max-width:360px"></div>
+  <ol class="board" id="gBoard"></ol>
+  <p class="blink" id="gBoardEmpty" hidden></p>
+  <p class="status" id="gBoardStatus"></p>
+  <div class="row">
+    <button class="pxbtn dim" id="gLeave" type="button">Quitter</button>
+    <button class="pxbtn" id="groupClose" type="button">Retour</button>
+  </div>
+</div>
+
+<!-- Retro screen 8: daily challenge + medals -->
+<div class="screen" id="medalsScreen" hidden role="dialog" aria-label="Mes exploits">
+  <h2>MES EXPLOITS</h2>
+  <div class="rank" id="rankBox"></div>
+  <div class="tabs" id="xtabs" role="tablist">
+    <button class="tab on" type="button" data-tab="missions" role="tab">🎯 MISSIONS</button>
+    <button class="tab" type="button" data-tab="medals" role="tab">🏅 MÉDAILLES</button>
+    <button class="tab" type="button" data-tab="mystery" role="tab">❓ MYSTÈRES</button>
+  </div>
+  <div class="xbody" id="xbody"></div>
+  <p class="status" id="medalStatus"></p>
+  <div class="row"><button class="pxbtn" id="medalsClose" type="button">Retour</button></div>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="lang-en.js"></script>
+<script src="lang-es.js"></script>
+<script>
+(function () {
+  // Anti-zoom iPhone : pas de pincement (le double tap est coupé par touch-action: manipulation), et on remet
+  // l'échelle à 1 quand un champ perd le focus (sinon la page restait zoomée, coupée, et rien ne remplissait plus l'écran).
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('focusout', function () { var vp = document.getElementById('vp'); if (vp) { var c = vp.content; vp.content = c.replace('maximum-scale=1', 'maximum-scale=1.0001'); setTimeout(function () { vp.content = c; window.scrollTo(0, 0); }, 50); } });
+  // ================= langues =================
+  // Le français est la langue source : les textes du code sont les clés. www/lang.js fournit les dictionnaires
+  // (un fichier www/lang-xx.js par langue, qui remplit window.PROUTBOX_I18N.xx). T(texte, valeur…) traduit puis remplace {0}, {1}…
+  // Les données (espèces, répliques du jury, thèmes, médailles) restent en français dans le stockage et sur le
+  // serveur : on ne traduit qu'à l'affichage, donc un prout publié en France s'affiche traduit ailleurs.
+  // Vérifier qu'aucune clé ne manque : node scripts/i18n-check.mjs
+  var I18N = window.PROUTBOX_I18N || {}, LANGS = ['fr'].concat(Object.keys(I18N)), LANG = null;
+  try { LANG = localStorage.getItem('proutbox.lang'); } catch (e) {}
+  if (LANGS.indexOf(LANG) < 0) { var nl = (navigator.language || 'fr').toLowerCase().slice(0, 2); LANG = LANGS.indexOf(nl) >= 0 ? nl : (I18N.en ? 'en' : 'fr'); }
+  var DICT = I18N[LANG] || null;
+  function T(s) { var out = (DICT && s != null && DICT[s] != null) ? DICT[s] : s; for (var i = 1; i < arguments.length; i++) out = String(out).split('{' + (i - 1) + '}').join(arguments[i]); return out; }
+  function P(n, one, many) { return T((LANG === 'fr' ? n > 1 : n !== 1) ? many : one, n); } // pluriel : « 0 vote » en français, « 0 votes » ailleurs
+  function num(v) { return LANG === 'fr' ? v : String(v).replace(',', '.'); }
+  document.documentElement.lang = LANG;
+  if (DICT) (function () { // les textes écrits en dur dans le HTML (aucun contenu de joueur n'est encore affiché à ce stade)
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, nodes = [];
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (n) { var p = n.parentNode && n.parentNode.nodeName; if (p === 'SCRIPT' || p === 'STYLE' || p === 'text') return; var t = n.nodeValue.trim(); if (t && DICT[t] != null) n.nodeValue = n.nodeValue.replace(t, DICT[t]); });
+    ['aria-label', 'placeholder'].forEach(function (a) { Array.prototype.forEach.call(document.querySelectorAll('[' + a + ']'), function (el) { var v = el.getAttribute(a); if (DICT[v] != null) el.setAttribute(a, DICT[v]); }); });
+  })();
+  (function () { // bouton de langue en haut à gauche : passe à la langue suivante et recharge
+    var b = document.getElementById('langBtn'); if (LANGS.length < 2) return;
+    b.hidden = false; b.textContent = LANG.toUpperCase();
+    b.addEventListener('click', function () { try { localStorage.setItem('proutbox.lang', LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]); } catch (e) {} location.reload(); });
+  })();
+  var SOUNDS = [
+    { id: 'trompette', name: 'La Trompette', bang: 'PRRRT\nRRT !' },
+    { id: 'coussin', name: 'Le Coussin', bang: 'PFFRRT !' },
+    { id: 'discret', name: 'Le Discret', bang: 'pfff…' },
+    { id: 'mouille', name: 'Le Mouillé', bang: 'BLRRPF !' },
+    { id: 'rafale', name: 'La Rafale', bang: 'PA-PA\nPRRT !' },
+    { id: 'grincant', name: 'Le Grinçant', bang: 'IIIRRT ?' }
+  ];
+  var PRESETS = {
+    trompette: [{ at: 0, dur: 1.35, f0: 98, f1: 68, flut: [24, 32], noise: .22, cut: 950, vol: .95 }],
+    coussin:   [{ at: 0, dur: 1.0, f0: 150, f1: 82, flut: [28, 38], noise: .35, cut: 1150, vol: .9 }],
+    discret:   [{ at: 0, dur: .5, f0: 170, f1: 140, flut: [36, 46], noise: .75, cut: 1500, vol: .4 }],
+    mouille:   [{ at: 0, dur: .95, f0: 72, f1: 52, flut: [9, 22], noise: .95, cut: 720, vol: .85, gaps: .35 }],
+    rafale: [
+      { at: 0, dur: .15, f0: 120, f1: 110, flut: [30, 36], noise: .3, cut: 1000, vol: .85 },
+      { at: .22, dur: .13, f0: 128, f1: 115, flut: [30, 36], noise: .3, cut: 1000, vol: .8 },
+      { at: .42, dur: .14, f0: 112, f1: 104, flut: [30, 36], noise: .3, cut: 1000, vol: .85 },
+      { at: .62, dur: .12, f0: 135, f1: 120, flut: [30, 36], noise: .3, cut: 1000, vol: .8 },
+      { at: .82, dur: .7, f0: 105, f1: 70, flut: [22, 30], noise: .3, cut: 950, vol: .95 }
+    ],
+    grincant:  [{ at: 0, dur: 1.15, f0: 240, f1: 120, flut: [40, 56], noise: .12, cut: 1900, vol: .6 }]
+  };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var can = $('can');
+  can.classList.remove('idle');
+  var mine = [];          // my recordings: {id, name, blob, created, buffer?}
+  var index = 0;          // position in the combined list (classics, then mine)
+  var playingUntil = 0, playTimer = null;
+  var recording = false;
+
+  // lid holes + comic burst
+  (function () {
+    var g = $('holes');
+    var add = function (x, y, r) { var c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r); g.appendChild(c); };
+    add(120, 46, 3.2);
+    [[24, 5.5, 8], [48, 11, 14], [66, 14.5, 20]].forEach(function (ring) {
+      for (var i = 0; i < ring[2]; i++) { var a = i / ring[2] * Math.PI * 2; add(120 + Math.cos(a) * ring[0], 46 + Math.sin(a) * ring[1], 2.8); }
+    });
+    var pts = [], n = 16;
+    for (var i = 0; i < n * 2; i++) {
+      var a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 66 : 94 + (i % 4 ? 0 : 4);
+      pts.push((100 + Math.cos(a) * r).toFixed(1) + ',' + (100 + Math.sin(a) * r).toFixed(1));
+    }
+    $('burstStar').setAttribute('points', pts.join(' '));
+  })();
+
+  // ================= audio engine =================
+  var ctx = null, noiseBuf = null, master = null, silentEl = null;
+  function silentWavUrl() {
+    var n = 800, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    var w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  // iOS 17+ : catégorie de la session audio. 'playback' = sonne même en mode silencieux ;
+  // 'play-and-record' = obligatoire pendant la capture micro (sinon InvalidStateError).
+  // Tant que l'app est en arrière-plan ou le téléphone verrouillé (`asleep`), on reste en 'ambient' : une session
+  // 'playback' active faisait apparaître Prout Box comme un lecteur de musique sur l'écran verrouillé.
+  var asleep = false;
+  function setAudioSession(t) { try { if (navigator.audioSession) navigator.audioSession.type = (asleep && t === 'playback') ? 'ambient' : t; } catch (e) {} }
+  function mediaUnlock() {
+    if (!recording) setAudioSession('playback');
+    // iOS 16.4+ : la session 'playback' suffit pour sonner en mode silencieux. Plus de fichier muet en boucle :
+    // c'est lui que l'iPhone prenait pour une musique en cours (widget « À l'écoute » sur l'écran verrouillé).
+    if (navigator.audioSession) return;
+    try {
+      if (!silentEl) { silentEl = document.createElement('audio'); silentEl.setAttribute('playsinline', ''); silentEl.loop = true; silentEl.src = silentWavUrl(); }
+      var p = silentEl.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function unlockAudio() {
+    if (recording) return ctx;
+    if (asleep && !document.hidden) wakeAudio(); // un toucher = l'app est bien à l'écran, même si l'évènement de retour a manqué
+    mediaUnlock();
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = .003; comp.release.value = .15;
+      master = ctx.createGain(); master.gain.value = 1;
+      var boost = ctx.createGain(); boost.gain.value = 2.2;
+      master.connect(comp); comp.connect(boost); boost.connect(ctx.destination);
+      var len = ctx.sampleRate * 2;
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    keepAudio(0);
+    return ctx;
+  }
+  // Le moteur audio ne tourne que pendant les sons : un AudioContext qui tourne en permanence avec la session
+  // 'playback' fait de l'app le « lecteur en cours » d'iOS (widget sur l'écran verrouillé, même après correction du
+  // fichier muet). keepAudio(sec) = un son de `sec` secondes part : on réveille le moteur, il se rendort 2,5 s après.
+  var idleT = null, idleAt = 0;
+  function keepAudio(sec) {
+    if (!ctx) return;
+    if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
+    idleAt = Math.max(idleAt, Date.now() + ((sec || 0) + 2.5) * 1000);
+    clearTimeout(idleT); idleT = setTimeout(dozeAudio, idleAt - Date.now());
+  }
+  function dozeAudio() {
+    if (!ctx || recording) return;
+    if (Date.now() < idleAt - 50) { idleT = setTimeout(dozeAudio, idleAt - Date.now()); return; }
+    try { if (ctx.state === 'running') ctx.suspend(); } catch (e) {}
+  }
+  ['touchend', 'click', 'pointerup', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { unlockAudio(); }, { capture: true, passive: true });
+  });
+  // Téléphone verrouillé / app en arrière-plan : on coupe tout (enregistrement, moteur audio, session), pour que
+  // l'iPhone ne garde pas l'app « en lecture ». Au retour, on relance sans attendre un toucher (le retournement
+  // du téléphone doit sonner tout de suite).
+  var wantAwake = false;
+  function keepAwake() { if (!wantAwake) return; try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+  function sleepAudio() {
+    if (asleep) return; asleep = true;
+    if (recording) stopRec();
+    try { if (silentEl) silentEl.pause(); } catch (e) {}
+    clearTimeout(idleT); idleAt = 0;
+    try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch (e) {}
+    setAudioSession('ambient');
+    try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e) {}
+  }
+  function wakeAudio() {
+    if (!asleep) return; asleep = false;
+    keepAwake();
+    if (recording) return;
+    setAudioSession('playback');
+    try { if (silentEl) { var p = silentEl.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+    // le moteur audio, lui, ne repart qu'au prochain son (keepAudio)
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sleepAudio(); else wakeAudio(); });
+  window.addEventListener('pagehide', sleepAudio);
+  window.addEventListener('pageshow', wakeAudio);
+  document.addEventListener('pause', sleepAudio);   // évènements Capacitor (app en arrière-plan / de retour)
+  document.addEventListener('resume', wakeAudio);
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  // c/out default to the live context + master; the demo mode passes an OfflineAudioContext instead.
+  function voice(p, start, c, out, nb) {
+    c = c || ctx; out = out || master; nb = nb || noiseBuf;
+    var end = start + p.dur, cut = p.cut * 1.8;
+    var amp = c.createGain(); amp.gain.value = 0;
+    var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+    lp.frequency.setValueAtTime(cut, start); lp.frequency.linearRampToValueAtTime(cut * .65, end);
+    lp.connect(amp); amp.connect(out);
+    var osc = c.createOscillator(); osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(p.f0, start); osc.frequency.exponentialRampToValueAtTime(p.f1, end);
+    var tg = c.createGain(); tg.gain.value = 1 - p.noise * .6; osc.connect(tg); tg.connect(lp);
+    var src = c.createBufferSource(); src.buffer = nb; src.loop = true;
+    var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = p.f0 * 3; bp.Q.value = 1.2;
+    var ng = c.createGain(); ng.gain.value = p.noise * 1.6;
+    src.connect(bp); bp.connect(ng); ng.connect(lp);
+    var t = start, high = true;
+    amp.gain.setValueAtTime(0, start);
+    while (t < end) {
+      var k = (t - start) / p.dur;
+      var env = Math.min(1, k / .06) * (k > .7 ? Math.max(0, (1 - k) / .3) : 1);
+      var half = 1 / (rnd(p.flut[0], p.flut[1]) * (1 - k * .25)) / 2;
+      var v = high ? env * p.vol * rnd(.6, 1) : env * p.vol * rnd(.02, .25);
+      if (p.gaps && high && Math.random() < p.gaps * .3) v *= .15;
+      amp.gain.linearRampToValueAtTime(v, t + half);
+      osc.detune.setValueAtTime(rnd(-60, 60), t);
+      t += half; high = !high;
+    }
+    amp.gain.linearRampToValueAtTime(0, end + .03);
+    osc.start(start); src.start(start, Math.random());
+    osc.stop(end + .1); src.stop(end + .1);
+    return end;
+  }
+  function playPreset(id) {
+    var t0 = ctx.currentTime + .03, last = t0;
+    PRESETS[id].forEach(function (v) { last = Math.max(last, voice(v, t0 + v.at)); });
+    keepAudio(last - t0);
+    return last - t0;
+  }
+  function decodeBlob(blob) {
+    return blob.arrayBuffer().then(function (ab) {
+      return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+    });
+  }
+  function playRecording(rec) {
+    var go = function (buf) {
+      var s = ctx.createBufferSource(); s.buffer = buf;
+      var g = ctx.createGain(); g.gain.value = .55;
+      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration);
+      return buf.duration;
+    };
+    if (rec.buffer) return Promise.resolve(go(rec.buffer));
+    return decodeBlob(rec.blob).then(function (buf) { rec.buffer = buf; return go(buf); });
+  }
+
+
+  // ================= the list of prouts =================
+  function list() {
+    return SOUNDS.map(function (s) { return { kind: 'preset', id: s.id, name: s.name, bang: s.bang }; })
+      .concat(mine.map(function (r) { return { kind: 'rec', id: r.id, name: r.title ? T(r.title) : r.name, bang: 'PROUT\nMAISON !', rec: r }; }));
+  }
+  function current() { var l = list(); index = (index + l.length) % l.length; return l[index]; }
+  function show() {
+    var c = current();
+    $('soundName').textContent = c.kind === 'preset' ? T(c.name) : c.name;
+    $('soundName').classList.toggle('long', $('soundName').textContent.length > 13);
+    $('delBtn').hidden = c.kind !== 'rec'; $('shareBtn').hidden = c.kind !== 'rec';
+    var hasScore = c.kind === 'rec' && c.rec.score != null;
+    $('tag').hidden = !hasScore;
+    if (hasScore) $('tag').textContent = pad6(c.rec.score) + ' PTS · ' + (c.rec.title ? c.rec.name : T((c.rec.stats && c.rec.stats.species) || '???')); // prout baptisé : le nom en gros, l'auteur ici
+    if (typeof fitCan === 'function') setTimeout(fitCan, 0); // the picker height changes with the tag
+    resetDel();
+    try { localStorage.setItem('proutbox.pick', c.kind + ':' + c.id); } catch (e) {}
+  }
+  $('prev').addEventListener('click', function () { index--; show(); fire(); });
+  $('next').addEventListener('click', function () { index++; show(); fire(); });
+
+  // ================= one prout =================
+  function note(t) { $('note').textContent = t || ''; }
+  function showPlaying(text, dur) {
+    $('burstText').textContent = T(text);
+    $('burst').classList.add('show');
+    try { navigator.vibrate && navigator.vibrate([60, 30, 80, 30, 120]); } catch (e) {}
+    document.body.classList.add('playing');
+    can.classList.add('wiggle');
+    playingUntil = Date.now() + dur * 1000;
+    clearTimeout(playTimer);
+    playTimer = setTimeout(function () {
+      document.body.classList.remove('playing');
+      can.classList.remove('wiggle');
+      $('burst').classList.remove('show');
+    }, dur * 1000 + 300);
+  }
+  function fire() {
+    if (recording || screenOpen || document.hidden) return Promise.resolve(0);
+    if (!unlockAudio()) { note(T('Le son ne marche pas sur ce navigateur')); return Promise.resolve(0); }
+    var c = current();
+    trackFlip();
+    if (c.kind === 'rec') {
+      playingUntil = Date.now() + 1500;
+      return playRecording(c.rec).then(function (d) { showPlaying(c.bang, d); return d; })
+        .catch(function () { note(T('Impossible de lire ce prout')); return 0; });
+    }
+    var d = playPreset(c.id);
+    showPlaying(c.bang, d);
+    return Promise.resolve(d);
+  }
+
+  // ================= my recordings, kept on this phone =================
+  var dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      try {
+        var r = indexedDB.open('proutbox', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('recs', { keyPath: 'id' }); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error); };
+      } catch (e) { rej(e); }
+    });
+    return dbp;
+  }
+  function store(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('recs', mode), out = fn(tx.objectStore('recs'));
+        tx.oncomplete = function () { res(out && out.result); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function saveRec(r) { return store('readwrite', function (os) { return os.put({ id: r.id, name: r.name, title: r.title || '', blob: r.blob, created: r.created, score: r.score, stats: r.stats, remoteId: r.remoteId || null, country: r.country || null }); }).catch(function () {}); }
+  function deleteRec(id) { return store('readwrite', function (os) { return os.delete(id); }).catch(function () {}); }
+  function loadRecs() { return store('readonly', function (os) { return os.getAll(); }).catch(function () { return []; }); }
+
+  var delTimer = null;
+  function resetDel() { clearTimeout(delTimer); $('delBtn').textContent = T('Supprimer'); $('delBtn').dataset.armed = ''; }
+  $('delBtn').addEventListener('click', function () {
+    var c = current(); if (c.kind !== 'rec') return;
+    if (this.dataset.armed !== '1') {
+      this.dataset.armed = '1'; this.textContent = T('Sûr ? Touche encore');
+      delTimer = setTimeout(resetDel, 3000); return;
+    }
+    mine = mine.filter(function (r) { return r.id !== c.id; });
+    deleteRec(c.id);
+    index = 0; show(); note(T('Prout supprimé'));
+  });
+
+  // ================= record =================
+  var mediaRec = null, recStream = null, chunks = [], recStart = 0, tick = null, stopT = null;
+  function setRecUI(on, sec) {
+    $('recBtn').classList.toggle('on', on);
+    $('recLabel').textContent = on ? T('Stop · 0:0{0}', sec) : T('Enregistrer mon prout');
+  }
+  function startRec() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      note(T('Micro indisponible sur ce navigateur')); return;
+    }
+    // iOS (WKWebView) : la session audio « playback » (astuce mode silencieux) interdit la capture →
+    // InvalidStateError « AudioSession category is not compatible with audio capture ». On passe en
+    // play-and-record le temps de l'enregistrement, puis on revient à playback (voir onstop / catch).
+    setAudioSession('play-and-record');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }).then(function (stream) {
+      recStream = stream; chunks = [];
+      var types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+      var type = types.filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+      mediaRec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+      mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mediaRec.onstop = function () {
+        recStream.getTracks().forEach(function (t) { t.stop(); });
+        recording = false; clearInterval(tick); clearTimeout(stopT); setRecUI(false);
+        setAudioSession('playback');
+        var blob = new Blob(chunks, { type: mediaRec.mimeType || type || 'audio/webm' });
+        if (!blob.size) return;
+        var r = { id: String(Date.now()), name: '', blob: blob, created: Date.now() };
+        note(T('Analyse du prout…'));
+        portableBlob(blob).then(function (pb) { r.blob = pb; return analyzeBlob(pb); }).catch(function () { return { score: 1500, loud: .3, dur: .3, peak: .3, bursts: 1 }; })
+          .then(function (st) { r.stats = st; r.score = st.score; note(''); openScore(r); });
+      };
+      recording = true; recStart = Date.now(); note('');
+      mediaRec.start(); setRecUI(true, 0);
+      tick = setInterval(function () { setRecUI(true, Math.min(6, Math.floor((Date.now() - recStart) / 1000))); }, 250);
+      stopT = setTimeout(stopRec, 6000);
+    }).catch(function (err) {
+      setAudioSession('playback');
+      note(err && err.name === 'NotAllowedError' ? T('Accès au micro refusé (Réglages › Prout Box › Micro)') : T('Micro indisponible ({0})', (err && err.name) || T('erreur')));
+    });
+  }
+  function stopRec() { if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop(); }
+  // Version web : Firefox et les vieux Chrome d'Android enregistrent en WebM / Ogg, que tous les iPhone ne savent pas
+  // relire (galerie de groupe, classement). On garde alors un WAV mono 22 kHz (6 s = 265 Ko, sous la limite de 400 Ko).
+  function portableBlob(blob) {
+    if (/mp4|m4a|aac|wav/.test(blob.type)) return Promise.resolve(blob);
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return Promise.resolve(blob);
+    return blob.arrayBuffer().then(function (ab) {
+      var oc = new OAC(1, 2, 22050);
+      return new Promise(function (res, rej) { var q = oc.decodeAudioData(ab, res, rej); if (q && q.then) q.then(res, rej); });
+    }).then(function (buf) {
+      var oc = new OAC(1, Math.max(1, Math.ceil(buf.duration * 22050)), 22050), src = oc.createBufferSource();
+      src.buffer = buf; src.connect(oc.destination); src.start();
+      return oc.startRendering();
+    }).then(wavBlob).catch(function () { return blob; });
+  }
+  $('recBtn').addEventListener('click', function () { recording ? stopRec() : startRec(); });
+
+  // ================= the prout-o-meter: a score out of 10 000 =================
+  // Decoded offline (no user gesture needed), then measured in 20 ms windows:
+  // loudness (avg RMS of the noisy part), active duration, peak, and number of bursts.
+  function analyzeBlob(blob, synthetic) {
+    return blob.arrayBuffer().then(function (ab) {
+      var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var oc = new OAC(1, 1, 44100);
+      return new Promise(function (res, rej) { var p = oc.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+    }).then(function (buf) {
+      var d = buf.getChannelData(0), win = Math.max(1, Math.floor(buf.sampleRate / 50));
+      var peak = 0, th = .03, active = 0, bursts = 0, gap = 99, sum = 0;
+      for (var i = 0; i < d.length; i += win) {
+        var s = 0, n = Math.min(win, d.length - i);
+        for (var j = 0; j < n; j++) { var x = d[i + j]; s += x * x; if (x > peak) peak = x; else if (-x > peak) peak = -x; }
+        var rms = Math.sqrt(s / n);
+        if (rms > th) { active++; sum += rms; if (gap >= 3) bursts++; gap = 0; } else gap++;
+      }
+      var dur = active / 50, loud = Math.min(1, (active ? sum / active : 0) / .2);
+      var pk = Math.min(1, peak / .9), dd = Math.min(1, dur / 4), bb = Math.min(10, bursts);
+      var st = { score: Math.round(loud * 5000 + dd * 3000 + pk * 1500 + bb * 50), loud: loud, dur: dd, peak: pk, bursts: bb / 10, len: Math.round(buf.duration * 10) / 10 };
+      var vc = synthetic ? { voice: 0, verdict: 'prout' } : voiceCheck(d, buf.sampleRate, th);
+      st.voice = vc.voice;                 // 0-100 : part du son qui est « chantée »
+      st.vverdict = vc.verdict;            // 'prout', 'doute' (le robot de modération laissera une écoute humaine trancher) ou 'voix'
+      st.recale = vc.verdict === 'voix';   // une phrase parlée est gardée sur le téléphone mais jamais publiée
+      return judge(st);
+    });
+  }
+  // Détecteur de voix (« vrais prouts »), calibré le 11/11/2026 sur 47 vrais pets (archives Yle) et 26 voix de synthèse.
+  // Signal ramené à ~11 kHz, fenêtres de 40 ms toutes les 20 ms. Trois mesures sur les fenêtres audibles :
+  //   voisé : part des fenêtres « chantées » (autocorrélation normalisée ≥ 0,6 pour une hauteur de 60 à 400 Hz) ;
+  //   flux  : à quel point le timbre change d'une fenêtre à l'autre (une phrase articule, un prout non) ;
+  //   étalement du centre spectral (les consonnes font sauter le centre vers l'aigu).
+  // Verdict : 'voix' si c'est clairement une phrase (voisé ≥ 80 %, flux ≥ 0,6, étalement ≥ 400 Hz, au moins 0,5 s) ;
+  //           'prout' si voisé < 45 % (aucune des 26 voix ne descend sous 56 %) ; sinon 'doute' (prout très « chantant »
+  //           ou voix brève : c'est une écoute humaine qui tranche, voir scripts/moderate.mjs).
+  function fftInPlace(re, im) {
+    var n = re.length, i, j, k, len, bit, t;
+    for (i = 1, j = 0; i < n; i++) { bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+      for (i = 0; i < n; i += len) { var cr = 1, ci = 0; for (k = 0; k < h; k++) { var ur = re[i + k], ui = im[i + k], vr = re[i + k + h] * cr - im[i + k + h] * ci, vi = re[i + k + h] * ci + im[i + k + h] * cr; re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + h] = ur - vr; im[i + k + h] = ui - vi; t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
+    }
+  }
+  function voiceCheck(d, sr, th) {
+    var k = Math.max(1, Math.round(sr / 11025)), n = Math.floor(d.length / k), x = new Float32Array(n), i, j, q, b;
+    for (i = 0; i < n; i++) { var s = 0; for (j = 0; j < k; j++) s += d[i * k + j]; x[i] = s / k; }
+    var fs = sr / k, N = 512, hop = Math.floor(fs * .02), W = Math.floor(fs * .04), minLag = Math.floor(fs / 400), maxLag = Math.floor(fs / 60);
+    var edges = [0, 150, 300, 500, 750, 1000, 1400, 1900, 2500, 3300, 4300, 5500].map(function (f) { return Math.round(f / (fs / N)); });
+    var act = 0, voiced = 0, prev = null, flux = 0, nflux = 0, cents = [];
+    for (var s0 = 0; s0 + W <= n; s0 += hop) {
+      var e = 0; for (i = 0; i < W; i++) e += x[s0 + i] * x[s0 + i];
+      if (Math.sqrt(e / W) <= th) { prev = null; continue; }
+      act++;
+      var re = new Float32Array(N), im = new Float32Array(N);
+      for (i = 0; i < W; i++) re[i] = x[s0 + i] * (.5 - .5 * Math.cos(2 * Math.PI * i / (W - 1)));
+      fftInPlace(re, im);
+      var tot = 0, cen = 0, bands = new Float32Array(edges.length - 1);
+      for (b = 1; b < N / 2; b++) { var p = re[b] * re[b] + im[b] * im[b]; tot += p; cen += p * b * fs / N; for (q = 0; q < bands.length; q++) if (b >= edges[q] && b < edges[q + 1]) { bands[q] += p; break; } }
+      cents.push(cen / (tot || 1));
+      var bs = 0; for (q = 0; q < bands.length; q++) { bands[q] = Math.log(bands[q] + 1e-9); bs += bands[q]; }
+      for (q = 0; q < bands.length; q++) bands[q] -= bs / bands.length;
+      if (prev) { var f = 0; for (q = 0; q < bands.length; q++) f += Math.abs(bands[q] - prev[q]); flux += f / bands.length; nflux++; }
+      prev = bands;
+      var best = 0;
+      for (var lag = minLag; lag <= maxLag; lag++) { var r = 0, pp = 0, qq = 0; for (i = 0; i + lag < W; i++) { var u = x[s0 + i], v = x[s0 + i + lag]; r += u * v; pp += u * u; qq += v * v; } var c = r / (Math.sqrt(pp * qq) || 1); if (c > best) best = c; }
+      if (best >= .6) voiced++;
+    }
+    if (act < 8) return { voice: 0, verdict: 'prout', flux: 0, spread: 0 }; // presque rien d'audible : pas de quoi juger
+    var vr = voiced / act, cm = 0, cv = 0;
+    for (i = 0; i < cents.length; i++) cm += cents[i]; cm /= cents.length;
+    for (i = 0; i < cents.length; i++) cv += (cents[i] - cm) * (cents[i] - cm);
+    var spread = Math.sqrt(cv / cents.length), fl = nflux ? flux / nflux : 0;
+    var verdict = (vr >= .8 && fl >= .6 && spread >= 400 && act >= 25) ? 'voix' : vr < .45 ? 'prout' : 'doute';
+    return { voice: Math.round(vr * 100), verdict: verdict, flux: Math.round(fl * 100) / 100, spread: Math.round(spread) };
+  }
+  function pad6(n) { return ('000000' + Math.max(0, Math.round(n))).slice(-6); }
+
+  // ================= the jury =================
+  // Three judges, each with a pet criterion, a note out of 10 and a line picked by bracket (0-3, 4-6, 7-8, 9-10).
+  var JURY = [
+    { name: 'MAMIE JOSETTE', face: '👵', raw: function (st) { return st.loud * 7 + st.peak * 3; }, lines: [
+      ['Pardon ? J\'ai rien entendu.', 'C\'est le chat ?', 'Une souris qui éternue.'],
+      ['Oh, c\'est mignon.', 'Comme ton grand-père après la soupe.', 'Ça passe, mais ouvre la fenêtre.'],
+      ['Mon Dieu, les voisins !', 'Jésus Marie Joseph !', 'J\'ai lâché mon tricot.'],
+      ['JE VAIS DÉFAILLIR.', 'Appelez le curé !', 'Mes rideaux ont bougé.']
+    ] },
+    { name: 'PR. VON PFFT', face: '🧪', raw: function (st) { return st.dur * 6 + st.bursts * 4; }, lines: [
+      ['Monophasique. Décevant.', 'Signal trop court pour l\'analyse.', 'Hypothèse : un soupir.'],
+      ['Spectre honnête, sans plus.', 'Une courbe tout à fait banale.', 'Je note une légère résonance.'],
+      ['Belle tenue dans la durée !', 'Rafale digne d\'une mobylette.', 'Harmoniques très riches.'],
+      ['PUBLIABLE DANS NATURE.', 'Un cas d\'école. Je prends des notes.', 'Je demande une subvention.']
+    ] },
+    { name: 'DJ FLATULE', face: '🎧', raw: function (st) { return st.peak * 4 + st.bursts * 3 + st.loud * 3; }, lines: [
+      ['Pas de drop, pas de deal.', 'Même pas un bruit blanc.', 'C\'est le silence qui gagne.'],
+      ['Y\'a du bounce, manque le drop.', 'Ça groove mollement.', 'Bon pour une pub de yaourt.'],
+      ['Ça claque, je le mets dans mon set !', 'Sub-basses de compétition.', 'Le dancefloor est en feu.'],
+      ['TITRE DE L\'ÉTÉ.', 'Disque d\'or, direct.', 'Ibiza vient d\'appeler.']
+    ] }
+  ];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function species(st) {
+    var L = st.loud, D = st.dur, B = st.bursts * 10, P = st.peak;
+    if (st.score < 600) return 'LE FANTÔME';
+    if (B >= 5) return 'LA MITRAILLETTE';
+    if (B >= 3 && D >= .5) return 'LA MOBYLETTE';
+    if (L >= .7 && D >= .7) return 'LA TROMPETTE DE JÉRICHO';
+    if (L >= .6 && D < .3) return 'LE COUP DE CANON';
+    if (P >= .8 && L < .5) return 'LE PÉTARD MOUILLÉ';
+    if (L < .35 && D >= .6) return 'LE PNEU QUI SE DÉGONFLE';
+    if (L < .35) return 'LA SOURIS TIMIDE';
+    if (D >= .5) return 'LE SERPENT SOURNOIS';
+    return 'LE COUSSIN PÉTEUR';
+  }
+  // Adds the jury verdict to a stats object (stored with the recording, so the verdict never changes afterwards).
+  function judge(st) {
+    st.species = species(st);
+    st.jury = JURY.map(function (j) {
+      var n = Math.max(0, Math.min(10, Math.round(j.raw(st) + rnd(-.7, .7))));
+      var b = n <= 3 ? 0 : n <= 6 ? 1 : n <= 8 ? 2 : 3;
+      return { n: n, line: pick(j.lines[b]) };
+    });
+    st.fun = {
+      mag: (st.score / 10000 * 9).toFixed(1).replace('.', ','),
+      pigeons: Math.round(st.loud * 20 + st.bursts * 10 + st.peak * 5),
+      dist: (0.5 + st.score / 10000 * 9).toFixed(1).replace('.', ',')
+    };
+    return st;
+  }
+
+  // 8-bit blips, played through the same master chain
+  function blip(f, d, vol) {
+    var c = unlockAudio(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .06, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + d);
+    o.connect(g); g.connect(master); o.start(); o.stop(c.currentTime + d);
+  }
+  function jingle() { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { blip(f, .22, .08); }, i * 90); }); }
+
+  // ================= retro screens =================
+  var screenOpen = false;
+  function openScreen(id) { screenOpen = true; $(id).hidden = false; }
+  function closeScreens() { screenOpen = false; ['scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
+  var BACK = {
+    boardScreen: function () { closeScreens(); },
+    pubScreen: function () { $('pubLater').click(); },
+    countryScreen: function () { $('countryClose').click(); },
+    groupsScreen: function () { closeScreens(); },
+    gformScreen: function () { openGroups(); },
+    groupScreen: function () { groupBack(); },
+    medalsScreen: function () { closeScreens(); },
+    shareScreen: function () { closeShare(); }
+  };
+  Object.keys(BACK).forEach(function (id) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'back'; b.textContent = '‹'; b.setAttribute('aria-label', T('Retour'));
+    b.addEventListener('click', function () { blip(440, .06); BACK[id](); });
+    $(id).insertBefore(b, $(id).firstChild);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !screenOpen) return; var open = Object.keys(BACK).filter(function (id) { return !$(id).hidden; })[0]; if (open) BACK[open](); });
+
+  // --- score screen + the player's name ---
+  // Depuis la 1.3 le joueur choisit son nom (2 à 12 caractères, affiché en majuscules) au lieu de 3 initiales de borne
+  // d'arcade. Le serveur le filtre (name_ok / publish_prout : mots interdits, voir supabase/schema.sql).
+  var pending = null;
+  function cleanName(v) { return (v || '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 12); }
+  // --- le nom du prout (facultatif, 2 à 24 caractères) : l'app en propose trois selon ce que le jury a entendu, le joueur
+  // en touche un ou écrit le sien. Une proposition est stockée en français (clé de traduction, comme les espèces) et
+  // traduite à l'affichage ; un nom écrit par le joueur reste tel quel. Filtré par le serveur (title_ok / publish_prout).
+  var TITLES = {
+    fort: ['LE RÉVEIL DES VOISINS', 'TONNERRE DE BREST', 'LE DÉCOLLAGE', 'ALERTE ROUGE', 'LE BIG BANG', 'LE MUR DU SON'],
+    long: ['LE TGV PARIS-MARSEILLE', 'L’INTERMINABLE', 'LE MARATHON', 'LA LONGUE PLAINTE'],
+    doux: ['LE FURTIF', 'NI VU NI CONNU', 'LE PETIT SOUPIR', 'LE CHUCHOTEUR', 'OUPS'],
+    rafale: ['LE FEU D’ARTIFICE', 'POP-CORN', 'LE SOLO DE BATTERIE', 'LA RAFALE DU SIÈCLE'],
+    tous: ['LE CHEF-D’ŒUVRE', 'SPÉCIAL CASSOULET', 'LE DIMANCHE SOIR', 'SOUVENIR DE CANTINE', 'LE VENT DU NORD', 'L’INVITÉ SURPRISE', 'LA SIGNATURE']
+  };
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function titleIdeas(st) {
+    var fit = [];
+    if (st.bursts * 10 >= 3) fit = fit.concat(TITLES.rafale); // st.bursts vaut rafales / 10
+    if (st.loud >= .6) fit = fit.concat(TITLES.fort);
+    if (st.dur >= .6) fit = fit.concat(TITLES.long);
+    if (st.loud < .35 || st.score < 2500) fit = fit.concat(TITLES.doux);
+    return shuffled(fit).slice(0, 2).concat(shuffled(TITLES.tous)).slice(0, 3);
+  }
+  function cleanTitle(v) { return (v || '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 24); }
+  function validTitle(v) {
+    try { return new RegExp('^[\\p{L}\\p{N} .,!?\'’:_-]{2,24}$', 'u').test(v) && new RegExp('[\\p{L}\\p{N}]', 'u').test(v); }
+    catch (e) { return v.length >= 2 && v.length <= 24; }
+  }
+  // ce que le joueur a choisi → la clé française si c'est une proposition (affichée traduite), sinon son texte
+  function titleKey(v) {
+    for (var k in TITLES) for (var i = 0; i < TITLES[k].length; i++) if (cleanTitle(T(TITLES[k][i])) === v) return TITLES[k][i];
+    return v;
+  }
+  function proutName(title, species) { return title ? T(title) : T(species || ''); } // le nom affiché d'un prout : son titre, sinon son espèce
+  function showIdeas(st, keep) { // keep : le nom déjà choisi ou tapé, à ne pas écraser
+    var box = $('titleIdeas'), ideas = titleIdeas(st); box.innerHTML = '';
+    var mark = function () { var v = cleanTitle($('titleIn').value); Array.prototype.forEach.call(box.children, function (b) { b.classList.toggle('on', !!b.dataset.t && cleanTitle(b.dataset.t) === v); }); };
+    ideas.forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = T(k); b.dataset.t = T(k);
+      b.addEventListener('click', function () { $('titleIn').value = cleanTitle(T(k)); blip(700, .05); mark(); });
+      box.appendChild(b);
+    });
+    var d = document.createElement('button'); d.type = 'button'; d.className = 'dice'; d.textContent = T('🎲 AUTRES IDÉES');
+    d.addEventListener('click', function () { blip(520, .05); showIdeas(st, $('titleIn').value || ' '); });
+    box.appendChild(d);
+    $('titleIn').value = keep ? cleanTitle(T(keep)) : cleanTitle(T(ideas[0])); $('titleIn').oninput = mark; mark();
+  }
+  function validName(v) {
+    try { return new RegExp('^[\\p{L}\\p{N} ._-]{2,12}$', 'u').test(v) && new RegExp('[\\p{L}\\p{N}]', 'u').test(v); }
+    catch (e) { return /^[A-Z0-9À-Þ ._-]{2,12}$/.test(v); }
+  }
+  try { var sn = localStorage.getItem('proutbox.name') || localStorage.getItem('proutbox.initials') || ''; $('nameIn').value = sn === 'AAA' ? '' : sn; } catch (e) {}
+  $('nameIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('nameIn').blur(); } });
+  function renderJury(st) {
+    var box = $('jury'); box.innerHTML = '';
+    var total = 0;
+    JURY.forEach(function (j, i) {
+      var v = st.jury[i]; total += v.n;
+      var el = document.createElement('div'); el.className = 'judge';
+      var face = document.createElement('span'), who = document.createElement('span'), note = document.createElement('i'), q = document.createElement('q');
+      face.className = 'face'; face.textContent = j.face;
+      who.className = 'who'; who.textContent = T(j.name); note.textContent = v.n + '/10'; who.appendChild(note);
+      q.textContent = T(v.line);
+      el.appendChild(face); el.appendChild(who); el.appendChild(q); box.appendChild(el);
+    });
+    $('juryTotal').textContent = '';
+    $('fun').innerHTML = '';
+    return total;
+  }
+  function revealJury(st) {
+    var kids = $('jury').children, total = 0;
+    JURY.forEach(function (_, i) {
+      setTimeout(function () {
+        kids[i].classList.add('in'); blip(520 + i * 180, .09, .05);
+        total += st.jury[i].n;
+        if (i === JURY.length - 1) {
+          $('juryTotal').textContent = T('JURY : {0}/30', total);
+          $('fun').innerHTML = T('MAGNITUDE : {0} SUR L’ÉCHELLE DE RICHTER DU SLIP', num(st.fun.mag)) + '<br>' + T('PIGEONS EFFRAYÉS : {0}', st.fun.pigeons) + '<br>' + T('DISTANCE DE SÉCURITÉ : {0} M', num(st.fun.dist))
+            + (st.recale ? '<br><span class="bad">' + T('LE JURY LE GARDE SUR CE TÉLÉPHONE MAIS REFUSE DE LE PUBLIER : C’EST UNE VOIX') + '</span>' : '');
+          jingle();
+        }
+      }, 350 * (i + 1));
+    });
+  }
+  function openScore(r) {
+    pending = r;
+    var st = r.stats;
+    $('bigScore').textContent = '000000'; $('verdict').textContent = ''; $('scoreStatus').textContent = ''; $('scoreOk').disabled = false;
+    renderJury(st); showIdeas(st, r.title);
+    $('scoreScreen').scrollTop = 0;
+    openScreen('scoreScreen');
+    var t0 = performance.now(), D = 1400, last = -1;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / D); k = 1 - Math.pow(1 - k, 3);
+      $('bigScore').textContent = pad6(r.score * k);
+      var tick = Math.floor(k * 16);
+      if (tick !== last) { last = tick; blip(260 + tick * 50, .05, .04); }
+      if (k < 1) requestAnimationFrame(step); else { $('verdict').classList.toggle('bad', !!st.recale); $('verdict').textContent = st.recale ? T('RECALÉ : ON DIRAIT UNE VOIX, PAS UN PROUT') : T('ESPÈCE : {0}', T(st.species)); revealJury(st); }
+    })(t0);
+  }
+  $('scoreOk').addEventListener('click', function () {
+    if (!pending) { closeScreens(); return; }
+    var nm = cleanName($('nameIn').value);
+    if (!validName(nm)) { $('scoreStatus').textContent = T('DONNE-TOI UN NOM : 2 À 12 LETTRES OU CHIFFRES'); blip(180, .2, .06); return; }
+    var ti = cleanTitle($('titleIn').value); // vide = pas de titre, le prout garde le nom de son espèce
+    if (ti && !validTitle(ti)) { $('scoreStatus').textContent = T('NOM DU PROUT : 2 À 24 LETTRES OU CHIFFRES'); blip(180, .2, .06); return; }
+    ti = titleKey(ti);
+    // le serveur dit si les deux noms passent son filtre ; hors ligne ou en cas d'erreur on accepte (revérifié à la publication)
+    $('scoreOk').disabled = true; $('scoreStatus').textContent = '';
+    var ask = function (fn, args) { return online() ? rpc(fn, args).catch(function () { return true; }) : Promise.resolve(true); };
+    Promise.all([ask('name_ok', { p_name: nm }), ti ? ask('title_ok', { p_title: ti }) : true]).then(function (ok) {
+      $('scoreOk').disabled = false;
+      if (ok[0] === false) { $('scoreStatus').textContent = T('CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE'); blip(180, .2, .06); return; }
+      if (ok[1] === false) { $('scoreStatus').textContent = T('CE NOM DE PROUT EST REFUSÉ, CHOISIS-EN UN AUTRE'); blip(180, .2, .06); return; }
+      if (pending) acceptScore(nm, ti);
+    });
+  });
+  function acceptScore(nm, ti) {
+    var r = pending; pending = null;
+    r.name = nm; $('nameIn').value = nm; r.title = ti || '';
+    try { localStorage.setItem('proutbox.name', r.name); } catch (e) {}
+    mine.push(r); saveRec(r);
+    closeScreens();
+    index = list().length - 1; show();
+    if (recContext && recContext.kind === 'daily') { recContext = null; X.daily = today(); X.dailyCount = (X.dailyCount || 0) + 1; }
+    exploitRecording(r);
+    if (r.stats && r.stats.recale) { recContext = null; note(withMedal(T('Gardé sur ce téléphone, mais le jury ne publie pas les voix !'))); can.classList.add('flipped'); fire().then(flipBackLater); return; }
+    if (recContext) { var rc = recContext; recContext = null; publishToGroup(r, rc); return; }
+    if (online()) { openPublish(r); return; }
+    note(T('Enregistré ! Retourne la boîte pour l’entendre'));
+    can.classList.add('flipped'); fire().then(flipBackLater);
+  }
+  $('scoreTrash').addEventListener('click', function () { var was = pending; pending = null; recContext = null; closeScreens(); if (was) note(T('Prout jeté')); });
+
+  // ================= online: Supabase (see supabase/schema.sql) =================
+  // No account: a secret device id (uuid in localStorage) is the token for publishing, voting, reporting, deleting.
+  var SB = window.PROUTBOX_SUPABASE || {};
+  function online() { return !!(SB.url && SB.anonKey && /^https?:/.test(SB.url)); }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  }
+  var device = null;
+  try { device = localStorage.getItem('proutbox.device'); if (!device) { device = uuid(); localStorage.setItem('proutbox.device', device); } } catch (e) { device = uuid(); }
+  function sbHeaders(extra) {
+    var h = { apikey: SB.anonKey, Authorization: 'Bearer ' + SB.anonKey };
+    for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function sbCheck(r) {
+    return r.text().then(function (t) {
+      var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+      if (!r.ok) throw new Error((j && (j.message || j.error || j.hint)) || ('HTTP ' + r.status));
+      return j;
+    });
+  }
+  function rpc(fn, args) {
+    return fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(args) }).then(sbCheck);
+  }
+  function upload(path, blob) {
+    return fetch(SB.url + '/storage/v1/object/prouts/' + path, { method: 'POST', headers: sbHeaders({ 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'false' }), body: blob }).then(sbCheck);
+  }
+  function audioUrl(path) { return SB.url + '/storage/v1/object/public/prouts/' + path; }
+  function friendly(err) {
+    var m = (err && err.message) || '';
+    if (/titre refus|titre invalide/i.test(m)) return T('CE NOM DE PROUT EST REFUSÉ, CHOISIS-EN UN AUTRE');
+    if (/nom refus|initiales refus/i.test(m)) return T('CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE');
+    if (/trop de/i.test(m)) return T('DOUCEMENT ! RÉESSAIE DEMAIN');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return T('HORS LIGNE');
+    return T('OUPS : {0}', T(m.toUpperCase().slice(0, 60))); // les messages du serveur sont en français : CODE INCONNU, PSEUDO DÉJÀ PRIS…
+  }
+
+  // --- countries ---
+  // Tous les pays et territoires (codes ISO 3166-1) ; les noms viennent du téléphone (Intl.DisplayNames), dans la langue de l'app.
+  var CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE YT ZA ZM ZW'.split(' ');
+  var regionNames = null; try { regionNames = new Intl.DisplayNames([LANG], { type: 'region' }); } catch (e) {}
+  function flag(cc) { return cc.toUpperCase().replace(/./g, function (c) { return String.fromCodePoint(127397 + c.charCodeAt(0)); }); }
+  function countryName(cc) { try { var n = regionNames && regionNames.of(cc); if (n && n !== cc) return n; } catch (e) {} return cc; }
+  function knownCountry(cc) { return CODES.indexOf(cc) >= 0; }
+  var COUNTRIES = CODES.map(function (c) { return [c, countryName(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], LANG); });
+  var country = null;
+  try { country = localStorage.getItem('proutbox.country'); } catch (e) {}
+  if (!country) {
+    var loc = (navigator.language || '').toUpperCase().match(/[-_]([A-Z]{2})\b/);
+    if (loc && knownCountry(loc[1])) country = loc[1];
+    if (!country) { try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (/Paris/.test(tz)) country = 'FR'; } catch (e) {} }
+    country = country || (LANG === 'fr' ? 'FR' : LANG === 'es' ? 'ES' : 'US');
+  }
+  function setCountry(cc) { country = cc; try { localStorage.setItem('proutbox.country', cc); } catch (e) {} var n = countryName(cc); $('tabCountry').textContent = flag(cc) + ' ' + (n.length > 11 ? cc : n.toUpperCase()); }
+  var countryBack = null;
+  function openCountry(back) {
+    countryBack = back || null;
+    var box = $('clist'); box.innerHTML = '';
+    COUNTRIES.slice().sort(function (a, b) { return (b[0] === country) - (a[0] === country); }).forEach(function (c) { // le pays actuel en premier
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = flag(c[0]) + ' ' + c[1].toUpperCase();
+      if (c[0] === country) b.className = 'on';
+      b.addEventListener('click', function () { setCountry(c[0]); blip(900, .06); closeScreens(); if (countryBack) countryBack(); });
+      box.appendChild(b);
+    });
+    closeScreens(); openScreen('countryScreen'); box.scrollTop = 0;
+  }
+  $('countryClose').addEventListener('click', function () { closeScreens(); if (countryBack) countryBack(); });
+  setCountry(country);
+
+  // --- publish a recording ---
+  var pubRec = null, pubCity = null, pubCityOff = false, citySeq = 0;
+  function pubTextRefresh() {
+    if (!pubRec) return;
+    $('pubText').textContent = T('ENVOYER « {0} · {1} » DANS LE TOP PROUTS {2} {3} ?', pubRec.name, proutName(pubRec.title, (pubRec.stats && pubRec.stats.species) || '???'), flag(country), countryName(country).toUpperCase());
+    var b = $('pubCity');
+    if (pubCity && !pubCityOff) { b.hidden = false; b.textContent = T('📍 {0} · TOUCHE POUR RETIRER', pubCity.toUpperCase()); }
+    else if (pubCity && pubCityOff) { b.hidden = false; b.textContent = T('📍 SANS MA VILLE · TOUCHE POUR REMETTRE'); }
+    else b.hidden = true;
+  }
+  // Approximate city: position rounded to ~1 km, converted to a city name; only the city name is kept.
+  function locateCity() {
+    var seq = ++citySeq;
+    pubCity = null; pubCityOff = false;
+    // In the iOS app, the Capacitor Geolocation plugin shows only the native iOS prompt
+    // (plain navigator.geolocation would add a second WebKit « localhost » prompt).
+    var cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+    if (!cap && !navigator.geolocation) return;
+    $('pubStatus').textContent = T('RECHERCHE DE TA VILLE…');
+    var getPos = function (ok, ko, opts) {
+      if (cap) cap.getCurrentPosition(opts).then(ok, ko);
+      else navigator.geolocation.getCurrentPosition(ok, ko, opts);
+    };
+    getPos(function (pos) {
+      var lat = Math.round(pos.coords.latitude * 100) / 100, lon = Math.round(pos.coords.longitude * 100) / 100;
+      fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + LANG)
+        .then(function (r) { return r.json(); })
+        .then(function (g) {
+          if (seq !== citySeq) return;
+          var name = g.city || g.locality || g.principalSubdivision || '';
+          if (name) pubCity = name.slice(0, 40);
+          if (g.countryCode && knownCountry(g.countryCode) && g.countryCode !== country) setCountry(g.countryCode);
+          $('pubStatus').textContent = pubCity ? '' : T('VILLE INTROUVABLE, LE PAYS SUFFIT');
+          pubTextRefresh();
+        }).catch(function () { if (seq === citySeq) { $('pubStatus').textContent = ''; pubTextRefresh(); } });
+    }, function () { if (seq === citySeq) { $('pubStatus').textContent = ''; pubTextRefresh(); } }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+  }
+  function openPublish(r) {
+    pubRec = r;
+    $('pubStatus').textContent = ''; $('pubOk').disabled = false;
+    pubTextRefresh();
+    openScreen('pubScreen');
+    locateCity();
+  }
+  $('pubCity').addEventListener('click', function () { pubCityOff = !pubCityOff; blip(pubCityOff ? 400 : 800, .06); pubTextRefresh(); });
+  function publish(r) {
+    var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
+    var path = device + '/' + r.id + '.' + ext;
+    return upload(path, r.blob).then(function () {
+      var args = { p_device: device, p_initials: r.name, p_country: country, p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_city: (pubCity && !pubCityOff) ? pubCity : null };
+      if (r.title) args.p_title = r.title;
+      return rpc('publish_prout', args);
+    }).then(function (id) { r.remoteId = id; r.country = country; r.city = (pubCity && !pubCityOff) ? pubCity : null; return saveRec(r); });
+  }
+  $('pubOk').addEventListener('click', function () {
+    if (!pubRec) return;
+    var r = pubRec; $('pubOk').disabled = true; $('pubStatus').textContent = T('ENVOI…');
+    publish(r).then(function () {
+      pubRec = null; closeScreens(); jingle();
+      exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
+      note(withMedal(T('En ligne ! Ton prout est dans le TOP PROUTS {0}', flag(country))));
+      boardTab = 'mine'; openBoard();
+    }).catch(function (e) { $('pubOk').disabled = false; $('pubStatus').textContent = friendly(e); });
+  });
+  $('pubLater').addEventListener('click', function () {
+    pubRec = null; closeScreens();
+    note(withMedal(T('Enregistré ! Tu pourras le publier depuis TOP PROUTS › MOI')));
+    can.classList.add('flipped'); fire().then(flipBackLater);
+  });
+  $('pubCountry').addEventListener('click', function () { var r = pubRec; openCountry(function () { openPublish(r); }); });
+
+  // --- remote playback (cached) ---
+  var remoteBufs = {};
+  function playRemote(row) {
+    var go = function (buf) {
+      var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = .55;
+      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration); return buf.duration;
+    };
+    if (remoteBufs[row.id]) return Promise.resolve(go(remoteBufs[row.id]));
+    return fetch(audioUrl(row.path)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(decodeBlob).then(function (buf) { remoteBufs[row.id] = buf; return go(buf); });
+  }
+
+  // --- leaderboard ---
+  var boardTimer = null, boardTab = 'country', boardSeq = 0;
+  function armed(btn, label, fn) {
+    // two-tap confirmation, like the delete link on the main screen
+    if (btn.dataset.armed === '1') { btn.dataset.armed = ''; fn(); return; }
+    btn.dataset.armed = '1'; var was = btn.textContent; btn.textContent = label;
+    setTimeout(function () { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = was; } }, 3000);
+  }
+  function rowEl(i, name, sub, right, rightSub) {
+    var li = document.createElement('li');
+    var rk = document.createElement('span'), nm = document.createElement('span'), sc = document.createElement('span');
+    rk.className = 'rk'; nm.className = 'nm'; sc.className = 'sc';
+    rk.textContent = (i + 1) + '.'; nm.textContent = name; sc.textContent = right;
+    if (sub) { var s = document.createElement('small'); s.textContent = sub; nm.appendChild(s); }
+    if (rightSub) { var s2 = document.createElement('small'); s2.textContent = rightSub; sc.appendChild(s2); }
+    li.appendChild(rk); li.appendChild(nm); li.appendChild(sc);
+    return li;
+  }
+  function playRow(li, p) {
+    if (!unlockAudio()) return;
+    clearTimeout(boardTimer);
+    Array.prototype.forEach.call($('board').children, function (x) { x.classList.remove('hot'); });
+    li.classList.add('hot');
+    p().then(function (d) { boardTimer = setTimeout(function () { li.classList.remove('hot'); }, d * 1000); })
+      .catch(function () { li.classList.remove('hot'); $('boardStatus').textContent = T('LECTURE IMPOSSIBLE'); });
+  }
+  // rows : le classement demandé ; more : le classement mondial, ajouté dessous quand le pays est encore peu peuplé
+  function renderRemote(rows, more) {
+    var ol = $('board'); ol.innerHTML = ''; more = more || [];
+    rows.concat(more).forEach(function (row, i) {
+      if (more.length && i === rows.length) { var sep = document.createElement('li'); sep.className = 'sep'; sep.textContent = rows.length ? T('🌍 ET AILLEURS DANS LE MONDE') : T('PERSONNE ENCORE DANS TON PAYS : SOIS LE PREMIER ! EN ATTENDANT, LE MONDE :'); ol.appendChild(sep); }
+      var li = rowEl(i < rows.length ? i : i - rows.length, row.initials + ' ' + flag(row.country), proutName(row.title, row.species) + (row.city ? ' · 📍 ' + row.city.toUpperCase() : ''), '💩 ' + (row.votes ? Number(row.avg).toFixed(1) : '–'), P(row.votes, '{0} VOTE', '{0} VOTES') + (row.my_stars ? T(' · TOI {0}', row.my_stars) : ''));
+      var rate = null;
+      li.addEventListener('click', function (e) {
+        if (rate && rate.contains(e.target)) return;
+        var wasOpen = li.classList.contains('open');
+        Array.prototype.forEach.call(ol.children, function (x) { if (x !== li) { x.classList.remove('open'); var rr = x.querySelector('.rate'); if (rr) rr.remove(); } });
+        if (!wasOpen) {
+          li.classList.add('open');
+          rate = document.createElement('div'); rate.className = 'rate';
+          var lab = document.createElement('span'); lab.textContent = row.mine ? T('C’EST TON PROUT') : (row.my_stars ? T('TA NOTE : {0}/5 · CHANGE-LA ?', row.my_stars) : T('NOTE CE PROUT'));
+          var cr = document.createElement('div'); cr.className = 'crottes';
+          var paint = function (n) { Array.prototype.forEach.call(cr.children, function (b, k) { b.classList.toggle('lit', k < n); }); };
+          for (var k = 1; k <= 5; k++) (function (k) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = '💩'; b.setAttribute('aria-label', T('{0} sur 5', k));
+            b.addEventListener('click', function () {
+              if (row.mine) { $('boardStatus').textContent = T('ON NE VOTE PAS POUR SOI !'); return; }
+              paint(k); blip(600 + k * 120, .08);
+              rpc('vote_prout', { p_device: device, p_prout: row.id, p_stars: k }).then(function (res) {
+                var v = res && res[0]; if (!v) return;
+                if (!row.my_stars) exploit({ votes: (X.votes || 0) + 1 });
+                row.votes = v.votes; row.avg = v.avg; row.my_stars = k;
+                li.querySelector('.sc').childNodes[0].textContent = '💩 ' + Number(v.avg).toFixed(1);
+                li.querySelector('.sc small').textContent = P(v.votes, '{0} VOTE', '{0} VOTES') + T(' · TOI {0}', k);
+                lab.textContent = T('TA NOTE : {0}/5 · CHANGE-LA ?', k);
+                $('boardStatus').textContent = T('MERCI POUR TA NOTE !');
+              }).catch(function (e) { $('boardStatus').textContent = friendly(e); });
+            });
+            cr.appendChild(b);
+          })(k);
+          paint(row.my_stars || 0);
+          var acts = document.createElement('div'); acts.className = 'actions';
+          if (row.mine) {
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'link danger'; del.textContent = T('SUPPRIMER');
+            del.addEventListener('click', function () { armed(del, T('SÛR ? RETOUCHE'), function () {
+              rpc('delete_prout', { p_device: device, p_prout: row.id }).then(function (path) {
+                // the row is gone; now the file is an orphan the Storage policy lets us remove
+                if (path) fetch(SB.url + '/storage/v1/object/prouts/' + path, { method: 'DELETE', headers: sbHeaders({}) }).catch(function () {});
+                li.remove(); mine.forEach(function (r) { if (r.remoteId === row.id) { r.remoteId = null; saveRec(r); } });
+                $('boardStatus').textContent = T('PROUT RETIRÉ DU CLASSEMENT');
+              }).catch(function (e) { $('boardStatus').textContent = friendly(e); });
+            }); });
+            acts.appendChild(del);
+          } else {
+            var rep = document.createElement('button'); rep.type = 'button'; rep.className = 'link danger'; rep.textContent = T('SIGNALER');
+            rep.addEventListener('click', function () { armed(rep, T('SÛR ? RETOUCHE'), function () {
+              rpc('report_prout', { p_device: device, p_prout: row.id, p_reason: 'inapproprié' }).then(function () {
+                li.remove(); $('boardStatus').textContent = T('SIGNALÉ, MERCI. ON REGARDE.');
+              }).catch(function (e) { $('boardStatus').textContent = friendly(e); });
+            }); });
+            acts.appendChild(rep);
+          }
+          rate.appendChild(lab); rate.appendChild(cr); rate.appendChild(acts); li.appendChild(rate);
+          if (X.countries.indexOf(row.country) < 0) exploit({ countries: X.countries.concat([row.country]) });
+          playRow(li, function () { return playRemote(row); });
+        } else { li.classList.remove('open'); if (rate) { rate.remove(); rate = null; } }
+      });
+      ol.appendChild(li);
+    });
+    $('boardEmpty').hidden = rows.length + more.length > 0;
+    $('boardEmpty').innerHTML = T('AUCUN PROUT ICI...') + '<br>' + T('SOIS LE PREMIER !');
+  }
+  var mineStatus = {}; // remoteId → {approved, hidden} (my_prouts), refreshed each time the MOI tab opens
+  function renderMine(refreshed) {
+    var ol = $('board'); ol.innerHTML = '';
+    var rows = mine.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0) || a.created - b.created; });
+    rows.forEach(function (r, i) {
+      var s = r.remoteId && mineStatus[r.remoteId], recale = r.stats && r.stats.recale;
+      var state = !r.remoteId ? (recale ? T('RECALÉ (VOIX)') : '') : !s ? T('EN LIGNE {0}', flag(r.country || country)) : s.hidden ? T('REFUSÉ') : s.approved ? T('EN LIGNE {0}', flag(r.country || country)) + (s.votes ? ' · 💩 ' + Number(s.avg).toFixed(1) : '') : T('⏳ EN VALIDATION');
+      var li = rowEl(i, r.name || '???', proutName(r.title, r.stats && r.stats.species), pad6(r.score || 0), state);
+      if (online() && !r.remoteId && !recale) {
+        var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pub'; pb.textContent = T('PUBLIER');
+        pb.addEventListener('click', function (e) { e.stopPropagation(); openPublish(r); });
+        li.querySelector('.sc').appendChild(pb);
+      }
+      li.addEventListener('click', function () { playRow(li, function () { return playRecording(r); }); });
+      ol.appendChild(li);
+    });
+    $('boardEmpty').hidden = rows.length > 0;
+    $('boardEmpty').innerHTML = T('AUCUN PROUT...') + '<br>' + T('ENREGISTRE LE TIEN !');
+    if (!refreshed && online() && rows.some(function (r) { return r.remoteId; })) {
+      var seq = boardSeq;
+      rpc('my_prouts', { p_device: device }).then(function (list) {
+        if (seq !== boardSeq || boardTab !== 'mine') return;
+        mineStatus = {}; (list || []).forEach(function (x) { mineStatus[x.id] = x; });
+        rows.forEach(function (r) { if (r.remoteId && !mineStatus[r.remoteId]) { r.remoteId = null; saveRec(r); } }); // supprimé par le jury suprême
+        renderMine(true);
+      }).catch(function () {});
+    }
+  }
+  function loadBoard() {
+    var seq = ++boardSeq;
+    $('board').innerHTML = ''; $('boardEmpty').hidden = true; $('boardStatus').textContent = '';
+    Array.prototype.forEach.call($('tabs').children, function (t) { t.classList.toggle('on', t.dataset.tab === boardTab); });
+    $('boardHint').textContent = boardTab === 'mine' ? T('TES PROUTS SUR CE TÉLÉPHONE') : T('TOUCHE UN PROUT POUR L’ÉCOUTER ET LE NOTER');
+    if (boardTab === 'mine') { renderMine(); return; }
+    if (!online()) { $('boardEmpty').hidden = false; $('boardEmpty').innerHTML = T('CLASSEMENT EN LIGNE') + '<br>' + T('BIENTÔT DISPONIBLE'); return; }
+    $('boardStatus').textContent = T('CHARGEMENT…');
+    rpc('top_prouts', { p_device: device, p_country: boardTab === 'country' ? country : null, p_limit: 50 }).then(function (rows) {
+      if (seq !== boardSeq) return;
+      rows = rows || [];
+      // un pays encore peu peuplé : on complète avec le classement mondial, pour qu'il y ait toujours de quoi écouter
+      if (boardTab === 'country' && rows.length < 8) return rpc('top_prouts', { p_device: device, p_country: null, p_limit: 30 }).then(function (w) {
+        if (seq !== boardSeq) return;
+        var seen = {}; rows.forEach(function (r) { seen[r.id] = 1; });
+        $('boardStatus').textContent = ''; renderRemote(rows, (w || []).filter(function (r) { return !seen[r.id]; }));
+      });
+      $('boardStatus').textContent = ''; renderRemote(rows);
+    }).catch(function (e) { if (seq !== boardSeq) return; $('boardStatus').textContent = friendly(e); $('boardEmpty').hidden = false; $('boardEmpty').innerHTML = T('PAS DE RÉSEAU ?') + '<br>' + T('RÉESSAIE PLUS TARD'); });
+  }
+  function openBoard() {
+    if (!online() && boardTab !== 'mine') boardTab = 'mine';
+    openScreen('boardScreen'); loadBoard();
+    blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
+  }
+  Array.prototype.forEach.call($('tabs').children, function (t) {
+    t.addEventListener('click', function () { boardTab = t.dataset.tab; blip(760, .05); loadBoard(); });
+  });
+  $('countryBtn').addEventListener('click', function () { openCountry(function () { boardTab = 'country'; openBoard(); }); });
+  $('boardBtn').addEventListener('click', openBoard);
+  $('boardClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
+
+  // --- demo mode (easter egg, also used for the App Store screenshots): 5 taps on the title ---
+  // Renders three classic prouts offline into WAV "recordings" so the leaderboard has something to show.
+  function wavBlob(buf) {
+    var d = buf.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+    var w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+  function renderPreset(id) {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100;
+    var parts = PRESETS[id], len = 0;
+    parts.forEach(function (v) { len = Math.max(len, v.at + v.dur); });
+    var oc = new OAC(1, Math.ceil((len + .3) * sr), sr);
+    var nb = oc.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    var out = oc.createGain(); out.gain.value = .9; out.connect(oc.destination);
+    parts.forEach(function (v) { voice(v, .05 + v.at, oc, out, nb); });
+    return oc.startRendering().then(wavBlob);
+  }
+  function seedDemo() {
+    var demo = [['NOA', 'rafale', 'LE FEU D’ARTIFICE'], ['ZOE', 'trompette', 'LE RÉVEIL DES VOISINS'], ['LEO', 'discret', 'NI VU NI CONNU'], ['MAX', 'mouille', 'SPÉCIAL CASSOULET']];
+    note(T('Mode démo : 4 prouts arrivent…'));
+    Promise.all(demo.map(function (d, i) {
+      return renderPreset(d[1]).then(function (blob) {
+        return analyzeBlob(blob, true).then(function (st) {
+          return { id: 'demo' + Date.now() + i, name: d[0], title: d[2], blob: blob, created: Date.now() + i, score: st.score, stats: st };
+        });
+      });
+    })).then(function (recs) {
+      recs.forEach(function (r) { mine.push(r); saveRec(r); });
+      note(''); show();
+      openScore(recs[0]); pending = null; // review only: both buttons just close
+    }).catch(function () { note(T('Démo impossible ici')); });
+  }
+  var titleTaps = 0, titleTimer = null;
+  $('title').addEventListener('click', function () {
+    clearTimeout(titleTimer); titleTimer = setTimeout(function () { titleTaps = 0; }, 3000);
+    if (++titleTaps >= 5) { titleTaps = 0; exploit({ flags: flag_('curieux') }); seedDemo(); }
+  });
+
+  // ================= box skin: can or whoopee cushion =================
+  var skin = 'can';
+  try { skin = localStorage.getItem('proutbox.skin') || 'can'; } catch (e) {}
+  function applySkin() {
+    $('skinCan').style.display = skin === 'can' ? 'block' : 'none'; $('skinCushion').style.display = skin === 'cushion' ? 'block' : 'none'; // SVG elements have no .hidden
+    $('skinBtn').textContent = skin === 'can' ? T('Passer au coussin péteur') : T('Revenir à la canette');
+    $('canBtn').setAttribute('aria-label', skin === 'can' ? T('Retourner la boîte') : T('Écraser le coussin'));
+  }
+  $('skinBtn').addEventListener('click', function () { skin = skin === 'can' ? 'cushion' : 'can'; try { localStorage.setItem('proutbox.skin', skin); } catch (e) {} applySkin(); blip(skin === 'can' ? 700 : 500, .08); if (skin === 'cushion' && !X.cushion) exploit({ cushion: true }); });
+  applySkin();
+
+  // ================= partager un de ses prouts : une petite vidéo verticale (boîte, nom, score, le son) =================
+  // La vidéo est filmée en direct sur un canvas 720 × 1280 (MediaRecorder sur canvas.captureStream + la piste audio du
+  // moteur), puis envoyée par la feuille de partage du téléphone (navigator.share avec un fichier). Le partage doit
+  // partir d'un toucher : d'où le bouton « Envoyer » une fois la vidéo prête. Sans vidéo possible : le son, sinon le texte.
+  var shareFile = null, shareSeq = 0, shareMsg = '';
+  function skinPicture() {
+    return new Promise(function (res) {
+      var svg = (skin === 'cushion' ? $('skinCushion') : $('skinCan')).cloneNode(true), label = null, t = svg.querySelector('text');
+      if (t) { label = { x: +t.getAttribute('x'), y: +t.getAttribute('y'), size: +t.getAttribute('font-size'), fill: t.getAttribute('fill'), text: t.textContent.trim() }; t.remove(); } // le texte est redessiné sur le canvas (la police n'existe pas dans une image SVG)
+      svg.removeAttribute('style'); svg.removeAttribute('id'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '480'); svg.setAttribute('height', '680');
+      var img = new Image();
+      img.onload = function () { res({ img: img, label: label }); }; img.onerror = function () { res({ img: null, label: label }); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    });
+  }
+  function fitText(g, text, font, max, size) { do { g.font = '400 ' + size + 'px ' + font; size -= 2; } while (g.measureText(text).width > max && size > 14); }
+  function drawShare(g, pic, r, t, t0, dur) { // t : secondes depuis le début ; le prout sonne de t0 à t0 + dur
+    var W = 720, H = 1280, on = t >= t0 && t < t0 + dur, k = Math.max(0, Math.min(1, (t - t0) / Math.max(.6, dur)));
+    g.fillStyle = on ? '#8BD450' : '#FFD23F'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(42,27,18,.06)'; for (var y = 60; y < H - 190; y += 120) for (var x = (y / 120 % 2) * 60 + 30; x < W; x += 120) { g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill(); }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.fillStyle = '#2A1B12'; g.font = '400 70px "Luckiest Guy", "Arial Black", sans-serif'; g.fillText('PROUT BOX', W / 2, 120);
+    // la boîte, qui tremble pendant le son
+    g.save(); g.translate(W / 2, 470);
+    if (on) { g.rotate(Math.sin(t * 46) * .05); g.translate(Math.sin(t * 61) * 5, 0); }
+    g.fillStyle = 'rgba(42,27,18,.18)'; g.beginPath(); g.ellipse(0, 300, 170, 22, 0, 0, 6.3); g.fill();
+    if (pic.img) g.drawImage(pic.img, -212, -300, 424, 600);
+    if (pic.label) { var q = 424 / 240; g.font = '400 ' + Math.round(pic.label.size * q) + 'px "Luckiest Guy", "Arial Black", sans-serif'; g.lineWidth = 5 * q; g.strokeStyle = '#2A1B12'; g.strokeText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); g.fillStyle = pic.label.fill || '#FF5A3C'; g.fillText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); }
+    g.restore();
+    if (on) { // la bulle
+      g.save(); g.translate(545, 250); g.rotate(.12); g.fillStyle = '#fff'; g.strokeStyle = '#2A1B12'; g.lineWidth = 8; g.beginPath();
+      for (var i = 0; i < 28; i++) { var a = i / 28 * 6.2832, rr = i % 2 ? 96 : 138; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr * 1.15, Math.sin(a) * rr); }
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#FF5A3C'; var lines = T('PROUT\nMAISON !').split('\n'); g.font = '400 40px "Luckiest Guy", "Arial Black", sans-serif';
+      lines.forEach(function (l, j) { g.fillText(l, 0, (j - (lines.length - 1) / 2) * 42 + 14); }); g.restore();
+    }
+    // le nom du prout, son auteur, le score qui monte
+    var name = r.title ? T(r.title) : T((r.stats && r.stats.species) || 'PROUT MAISON');
+    g.fillStyle = '#2A1B12'; fitText(g, name, '"Luckiest Guy", "Arial Black", sans-serif', 660, 64); g.fillText(name, W / 2, 880);
+    g.font = '400 22px "Press Start 2P", monospace'; g.fillText(T('PAR {0}', r.name || '???'), W / 2, 930);
+    g.fillStyle = '#FF5A3C'; g.font = '400 46px "Press Start 2P", monospace'; g.fillText(T('{0} PTS', pad6((r.score || 0) * (t < t0 ? 0 : 1 - Math.pow(1 - k, 3)))), W / 2, 1010);
+    if (r.title && r.stats && r.stats.species && t > t0 + .3) { g.fillStyle = '#2A1B12'; g.font = '400 18px "Press Start 2P", monospace'; g.fillText(T(r.stats.species), W / 2, 1052); }
+    // le bandeau
+    g.fillStyle = '#2A1B12'; g.fillRect(0, H - 170, W, 170);
+    g.fillStyle = '#FFE600'; g.font = '400 24px "Press Start 2P", monospace'; g.fillText(T('FAIS MIEUX SUR PROUT BOX'), W / 2, H - 100);
+    g.fillStyle = '#39FF14'; g.font = '400 26px "Press Start 2P", monospace'; g.fillText('proutbox.com', W / 2, H - 50);
+  }
+  function openShare(r) {
+    if (!unlockAudio()) return;
+    var seq = ++shareSeq, cv = $('shareCanvas'), g = cv.getContext('2d');
+    shareFile = null; $('shareGo').disabled = true; $('shareStatus').textContent = '';
+    shareMsg = T('{0} : {1} points au Prout-o-mètre. Fais mieux sur Prout Box !', r.title ? T(r.title) : (r.name || 'PROUT'), Math.round(r.score || 0)) + ' https://proutbox.com';
+    closeScreens(); openScreen('shareScreen');
+    var video = !!(window.MediaRecorder && cv.captureStream && ctx.createMediaStreamDestination);
+    $('shareText').textContent = video ? T('CRÉATION DE LA VIDÉO…') : T('PRÉPARATION…');
+    var audioOnly = function () { // pas de vidéo possible ici : on envoie le son
+      if (seq !== shareSeq) return;
+      var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /wav/.test(r.blob.type) ? 'wav' : /webm/.test(r.blob.type) ? 'webm' : 'ogg';
+      try { shareFile = new File([r.blob], 'prout-box.' + ext, { type: r.blob.type || 'audio/mp4' }); } catch (e) { shareFile = null; }
+      $('shareText').textContent = T('TON PROUT EST PRÊT !'); $('shareGo').disabled = false;
+    };
+    Promise.all([skinPicture(), r.buffer ? Promise.resolve(r.buffer) : decodeBlob(r.blob).then(function (b) { r.buffer = b; return b; })]).then(function (res) {
+      if (seq !== shareSeq) return;
+      var pic = res[0], buf = res[1], t0 = .5, dur = buf.duration, total = Math.max(4, t0 + dur + 1.6);
+      drawShare(g, pic, r, 0, t0, dur);
+      if (!video) { audioOnly(); return; }
+      var types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      var type = types.filter(function (x) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x); })[0];
+      var dest = ctx.createMediaStreamDestination(), stream = cv.captureStream(30), parts = [], rec;
+      dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+      try { rec = type ? new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 }) : new MediaRecorder(stream); } catch (e) { audioOnly(); return; }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (seq !== shareSeq) return;
+        var mime = (rec.mimeType || type || 'video/mp4').split(';')[0], blob = new Blob(parts, { type: mime });
+        if (blob.size < 2000) { audioOnly(); return; }
+        try { shareFile = new File([blob], 'prout-box.' + (/mp4/.test(mime) ? 'mp4' : 'webm'), { type: mime }); } catch (e) { audioOnly(); return; }
+        $('shareText').textContent = T('TA VIDÉO EST PRÊTE !'); $('shareGo').disabled = false; jingle();
+      };
+      keepAudio(total + 1);
+      var src = ctx.createBufferSource(), gain = ctx.createGain(), heard = ctx.createGain(); src.buffer = buf; gain.gain.value = 1; heard.gain.value = .55;
+      src.connect(gain); gain.connect(dest); src.connect(heard); heard.connect(master);
+      var start = performance.now(); rec.start(); src.start(ctx.currentTime + t0);
+      (function frame(now) {
+        var t = (now - start) / 1000;
+        if (seq !== shareSeq) { try { src.stop(); } catch (e) {} if (rec.state !== 'inactive') rec.stop(); return; }
+        drawShare(g, pic, r, t, t0, dur);
+        if (t < total) requestAnimationFrame(frame); else if (rec.state !== 'inactive') rec.stop();
+      })(start);
+    }).catch(function () { if (seq === shareSeq) audioOnly(); });
+  }
+  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); }
+  $('shareBtn').addEventListener('click', function () { var c = current(); if (c.kind === 'rec') openShare(c.rec); });
+  $('shareClose').addEventListener('click', closeShare);
+  $('shareGo').addEventListener('click', function () {
+    var data = { text: shareMsg };
+    if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) data.files = [shareFile];
+    if (navigator.share) {
+      navigator.share(data).then(function () { $('shareStatus').textContent = T('ENVOYÉ !'); }).catch(function (e) { if (e && e.name !== 'AbortError') $('shareStatus').textContent = T('PARTAGE IMPOSSIBLE SUR CET APPAREIL'); });
+    } else if (shareFile) { // ordinateur : on télécharge le fichier
+      var a = document.createElement('a'); a.href = URL.createObjectURL(shareFile); a.download = shareFile.name; document.body.appendChild(a); a.click(); a.remove();
+      $('shareStatus').textContent = T('VIDÉO ENREGISTRÉE DANS TES TÉLÉCHARGEMENTS');
+    } else $('shareStatus').textContent = T('PARTAGE IMPOSSIBLE SUR CET APPAREIL');
+  });
+
+  // ================= groups: friends, a private gallery, challenges =================
+  var recContext = null; // set by a challenge: {group, kind:'jour'|'imitation', theme?, target?}
+  var THEMES = ['LE PLUS DISCRET', 'FAÇON TROMPETTE', 'LE PLUS LONG', 'LE PLUS MOUILLÉ', 'EN RAFALE', 'LE PLUS GRINÇANT', 'LE PLUS TIMIDE', 'UN PROUT DE DINOSAURE', 'LE PROUT DU MATIN', 'LE PROUT DE MAMIE', 'UN PROUT ÉLÉGANT', 'LE PROUT QUI S’EXCUSE', 'LE PROUT SURPRISE', 'FAÇON MOTEUR', 'LE PROUT SOUS LA COUETTE', 'LE PROUT DE ROBOT', 'EN TROIS TEMPS', 'LE PLUS AIGU'];
+  function themeOfDay() { var d = new Date(); var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); return THEMES[n % THEMES.length]; }
+  // Un groupe s'ouvre sur son « hub » : une carte par mini-jeu. gTab = la vue affichée :
+  // hub | guess (Qui a pété ?) | jour (Le prout du jour) | imit (L'imitateur) | gallery | scores (flair).
+  var curGroup = null, gTab = 'hub', gSeq = 0, gMembers = [], gRows = [];
+  var GVIEWS = { guess: '🕵️ QUI A PÉTÉ ?', jour: '🌞 LE PROUT DU JOUR', imit: '🎭 L’IMITATEUR', gallery: '🎧 LA GALERIE', scores: '👃 LE FLAIR' };
+  function sameDay(ts) { return new Date(ts).toDateString() === new Date().toDateString(); }
+  function gameCard(ic, title, sub, badge, ok, fn) {
+    var b = document.createElement(fn ? 'button' : 'div'); if (fn) b.type = 'button'; b.className = 'game' + (fn ? '' : ' teaser');
+    var i = document.createElement('span'); i.className = 'ic'; i.textContent = ic; i.setAttribute('aria-hidden', 'true');
+    var mid = document.createElement('span'), t = document.createElement('b'), sm = document.createElement('small');
+    t.textContent = title; sm.textContent = sub; mid.appendChild(t); mid.appendChild(sm);
+    if (badge) { var g = document.createElement('span'); g.className = 'go' + (ok ? ' ok' : ''); g.textContent = badge; mid.appendChild(g); }
+    b.appendChild(i); b.appendChild(mid);
+    if (fn) { var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '▶'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar); b.addEventListener('click', fn); }
+    return b;
+  }
+  function ghead(box, text) { var h = document.createElement('p'); h.className = 'ghead'; h.textContent = text; box.appendChild(h); }
+  function gStatus(t) { $('gBoardStatus').textContent = t || ''; }
+  function presetName(id) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].id === id) return T(SOUNDS[i].name).toUpperCase(); return (id || '').toUpperCase(); }
+
+  function openGroups() {
+    if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
+    closeScreens(); openScreen('groupsScreen');
+    $('glist').innerHTML = ''; $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
+    rpc('my_groups', { p_device: device }).then(function (rows) {
+      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0;
+      if (rows.length) ghead($('glist'), T('TES GROUPES · TOUCHE POUR JOUER'));
+      rows.forEach(function (g) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
+        var left = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small');
+        nm.textContent = g.name.toUpperCase();
+        sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
+        left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
+        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '🕵️ ' + T('{0} À DEVINER', g.to_guess); b.appendChild(bd); }
+        b.addEventListener('click', function () { openGroup(g); });
+        $('glist').appendChild(b);
+      });
+      // ce qu'on fait dans un groupe : toujours visible, même sans groupe
+      ghead($('glist'), rows.length ? T('🎮 DANS CHAQUE GROUPE') : T('🎮 3 MINI-JEUX T’ATTENDENT'));
+      $('glist').appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')));
+      $('glist').appendChild(gameCard('🌞', T('LE PROUT DU JOUR'), T('UN THÈME PAR JOUR, LE GROUPE NOTE')));
+      $('glist').appendChild(gameCard('🎭', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')));
+    }).catch(function (e) { $('gStatus').textContent = friendly(e); });
+    blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
+  }
+  var gformMode = 'create';
+  function openGform(mode) {
+    gformMode = mode;
+    $('gformTitle').textContent = mode === 'create' ? T('CRÉER UN GROUPE') : T('REJOINDRE UN GROUPE');
+    $('gformHint').textContent = mode === 'create' ? T('UN CODE À PARTAGER SERA GÉNÉRÉ') : T('DEMANDE LE CODE À 6 LETTRES À TES POTES');
+    $('gNameLabel').textContent = mode === 'create' ? T('NOM DU GROUPE') : T('CODE DU GROUPE');
+    $('gName').placeholder = mode === 'create' ? T('Les Pétomanes') : 'ABCDEF'; $('gName').maxLength = mode === 'create' ? 24 : 6; $('gName').value = '';
+    var lastPseudo = ''; try { lastPseudo = localStorage.getItem('proutbox.pseudo') || ''; } catch (e) {}
+    $('gPseudo').value = lastPseudo; $('gformStatus').textContent = ''; $('gformOk').disabled = false;
+    closeScreens(); openScreen('gformScreen'); // pas de focus automatique : sur iPhone le clavier + zoom à l'ouverture bloquaient l'écran
+  }
+  $('gCreateBtn').addEventListener('click', function () { openGform('create'); });
+  $('gJoinBtn').addEventListener('click', function () { openGform('join'); });
+  $('gformCancel').addEventListener('click', openGroups);
+  $('gformOk').addEventListener('click', function () {
+    var a = $('gName').value.trim(), p = $('gPseudo').value.trim();
+    if (!a || !p) { $('gformStatus').textContent = T('REMPLIS LES DEUX CASES'); return; }
+    $('gformOk').disabled = true; $('gformStatus').textContent = T('ENVOI…');
+    try { localStorage.setItem('proutbox.pseudo', p); } catch (e) {}
+    var call = gformMode === 'create' ? rpc('create_group', { p_device: device, p_name: a, p_pseudo: p }) : rpc('join_group', { p_device: device, p_code: a.toUpperCase(), p_pseudo: p });
+    call.then(function (rows) { jingle(); if (gformMode === 'create' && !X.created) exploit({ created: true }); openGroup(rows[0]); }).catch(function (e) { $('gformOk').disabled = false; $('gformStatus').textContent = friendly(e); });
+  });
+  function openGroup(g) {
+    curGroup = g; gTab = 'hub';
+    if (!X.group) exploit({ group: true });
+    $('gTitle').textContent = g.name.toUpperCase();
+    $('gCode').textContent = T('CODE : {0} · PARTAGER', g.code);
+    closeScreens(); openScreen('groupScreen'); loadGroup();
+  }
+  $('gCode').addEventListener('click', function () {
+    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', curGroup.name, curGroup.code) + ' https://proutbox.com';
+    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { gStatus(T('CODE COPIÉ !')); }, function () {});
+  });
+  function goView(v) { gTab = v; blip(760, .05); loadGroup(); }
+  function groupBack() { if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
+  // shows the containers of the current view, emptied
+  function showView() {
+    var hub = gTab === 'hub', defi = gTab === 'jour' || gTab === 'imit';
+    $('gHub').hidden = !hub; $('gCode').hidden = !hub; $('gLeave').hidden = !hub;
+    $('gSub').hidden = hub; $('gSub').textContent = hub ? '' : T(GVIEWS[gTab]);
+    $('gGuess').hidden = gTab !== 'guess'; $('gDefis').hidden = !defi;
+    $('gBoard').hidden = !(defi || gTab === 'gallery' || gTab === 'scores'); $('gBoard').classList.toggle('flow', defi);
+    $('gHub').innerHTML = ''; $('gGuess').innerHTML = ''; $('gDefis').innerHTML = ''; $('gBoard').innerHTML = '';
+    $('gBoardEmpty').hidden = true;
+  }
+  function loadGroup() {
+    var seq = ++gSeq;
+    showView(); gStatus(T('CHARGEMENT…'));
+    Promise.all([rpc('group_members', { p_device: device, p_group: curGroup.id }), rpc('group_gallery', { p_device: device, p_group: curGroup.id, p_limit: 100 })]).then(function (res) {
+      if (seq !== gSeq) return;
+      gMembers = res[0] || []; gRows = res[1] || []; gStatus('');
+      if (gTab === 'hub') renderHub(); else if (gTab === 'gallery') renderGallery(gRows, true); else if (gTab === 'guess') renderGuess();
+      else if (gTab === 'jour') renderJour(); else if (gTab === 'imit') renderImit(); else renderScores();
+    }).catch(function (e) { if (seq === gSeq) gStatus(friendly(e)); });
+  }
+  // --- hub : les mini-jeux d'abord, la galerie et le flair ensuite ---
+  function renderHub() {
+    var box = $('gHub');
+    var me = gMembers.filter(function (m) { return m.me; })[0] || {};
+    var others = gMembers.length - 1;
+    var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
+    var theme = themeOfDay();
+    var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
+    var done = todays.some(function (r) { return r.mine; });
+    var best = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); })[0];
+    ghead(box, T('🎮 LES MINI-JEUX'));
+    box.appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE'),
+      others < 1 ? T('INVITE TES POTES') : pool ? P(pool, '{0} PROUT À DEVINER', '{0} PROUTS À DEVINER') : T('RIEN À RENIFLER'), others >= 1 && !pool, function () { goView('guess'); }));
+    box.appendChild(gameCard('🌞', T('LE PROUT DU JOUR'), T('THÈME : {0}', T(theme)),
+      done ? T('FAIT · {0}', P(todays.length, '{0} PARTICIPATION', '{0} PARTICIPATIONS')) : T('À TOI DE JOUER'), done, function () { goView('jour'); }));
+    box.appendChild(gameCard('🎭', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE'),
+      best ? T('RECORD : {0} %', best.similarity || 0) : T('AUCUN RECORD, FONCE'), !!best, function () { goView('imit'); }));
+    ghead(box, T('👯 LA BANDE · {0}', P(gMembers.length, '{0} MEMBRE', '{0} MEMBRES')));
+    var duo = document.createElement('div'); duo.className = 'gduo';
+    duo.appendChild(gameCard('🎧', T('GALERIE'), P(gRows.length, '{0} PROUT', '{0} PROUTS'), '', false, function () { goView('gallery'); }));
+    duo.appendChild(gameCard('👃', T('FLAIR'), T('TOI : {0} TROUVÉS', me.correct || 0), '', false, function () { goView('scores'); }));
+    box.appendChild(duo);
+    var addb = document.createElement('button'); addb.type = 'button'; addb.className = 'pub'; addb.style.margin = '2px auto 6px'; addb.textContent = T('+ ENVOYER UN DE MES PROUTS');
+    addb.addEventListener('click', function () { gTab = 'gallery'; blip(760, .05); showView(); pickMineForGroup(); });
+    box.appendChild(addb);
+  }
+  function tag2(li, text) { var t = document.createElement('span'); t.className = 'tag2'; t.textContent = text; var nm = li.querySelector('.nm'); nm.insertBefore(t, nm.querySelector('small')); }
+  // --- gallery ---
+  // rows : toute la galerie, ou seulement les participations d'un défi ; add : avec le bouton d'envoi
+  function renderGallery(rows, add) {
+    var ol = $('gBoard');
+    rows.forEach(function (row, i) {
+      var li = rowEl(i, row.author ? row.author.toUpperCase() : '???', proutName(row.title, row.species), '💩 ' + (row.votes ? Number(row.avg).toFixed(1) : '–'), P(row.votes, '{0} VOTE', '{0} VOTES'));
+      if (row.kind === 'jour') tag2(li, T(row.theme || 'DÉFI DU JOUR'));
+      if (row.kind === 'imitation') tag2(li, T('IMITE {0} · {1} %', presetName(row.target), row.similarity || 0));
+      var rate = null;
+      li.addEventListener('click', function (e) {
+        if (rate && rate.contains(e.target)) return;
+        var wasOpen = li.classList.contains('open');
+        Array.prototype.forEach.call(ol.children, function (x) { if (x !== li) { x.classList.remove('open'); var rr = x.querySelector('.rate'); if (rr) rr.remove(); } });
+        if (wasOpen) { li.classList.remove('open'); if (rate) { rate.remove(); rate = null; } return; }
+        li.classList.add('open');
+        rate = document.createElement('div'); rate.className = 'rate';
+        var lab = document.createElement('span');
+        lab.textContent = row.mine ? T('C’EST TON PROUT') : (!row.author ? T('DEVINE D’ABORD QUI A PÉTÉ !') : (row.my_stars ? T('TA NOTE : {0}/5', row.my_stars) : T('NOTE CE PROUT')));
+        rate.appendChild(lab);
+        if (!row.mine && row.author) {
+          var cr = document.createElement('div'); cr.className = 'crottes';
+          var paint = function (n) { Array.prototype.forEach.call(cr.children, function (b, k) { b.classList.toggle('lit', k < n); }); };
+          for (var k = 1; k <= 5; k++) (function (k) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = '💩'; b.setAttribute('aria-label', T('{0} sur 5', k));
+            b.addEventListener('click', function () {
+              paint(k); blip(600 + k * 120, .08);
+              rpc('vote_group_prout', { p_device: device, p_group_prout: row.id, p_stars: k }).then(function (res) {
+                var v = res && res[0]; if (!v) return;
+                row.votes = v.votes; row.avg = v.avg; row.my_stars = k;
+                li.querySelector('.sc').childNodes[0].textContent = '💩 ' + Number(v.avg).toFixed(1);
+                li.querySelector('.sc small').textContent = P(v.votes, '{0} VOTE', '{0} VOTES');
+                lab.textContent = T('TA NOTE : {0}/5', k);
+              }).catch(function (e) { gStatus(friendly(e)); });
+            });
+            cr.appendChild(b);
+          })(k);
+          paint(row.my_stars || 0); rate.appendChild(cr);
+        }
+        var acts = document.createElement('div'); acts.className = 'actions';
+        if (row.mine) {
+          var del = document.createElement('button'); del.type = 'button'; del.className = 'link danger'; del.textContent = T('RETIRER');
+          del.addEventListener('click', function () { armed(del, T('SÛR ? RETOUCHE'), function () {
+            rpc('delete_group_prout', { p_device: device, p_group_prout: row.id }).then(function (path) {
+              if (path) fetch(SB.url + '/storage/v1/object/prouts/' + path, { method: 'DELETE', headers: sbHeaders({}) }).catch(function () {});
+              li.remove(); gStatus(T('PROUT RETIRÉ DU GROUPE'));
+            }).catch(function (e) { gStatus(friendly(e)); });
+          }); });
+          acts.appendChild(del);
+        } else {
+          var rep = document.createElement('button'); rep.type = 'button'; rep.className = 'link danger'; rep.textContent = T('SIGNALER');
+          rep.addEventListener('click', function () { armed(rep, T('SÛR ? RETOUCHE'), function () {
+            rpc('report_group_prout', { p_device: device, p_group_prout: row.id }).then(function () { li.remove(); gStatus(T('MASQUÉ POUR TOUT LE GROUPE')); }).catch(function (e) { gStatus(friendly(e)); });
+          }); });
+          acts.appendChild(rep);
+        }
+        rate.appendChild(acts); li.appendChild(rate);
+        playRow(li, function () { return playRemote(row); });
+      });
+      ol.appendChild(li);
+    });
+    if (!add) return;
+    $('gBoardEmpty').hidden = rows.length > 0; $('gBoardEmpty').innerHTML = T('LA GALERIE EST VIDE...') + '<br>' + T('ENVOIE UN PROUT ICI !');
+    var last = document.createElement('li'); last.style.display = 'block'; last.style.textAlign = 'center'; last.style.border = 'none';
+    var addb = document.createElement('button'); addb.type = 'button'; addb.className = 'pub'; addb.style.margin = '6px auto 0'; addb.textContent = T('+ ENVOYER UN DE MES PROUTS');
+    addb.addEventListener('click', function (e) { e.stopPropagation(); pickMineForGroup(); });
+    last.appendChild(addb); ol.appendChild(last);
+  }
+  function pickMineForGroup() {
+    var ol = $('gBoard'); ol.innerHTML = ''; $('gBoardEmpty').hidden = true; gStatus(T('CHOISIS UN PROUT À ENVOYER DANS LE GROUPE'));
+    if (!mine.length) { $('gBoardEmpty').hidden = false; $('gBoardEmpty').innerHTML = T('AUCUN PROUT SUR CE TÉLÉPHONE...') + '<br>' + T('ENREGISTRE-EN UN D’ABORD !'); return; }
+    mine.filter(function (r) { return !(r.stats && r.stats.recale); }).sort(function (a, b) { return b.created - a.created; }).forEach(function (r, i) {
+      var li = rowEl(i, r.name || '???', proutName(r.title, r.stats && r.stats.species), pad6(r.score || 0), '');
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pub'; pb.textContent = T('ENVOYER');
+      pb.addEventListener('click', function (e) { e.stopPropagation(); publishToGroup(r, { group: curGroup, kind: 'libre' }); });
+      li.querySelector('.sc').appendChild(pb);
+      li.addEventListener('click', function () { playRow(li, function () { return playRecording(r); }); });
+      ol.appendChild(li);
+    });
+  }
+  // upload + publish a local recording into a group (free, daily theme, or imitation with its similarity)
+  function publishToGroup(r, rc) {
+    if (!online()) return;
+    curGroup = rc.group; gTab = rc.kind === 'jour' ? 'jour' : rc.kind === 'imitation' ? 'imit' : 'gallery'; // on revient dans le jeu d'où l'on vient
+    closeScreens(); openScreen('groupScreen');
+    $('gTitle').textContent = rc.group.name.toUpperCase(); $('gCode').textContent = T('CODE : {0} · PARTAGER', rc.group.code);
+    showView(); gStatus(T('ENVOI DANS LE GROUPE…'));
+    var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
+    var path = device + '/g' + r.id + '-' + Date.now().toString(36) + '.' + ext;
+    var prep = (rc.kind === 'imitation' && rc.similarity == null)
+      ? renderPreset(rc.target).then(function (b) { return analyzeBlob(b, true); }).then(function (st) { rc.similarity = similarity(r.stats, st); })
+      : Promise.resolve();
+    prep.then(function () { return upload(path, r.blob); }).then(function () {
+      var args = { p_device: device, p_group: rc.group.id, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_kind: rc.kind || 'libre', p_theme: rc.theme || null, p_target: rc.target || null, p_similarity: rc.similarity == null ? null : rc.similarity };
+      if (r.title) args.p_title = r.title;
+      return rpc('publish_group_prout', args);
+    }).then(function () {
+      jingle(); note(''); loadGroup();
+      if (rc.kind === 'imitation') exploit({ imit: Math.max(X.imit, rc.similarity || 0), imits: (X.imits || 0) + ((rc.similarity || 0) >= 80 ? 1 : 0) });
+      setTimeout(function () { gStatus(rc.kind === 'imitation' ? T('IMITATION ENVOYÉE : {0} % DE RESSEMBLANCE', rc.similarity) : T('PROUT ENVOYÉ DANS LE GROUPE !')); }, 600);
+    }).catch(function (e) { loadGroup(); setTimeout(function () { gStatus(friendly(e)); }, 600); });
+  }
+  // --- Qui a pété ? ---
+  function renderGuess() {
+    var box = $('gGuess'); box.innerHTML = '';
+    var pool = gRows.filter(function (r) { return !r.mine && !r.author; });
+    var others = gMembers.filter(function (m) { return !m.me; });
+    if (!others.length) {
+      box.innerHTML = '<p class="big">' + T('INVITE DES POTES !') + '</p><p>' + T('PARTAGE LE CODE DU GROUPE, ILS ENVOIENT LEURS PROUTS, ET TU DEVINES QUI A PÉTÉ.') + '</p>';
+      var inv = document.createElement('button'); inv.type = 'button'; inv.className = 'pxbtn'; inv.style.marginTop = '8px'; inv.textContent = T('Partager le code');
+      inv.addEventListener('click', function () { $('gCode').click(); }); box.appendChild(inv);
+      var cd = document.createElement('p'); cd.className = 'code'; cd.textContent = curGroup.code; box.appendChild(cd);
+      return;
+    }
+    if (!pool.length) { box.innerHTML = '<p class="big">' + T('PLUS RIEN À RENIFLER !') + '</p><p>' + T('QUAND TES POTES ENVERRONT DE NOUVEAUX PROUTS, TU POURRAS DEVINER QUI A PÉTÉ.') + '</p>'; return; }
+    var row = pool[Math.floor(Math.random() * pool.length)];
+    var card = document.createElement('div'); card.className = 'defi mystery';
+    var h = document.createElement('h3'); h.textContent = T('PROUT MYSTÈRE'); card.appendChild(h);
+    var title = document.createElement('p'); title.className = 'theme'; title.textContent = proutName(row.title, row.species); card.appendChild(title);
+    var play = document.createElement('button'); play.type = 'button'; play.className = 'pxbtn'; play.textContent = T('▶ Écouter'); card.appendChild(play);
+    box.appendChild(card);
+    var info = document.createElement('p'); info.className = 'ask'; info.textContent = T('À TON AVIS, C’EST QUI ?'); box.appendChild(info);
+    play.addEventListener('click', function () { if (!unlockAudio()) return; play.textContent = T('▶ Réécouter'); playRemote(row).catch(function () { gStatus(T('LECTURE IMPOSSIBLE')); }); });
+    var who = document.createElement('div'); who.className = 'who'; box.appendChild(who);
+    var result = document.createElement('p'); result.className = 'big'; box.appendChild(result);
+    var done = false;
+    others.forEach(function (m) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m.pseudo.toUpperCase();
+      b.addEventListener('click', function () {
+        if (done) return; done = true;
+        rpc('guess_author', { p_device: device, p_group_prout: row.id, p_member: m.id }).then(function (res) {
+          var v = res && res[0]; if (!v) return;
+          row.author = v.author; row.author_id = v.author_id; row.guessed = m.id; row.guess_correct = v.correct;
+          Array.prototype.forEach.call(who.children, function (x) { x.disabled = true; if (x.textContent === v.author.toUpperCase()) x.classList.add('hit'); });
+          if (!v.correct) b.classList.add('miss');
+          result.textContent = v.correct ? T('BIEN JOUÉ ! C’ÉTAIT {0} · +1', v.author.toUpperCase()) : T('RATÉ ! C’ÉTAIT {0}', v.author.toUpperCase());
+          if (v.correct) { jingle(); exploit({ guesses: X.guesses + 1 }); } else blip(180, .3, .08);
+          info.textContent = pool.length > 1 ? P(pool.length - 1, 'ENCORE {0} PROUT À DEVINER', 'ENCORE {0} PROUTS À DEVINER') : T('PLUS RIEN À RENIFLER !');
+          if (pool.length > 1) { var next = document.createElement('button'); next.type = 'button'; next.className = 'pxbtn'; next.textContent = T('Suivant'); next.addEventListener('click', renderGuess); box.appendChild(next); }
+        }).catch(function (e) { done = false; gStatus(friendly(e)); });
+      });
+      who.appendChild(b);
+    });
+  }
+  // --- Défis ---
+  function renderJour() {
+    var box = $('gDefis'), theme = themeOfDay();
+    var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
+    var done = todays.some(function (r) { return r.mine; });
+    var d1 = document.createElement('div'); d1.className = 'defi';
+    var h1 = document.createElement('h3'); h1.textContent = T('LE THÈME D’AUJOURD’HUI'); d1.appendChild(h1);
+    var th = document.createElement('p'); th.className = 'theme'; th.textContent = T(theme); d1.appendChild(th);
+    var p0 = document.createElement('p'); p0.textContent = T('CHACUN ENREGISTRE SON PROUT SUR LE THÈME, LE GROUPE NOTE.'); d1.appendChild(p0);
+    var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'pxbtn'; b1.textContent = done ? T('● En refaire un') : T('● Enregistrer le mien');
+    b1.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'jour', theme: theme }); });
+    d1.appendChild(b1); box.appendChild(d1);
+    ghead(box, todays.length ? P(todays.length, '{0} PARTICIPATION AUJOURD’HUI', '{0} PARTICIPATIONS AUJOURD’HUI') + T(' · TOUCHE POUR ÉCOUTER') : T('PERSONNE N’A ENCORE OSÉ.'));
+    renderGallery(todays, false);
+  }
+  function renderImit() {
+    var box = $('gDefis');
+    var imits = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); });
+    var d2 = document.createElement('div'); d2.className = 'defi';
+    var p2a = document.createElement('p'); p2a.textContent = T('REPRODUIS UN PROUT CLASSIQUE, LE PROUT-O-MÈTRE MESURE LA RESSEMBLANCE.'); d2.appendChild(p2a);
+    var sel = document.createElement('select'); sel.setAttribute('aria-label', T('Le prout à imiter')); SOUNDS.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = T(s.name).toUpperCase(); sel.appendChild(o); }); d2.appendChild(sel);
+    var row2 = document.createElement('div'); row2.className = 'row';
+    var lis = document.createElement('button'); lis.type = 'button'; lis.className = 'pxbtn dim'; lis.textContent = T('▶ Modèle');
+    lis.addEventListener('click', function () { if (!unlockAudio()) return; playPreset(sel.value); });
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pxbtn'; b2.textContent = T('● Imiter');
+    b2.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'imitation', target: sel.value }); });
+    row2.appendChild(lis); row2.appendChild(b2); d2.appendChild(row2); box.appendChild(d2);
+    var best = imits[0];
+    ghead(box, best ? T('RECORD DU GROUPE : {0} · {1} · {2} %', best.author ? best.author.toUpperCase() : '???', presetName(best.target), best.similarity) : T('AUCUNE IMITATION POUR L’INSTANT.'));
+    renderGallery(imits, false);
+  }
+  function startChallenge(rc) {
+    recContext = rc; closeScreens();
+    note(rc.kind === 'jour' ? T('Défi du jour : {0} — à toi !', T(rc.theme)) : T('Imite {0} — à toi !', presetName(rc.target)));
+    setTimeout(function () { if (!recording) startRec(); }, 500);
+  }
+  // 0-100 : how close the recording's stats are to the classic's
+  function similarity(a, b) {
+    var d = Math.abs(a.loud - b.loud) + Math.abs(a.dur - b.dur) + Math.abs(a.peak - b.peak) + Math.abs(a.bursts - b.bursts) * 1.5;
+    return Math.max(0, Math.min(100, Math.round(100 - d * 28)));
+  }
+  // --- Scores (les meilleurs renifleurs) ---
+  function renderScores() {
+    var ol = $('gBoard');
+    var rows = gMembers.slice().sort(function (a, b) { return b.correct - a.correct || a.guesses - b.guesses || b.prouts - a.prouts; });
+    rows.forEach(function (m, i) {
+      ol.appendChild(rowEl(i, m.pseudo.toUpperCase() + (m.me ? T(' (TOI)') : ''), P(m.prouts, '{0} PROUT ENVOYÉ', '{0} PROUTS ENVOYÉS'), '👃 ' + m.correct, m.guesses ? T('{0} % DE FLAIR', Math.round(m.correct / m.guesses * 100)) : T('PAS ENCORE RENIFLÉ')));
+    });
+    $('gBoardEmpty').hidden = rows.length > 0;
+  }
+  $('gLeave').addEventListener('click', function () { armed($('gLeave'), T('Sûr ?'), function () { rpc('leave_group', { p_device: device, p_group: curGroup.id }).then(openGroups).catch(function (e) { gStatus(friendly(e)); }); }); });
+  $('groupClose').addEventListener('click', function () { blip(440, .06); groupBack(); });
+  $('groupsClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
+  $('groupsBtn').addEventListener('click', openGroups);
+
+  // ================= exploits: daily challenge, missions, medals, mysteries (local, no backend except the pioneer rank) =================
+  // Each medal is also a mission: `prog(x)` gives [current, goal] for the progress bar. `pts` feed the rank (titre).
+  // Rarity: COMMUNE (default) / RARE / ÉPIQUE / LÉGENDAIRE. Mysteries (MYSTERIES) stay hidden until won: only a clue shows.
+  var MEDALS = [
+    { id: 'bronze', ic: '🥉', name: 'PROUT DE BRONZE', how: 'Un prout COSTAUD (4000+)', pts: 20, prog: function (x) { return [x.best, 4000]; } },
+    { id: 'argent', ic: '🥈', name: 'PROUT D’ARGENT', how: 'Un prout MONSTRUEUX (6000+)', pts: 40, rare: 'RARE', prog: function (x) { return [x.best, 6000]; } },
+    { id: 'or', ic: '🥇', name: 'PROUT D’OR', how: 'Un prout LÉGENDAIRE (8000+)', pts: 80, rare: 'ÉPIQUE', prog: function (x) { return [x.best, 8000]; } },
+    { id: 'diamant', ic: '💎', name: 'PROUT DE DIAMANT', how: 'Un score de 9500+', pts: 150, rare: 'LÉGENDAIRE', prog: function (x) { return [x.best, 9500]; } },
+    { id: 'fort', ic: '🔊', name: 'TONITRUANT', how: 'Puissance au maximum', pts: 30, prog: function (x) { return [Math.round(x.loud * 100), 95]; } },
+    { id: 'long', ic: '⏱️', name: 'MARATHONIEN', how: 'Plus de 3,5 s de prout', pts: 30, prog: function (x) { return [Math.round(x.dur * 100), 90]; } },
+    { id: 'rafale', ic: '🔫', name: 'MITRAILLEUR', how: 'Au moins 5 rafales', pts: 30, prog: function (x) { return [Math.round(x.bursts * 10), 5]; } },
+    { id: 'jour', ic: '🌞', name: 'PROUT DU JOUR', how: 'Relève le défi du jour', pts: 20, prog: function (x) { return [x.dailyCount, 1]; } },
+    { id: 'fidele', ic: '📆', name: 'FIDÈLE AU DÉFI', how: '5 défis du jour relevés', pts: 60, rare: 'RARE', prog: function (x) { return [x.dailyCount, 5]; } },
+    { id: 'serie3', ic: '📅', name: 'ASSIDU', how: 'Un prout 3 jours de suite', pts: 30, prog: function (x) { return [x.streak, 3]; } },
+    { id: 'serie7', ic: '🔥', name: 'INTENABLE', how: 'Un prout 7 jours de suite', pts: 80, rare: 'ÉPIQUE', prog: function (x) { return [x.streak, 7]; } },
+    { id: 'serie30', ic: '🗓️', name: 'INDÉBOULONNABLE', how: '30 jours de suite', pts: 200, rare: 'LÉGENDAIRE', prog: function (x) { return [x.streak, 30]; } },
+    { id: 'dix', ic: '🏆', name: 'COLLECTIONNEUR', how: '10 prouts enregistrés', pts: 30, prog: function (x) { return [x.count, 10]; } },
+    { id: 'cent', ic: '💯', name: 'ENCYCLOPÉDIE', how: '50 prouts enregistrés', pts: 100, rare: 'ÉPIQUE', prog: function (x) { return [x.count, 50]; } },
+    { id: 'monde', ic: '🌍', name: 'MONDIAL', how: 'Publie dans le TOP PROUTS', pts: 30, prog: function (x) { return [x.pubCount, 1]; } },
+    { id: 'ambassadeur', ic: '📣', name: 'AMBASSADEUR', how: 'Publie 3 prouts', pts: 40, rare: 'RARE', prog: function (x) { return [x.pubCount, 3]; } },
+    { id: 'critique', ic: '🎯', name: 'CRITIQUE', how: 'Note 10 prouts du TOP', pts: 30, prog: function (x) { return [x.votes, 10]; } },
+    { id: 'globe', ic: '🧭', name: 'GLOBE-TROTTER', how: 'Écoute des prouts de 3 pays', pts: 40, rare: 'RARE', prog: function (x) { return [x.countries.length, 3]; } },
+    { id: 'potes', ic: '👯', name: 'BANDE DE POTES', how: 'Rejoins un groupe', pts: 30, prog: function (x) { return [x.group ? 1 : 0, 1]; } },
+    { id: 'chef', ic: '👑', name: 'CHEF DE BANDE', how: 'Crée un groupe', pts: 30, prog: function (x) { return [x.created ? 1 : 0, 1]; } },
+    { id: 'nez', ic: '🕵️', name: 'FIN NEZ', how: '5 bonnes réponses à Qui a pété ?', pts: 40, prog: function (x) { return [x.guesses, 5]; } },
+    { id: 'truffe', ic: '🐕', name: 'TRUFFE D’OR', how: '20 bonnes réponses à Qui a pété ?', pts: 80, rare: 'ÉPIQUE', prog: function (x) { return [x.guesses, 20]; } },
+    { id: 'imit', ic: '🎭', name: 'IMITATEUR', how: '80 % de ressemblance', pts: 40, prog: function (x) { return [x.imit, 80]; } },
+    { id: 'imit3', ic: '🎪', name: 'ROI DE L’IMITATION', how: '3 imitations à 80 %+', pts: 80, rare: 'ÉPIQUE', prog: function (x) { return [x.imits, 3]; } },
+    { id: 'coussin', ic: '🪑', name: 'COUSSIN PÉTEUR', how: 'Change de boîte', pts: 10, prog: function (x) { return [x.cushion ? 1 : 0, 1]; } },
+    { id: 'retourneur', ic: '🙃', name: 'RETOURNEUR', how: '100 prouts déclenchés', pts: 30, prog: function (x) { return [x.flips, 100]; } },
+    { id: 'pionnier', ic: '🚀', name: 'PIONNIER', how: 'Parmi les 1000 premiers', pts: 150, rare: 'LÉGENDAIRE', label: function (x) { return T('PIONNIER N°{0}', x.pioneer); },
+      test: function (x) { return x.pioneer > 0 && x.pioneer <= 1000; }, prog: function (x) { return [x.pioneer > 0 && x.pioneer <= 1000 ? 1 : 0, 1]; } }
+  ];
+  MEDALS.forEach(function (m) { if (!m.test) m.test = function (x) { var p = m.prog(x); return p[0] >= p[1]; }; });
+  // Mysteries: the name stays hidden ("???") until the flag is set by a secret event.
+  var MYSTERIES = [
+    { id: 'minuit', ic: '🌙', name: 'OISEAU DE NUIT', clue: 'QUAND TOUT LE MONDE DORT…', pts: 50 },
+    { id: 'aube', ic: '🐓', name: 'LÈVE-TÔT', clue: 'AVANT LE CHANT DU COQ', pts: 50 },
+    { id: 'bout', ic: '🧨', name: 'JUSQU’AU BOUT', clue: 'NE LÂCHE RIEN PENDANT 6 SECONDES', pts: 40 },
+    { id: 'silence', ic: '🤫', name: 'LE SILENCIEUX', clue: 'PARFOIS, MOINS C’EST PLUS', pts: 40 },
+    { id: 'sept', ic: '🎰', name: 'JACKPOT', clue: 'UN SCORE QUI FINIT COMME AU CASINO', pts: 60 },
+    { id: 'miroir', ic: '🪞', name: 'MIROIR', clue: 'UN SCORE QUI SE LIT DANS LES DEUX SENS', pts: 60 },
+    { id: 'tourbillon', ic: '🌪️', name: 'TOURBILLON', clue: 'LA TÊTE TE TOURNE ? 10 FOIS EN 1 MINUTE', pts: 40 },
+    { id: 'curieux', ic: '🔍', name: 'LE CURIEUX', clue: 'TOUCHE CE QUI NE SE TOUCHE PAS… CINQ FOIS', pts: 40 },
+    { id: 'vendredi13', ic: '🐈‍⬛', name: 'CHAT NOIR', clue: 'UN JOUR DE MALCHANCE', pts: 80 },
+    { id: 'avril', ic: '🐟', name: 'POISSON D’AVRIL', clue: 'LE JOUR DES FARCES', pts: 80 },
+    { id: 'noel', ic: '🎅', name: 'PÈRE PROUT', clue: 'HO HO HO', pts: 80 },
+    { id: 'treize', ic: '🍀', name: 'LE TREIZIÈME', clue: 'UN NOMBRE DE PROUTS PORTE-BONHEUR', pts: 40 }
+  ];
+  MYSTERIES.forEach(function (m) { m.rare = 'MYSTÈRE'; m.test = function (x) { return !!x.flags[m.id]; }; });
+  var ALL = MEDALS.concat(MYSTERIES);
+  var RANKS = [[0, 'APPRENTI PÉTEUR'], [100, 'PÉTOMANE AMATEUR'], [300, 'PÉTOMANE CONFIRMÉ'], [600, 'MAÎTRE PÉTEUR'], [1000, 'GRAND MAÎTRE DU PROUT'], [1500, 'LÉGENDE DU SLIP']];
+  var X = { best: 0, loud: 0, dur: 0, bursts: 0, count: 0, days: [], daily: null, dailyCount: 0, published: false, pubCount: 0, votes: 0, countries: [], group: false, created: false, guesses: 0, imit: 0, imits: 0, cushion: false, flips: 0, flipTimes: [], pioneer: 0, flags: {}, medals: {} };
+  try { var xs = localStorage.getItem('proutbox.exploits'); if (xs) { var o = JSON.parse(xs); for (var k in o) X[k] = o[k]; } } catch (e) {}
+  if (X.published && !X.pubCount) X.pubCount = 1; // données d'avant les missions
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function streak() {
+    var set = {}; X.days.forEach(function (d) { set[d] = 1; });
+    var n = 0, d = new Date(); if (!set[today()]) d.setDate(d.getDate() - 1); // a streak may still be alive if today is not done yet
+    while (set[d.toISOString().slice(0, 10)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function points() { var p = 0; ALL.forEach(function (m) { if (X.medals[m.id]) p += m.pts; }); return p; }
+  function rank(p) { var r = RANKS[0], next = null; RANKS.forEach(function (x, i) { if (p >= x[0]) { r = x; next = RANKS[i + 1] || null; } }); return { title: r[1], from: r[0], next: next }; }
+  function saveX() { try { localStorage.setItem('proutbox.exploits', JSON.stringify(X)); } catch (e) {} medalBadge(); }
+  function medalBadge() {
+    var n = Object.keys(X.medals).length;
+    $('medalCount').hidden = n === 0; $('medalCount').textContent = n;
+    $('medalsBtn').classList.toggle('todo', X.daily !== today());
+  }
+  // apply a patch to the stats, unlock what is new, tell the player
+  function exploit(patch) {
+    for (var k in patch) X[k] = patch[k];
+    X.streak = streak();
+    var before = rank(points()).title, fresh = [];
+    ALL.forEach(function (m) { if (!X.medals[m.id] && m.test(X)) { X.medals[m.id] = today(); fresh.push(m); } });
+    saveX();
+    if (fresh.length) {
+      setTimeout(function () { jingle(); }, 300);
+      var after = rank(points()).title;
+      medalTxt = '🏅 ' + (fresh.length > 1 ? T('Nouvelles médailles') : T('Nouvelle médaille')) + ' : ' + fresh.map(function (m) { return m.ic + ' ' + (m.label ? m.label(X) : T(m.name)); }).join(' · ')
+        + (after !== before ? T(' · 👑 Nouveau titre : {0}', T(after)) : '');
+      note(medalTxt); $('medalStatus').textContent = medalTxt.toUpperCase();
+    }
+    return fresh;
+  }
+  var medalTxt = '';
+  // the publish screen writes its own notes afterwards: keep the medal line visible with them
+  function withMedal(t) { var out = medalTxt ? t + ' · ' + medalTxt : t; medalTxt = ''; return out; }
+  function flag_(id) { if (!X.flags[id]) { var f = {}; for (var k in X.flags) f[k] = X.flags[k]; f[id] = today(); return f; } return X.flags; }
+  function exploitRecording(r) {
+    var st = r.stats || {}, days = X.days.slice(); if (days.indexOf(today()) < 0) days.push(today());
+    var d = new Date(r.created || Date.now()), h = d.getHours(), flags = X.flags, sc = String(r.score || 0), count = X.count + 1;
+    var set = function (id) { flags = (function (f) { if (f[id]) return f; var o = {}; for (var k in f) o[k] = f[k]; o[id] = today(); return o; })(flags); };
+    if (h < 4) set('minuit');
+    if (h >= 5 && h < 7) set('aube');
+    if (st.len >= 5.8) set('bout');
+    if ((r.score || 0) > 0 && r.score < 300) set('silence');
+    if (/77$/.test(sc)) set('sept');
+    if (sc.length >= 3 && sc === sc.split('').reverse().join('')) set('miroir');
+    if (d.getDay() === 5 && d.getDate() === 13) set('vendredi13');
+    if (d.getMonth() === 3 && d.getDate() === 1) set('avril');
+    if (d.getMonth() === 11 && d.getDate() === 25) set('noel');
+    if (count === 13) set('treize');
+    return exploit({ count: count, best: Math.max(X.best, r.score || 0), loud: Math.max(X.loud, st.loud || 0), dur: Math.max(X.dur, st.dur || 0), bursts: Math.max(X.bursts, st.bursts || 0), days: days.slice(-400), flags: flags });
+  }
+  // a prout was fired (tap or flip): count it, and watch for the "tourbillon" (10 in a minute)
+  function trackFlip() {
+    var now = Date.now(), t = (X.flipTimes || []).filter(function (x) { return now - x < 60000; }); t.push(now);
+    var patch = { flips: (X.flips || 0) + 1, flipTimes: t.slice(-12) };
+    if (t.length >= 10) patch.flags = flag_('tourbillon');
+    exploit(patch);
+  }
+  var xTab = 'missions';
+  function bar(cur, goal) {
+    var b = document.createElement('div'); b.className = 'bar'; var f = document.createElement('i'); f.style.width = Math.max(0, Math.min(100, cur / goal * 100)) + '%'; b.appendChild(f); return b;
+  }
+  function medalEl(m, won) {
+    var d = document.createElement('div'); d.className = 'medal' + (won ? ' on' : '') + (m.rare ? ' r-' + m.rare.replace(/[^A-Z]/g, '').toLowerCase() : '') + (won === today() ? ' new' : '');
+    var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = won || m.rare !== 'MYSTÈRE' ? m.ic : '❓';
+    var nm = document.createElement('b'); nm.textContent = won ? (m.label ? m.label(X) : T(m.name)) : (m.rare === 'MYSTÈRE' ? '???' : T(m.name));
+    var how = document.createElement('small'); how.textContent = won ? T('OBTENUE LE {0} · +{1} PP', new Date(won + 'T12:00:00').toLocaleDateString(LANG), m.pts) : T(m.clue || m.how).toUpperCase();
+    d.appendChild(ic); d.appendChild(nm); d.appendChild(how);
+    if (m.rare) { var r = document.createElement('em'); r.textContent = T(m.rare); d.appendChild(r); }
+    return d;
+  }
+  function renderExploits() {
+    var body = $('xbody'); body.innerHTML = '';
+    Array.prototype.forEach.call($('xtabs').children, function (t) { t.classList.toggle('on', t.dataset.tab === xTab); });
+    var p = points(), rk = rank(p), box = $('rankBox'); box.innerHTML = '';
+    var t1 = document.createElement('b'); t1.textContent = '👑 ' + T(rk.title); box.appendChild(t1);
+    var t2 = document.createElement('small'); t2.textContent = p + ' PP' + (rk.next ? T(' · {0} PP AVANT {1}', rk.next[0] - p, T(rk.next[1])) : T(' · TITRE MAXIMAL')); box.appendChild(t2);
+    box.appendChild(bar(rk.next ? p - rk.from : 1, rk.next ? rk.next[0] - rk.from : 1));
+    if (xTab === 'missions') {
+      var theme = themeOfDay(), done = X.daily === today();
+      var card = document.createElement('div'); card.className = 'defi';
+      var h = document.createElement('h3'); h.textContent = T('🌞 DÉFI DU JOUR'); card.appendChild(h);
+      var pp = document.createElement('p'); pp.textContent = T('THÈME : {0}', T(theme)) + (done ? T(' · FAIT ✓') : T(' · UN NOUVEAU THÈME CHAQUE JOUR')); card.appendChild(pp);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pxbtn' + (done ? ' dim' : ''); b.textContent = done ? T('● Refaire') : T('● Enregistrer');
+      b.addEventListener('click', function () { recContext = { kind: 'daily', theme: theme }; closeScreens(); note(T('Défi du jour : {0} — à toi !', T(theme))); setTimeout(function () { if (!recording) startRec(); }, 500); });
+      card.appendChild(b); body.appendChild(card);
+      // missions still open, the closest to completion first; the pioneer one always on top
+      var open = MEDALS.filter(function (m) { return !X.medals[m.id]; });
+      open.sort(function (a, b) { if (a.id === 'pionnier') return -1; if (b.id === 'pionnier') return 1; var pa = a.prog(X), pb = b.prog(X); return pb[0] / pb[1] - pa[0] / pa[1]; });
+      if (!open.length) { var ok = document.createElement('p'); ok.className = 'blink'; ok.textContent = T('TOUTES LES MISSIONS SONT ACCOMPLIES !'); body.appendChild(ok); }
+      open.forEach(function (m) {
+        var pr = m.prog(X), d = document.createElement('div'); d.className = 'mission' + (m.rare ? ' r-' + m.rare.replace(/[^A-Z]/g, '').toLowerCase() : '');
+        var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = m.ic;
+        var tx = document.createElement('div'); var nm = document.createElement('b'); nm.textContent = T(m.name); tx.appendChild(nm);
+        var how = document.createElement('small');
+        how.textContent = m.id === 'pionnier' ? (X.pioneer > 1000 ? T('TROP TARD : LES 1000 PLACES SONT PRISES (TU ES N°{0})', X.pioneer) : X.pioneer ? T('TU ES LE N°{0}', X.pioneer) : online() ? T('OUVRE L’APP AVEC DU RÉSEAU POUR PRENDRE TA PLACE') : T('BIENTÔT DISPONIBLE')) : T(m.how).toUpperCase() + ' · ' + Math.min(pr[0], pr[1]) + ' / ' + pr[1];
+        tx.appendChild(how); tx.appendChild(bar(pr[0], pr[1]));
+        var pts = document.createElement('em'); pts.textContent = '+' + m.pts + ' PP' + (m.rare ? ' · ' + T(m.rare) : '');
+        d.appendChild(ic); d.appendChild(tx); d.appendChild(pts); body.appendChild(d);
+      });
+    } else if (xTab === 'medals') {
+      var grid = document.createElement('div'); grid.className = 'medals';
+      var wonM = ALL.filter(function (m) { return X.medals[m.id]; }).sort(function (a, b) { return X.medals[b.id] < X.medals[a.id] ? -1 : 1; });
+      var lost = MEDALS.filter(function (m) { return !X.medals[m.id]; });
+      wonM.concat(lost).forEach(function (m) { grid.appendChild(medalEl(m, X.medals[m.id])); });
+      body.appendChild(grid);
+    } else {
+      var intro = document.createElement('p'); intro.className = 'hint'; intro.textContent = T('DES MÉDAILLES SECRÈTES. UN INDICE, ET À TOI DE DEVINER.'); body.appendChild(intro);
+      var g2 = document.createElement('div'); g2.className = 'medals';
+      MYSTERIES.forEach(function (m) { g2.appendChild(medalEl(m, X.medals[m.id])); });
+      body.appendChild(g2);
+    }
+    var won = Object.keys(X.medals).length;
+    $('medalStatus').textContent = T('{0} / {1} MÉDAILLES', won, ALL.length) + (X.streak >= 2 ? T(' · SÉRIE : {0} JOURS', X.streak) : '');
+  }
+  function openMedals() {
+    closeScreens(); openScreen('medalsScreen'); $('medalStatus').textContent = '';
+    renderExploits();
+    blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
+  }
+  Array.prototype.forEach.call($('xtabs').children, function (t) { t.addEventListener('click', function () { xTab = t.dataset.tab; blip(760, .05); renderExploits(); }); });
+  $('medalsBtn').addEventListener('click', openMedals);
+  $('medalsClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
+  X.streak = streak(); medalBadge();
+  // pioneer rank: asked once, kept forever (the server remembers the order of arrival)
+  if (online() && !X.pioneer) rpc('claim_pioneer', { p_device: device }).then(function (n) { if (n > 0) exploit({ pioneer: n }); }).catch(function () {});
+
+  // ================= fit the box to the room left (never under the hint, never taller than --canmax) =================
+  function fitCan() {
+    var hero = document.querySelector('.hero');
+    var avail = hero.clientHeight - $('hint').offsetHeight - $('skinBtn').offsetHeight - 24;
+    var natural = can.clientWidth * 340 / 240;
+    var cap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--canmax')) || .46;
+    can.style.height = Math.max(90, Math.min(avail, natural, window.innerHeight * cap)) + 'px';
+  }
+  window.addEventListener('resize', fitCan);
+  window.addEventListener('orientationchange', function () { setTimeout(fitCan, 100); });
+  fitCan(); setTimeout(fitCan, 300); // once fonts are in
+
+  // ================= flip the box on screen =================
+  var canBtn = $('canBtn'), drag = null, backTimer = null;
+  function setRot(deg) { can.style.transform = deg == null ? '' : 'rotate(' + deg + 'deg)'; }
+  function flipBackLater() {
+    clearTimeout(backTimer);
+    backTimer = setTimeout(function () { setRot(null); if (!phoneFlipped) can.classList.remove('flipped'); }, Math.max(900, playingUntil - Date.now() + 150));
+  }
+  canBtn.addEventListener('pointerdown', function (e) {
+    startSensor();
+    drag = { x: e.clientX, y: e.clientY, angle: 0, fired: false, moved: false };
+    can.classList.add('dragging');
+    try { canBtn.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canBtn.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dist = Math.max(Math.abs(dx), Math.abs(dy));
+    if (dist > 8) drag.moved = true;
+    if (!drag.moved) return;
+    var dir = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 1;
+    drag.angle = Math.min(180, dist * 1.4) * (dir || 1);
+    setRot(drag.angle);
+    if (!drag.fired && Math.abs(drag.angle) >= 140) { drag.fired = true; unlockAudio(); fire(); }
+  });
+  function endDrag() {
+    if (!drag) return;
+    var d = drag; drag = null;
+    can.classList.remove('dragging');
+    if (!d.moved) { setRot(null); can.classList.add('flipped'); fire().then(flipBackLater); return; }
+    if (d.fired) { setRot(d.angle > 0 ? 180 : -180); flipBackLater(); } else { setRot(null); }
+  }
+  canBtn.addEventListener('pointerup', endDrag);
+  canBtn.addEventListener('pointercancel', endDrag);
+  canBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); can.classList.add('flipped'); fire().then(flipBackLater); } });
+
+  // ================= flip the real phone (starts on the first touch) =================
+  // beta: ~0 flat face up, ~90 upright, ~-90 upside down, ~±180 face down
+  var sensorAsked = false, phoneFlipped = false, lastFire = 0;
+  function onOrient(e) {
+    if (e.beta == null) return;
+    if (!phoneFlipped && (e.beta < -50 || e.beta > 145)) {
+      phoneFlipped = true; can.classList.add('flipped');
+      if (Date.now() - lastFire > 700) { lastFire = Date.now(); fire(); }
+    } else if (phoneFlipped && e.beta > 5 && e.beta < 125) {
+      phoneFlipped = false; can.classList.remove('flipped');
+    }
+  }
+  function startSensor() {
+    if (sensorAsked) return; sensorAsked = true;
+    var DOE = window.DeviceOrientationEvent;
+    if (!DOE) return;
+    var go = function () {
+      window.addEventListener('deviceorientation', onOrient);
+      $('hint').textContent = T('Retourne la boîte… ou ton téléphone !');
+      wantAwake = true; keepAwake();
+    };
+    if (typeof DOE.requestPermission === 'function') {
+      DOE.requestPermission().then(function (r) { if (r === 'granted') go(); }).catch(function () {});
+    } else { go(); }
+  }
+  ['click', 'touchend'].forEach(function (ev) { document.addEventListener(ev, startSensor, { capture: true, passive: true }); });
+
+  // ================= start =================
+  var saved = null;
+  try { saved = localStorage.getItem('proutbox.pick'); } catch (e) {}
+  var restore = function () {
+    if (!saved) return;
+    var l = list();
+    for (var i = 0; i < l.length; i++) if (l[i].kind + ':' + l[i].id === saved) { index = i; return; }
+  };
+  restore(); show();
+  loadRecs().then(function (rows) {
+    if (rows && rows.length) {
+      mine = rows.sort(function (a, b) { return a.created - b.created; });
+      restore(); show();
+      // recordings made before the prout-o-meter (or the jury) existed: score them now
+      mine.forEach(function (r) {
+        if (r.score == null) analyzeBlob(r.blob).then(function (st) { r.stats = st; r.score = st.score; saveRec(r); show(); }).catch(function () {});
+        else if (r.stats && !r.stats.jury) { judge(r.stats); saveRec(r); show(); }
+      });
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

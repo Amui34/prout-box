@@ -1,8 +1,9 @@
-# Modération automatique du TOP PROUTS : toutes les 10 minutes, le robot écoute les prouts en attente
-# (scripts/moderate.mjs), publie les prouts, refuse les voix évidentes, laisse les cas douteux à Noa, puis fait
-# le ménage (prouts masqués depuis 30 jours, fichiers orphelins).
-# Alerte : tant qu'un prout attend une écoute humaine ou qu'un prout en ligne est signalé, un ticket « Prouts à
-# écouter » reste ouvert (GitHub prévient Noa par e-mail à l'ouverture) ; il se ferme tout seul quand la file est vide.
+# Modération automatique du TOP PROUTS, après publication (un prout est en ligne tout de suite depuis le 28/11/2026) :
+# le robot (scripts/moderate.mjs) réécoute les nouveaux prouts, retire les voix et les enregistrements vides, puis fait
+# le ménage (prouts masqués depuis 30 jours, fichiers orphelins). GitHub ne lance pas vraiment ce cron toutes les
+# 10 minutes (plutôt toutes les quelques heures) : ce n'est plus gênant, personne n'attend le robot pour être publié.
+# Alerte : tant qu'un prout en ligne est signalé par des joueurs, un ticket « Prouts à écouter » reste ouvert (GitHub
+# prévient Noa par e-mail à l'ouverture) ; il se ferme tout seul quand il n'y a plus rien à juger.
 # Le jeton admin est le secret PROUTBOX_ADMIN_TOKEN du dépôt (jamais dans le code ni dans les journaux).
 name: Modération des prouts
 on:
@@ -47,7 +48,7 @@ jobs:
           todo=$(( ${WAITING:-0} + ${REPORTED:-0} ))
           if [ "$todo" -gt 0 ] && [ -z "$open" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --label moderation --title "Prouts à écouter" \
-              --body "@${GITHUB_REPOSITORY_OWNER} le robot hésite : ${WAITING:-0} prout(s) en attente d'une écoute, ${REPORTED:-0} signalé(s). À juger sur https://amui34.github.io/prout-box/admin.html — ce ticket se fermera tout seul quand la file sera vide."
+              --body "@${GITHUB_REPOSITORY_OWNER} ${REPORTED:-0} prout(s) signalé(s) par des joueurs (et ${WAITING:-0} ancien(s) en attente). À juger sur https://proutbox.com/admin.html — ce ticket se fermera tout seul quand la file sera vide."
           elif [ "$todo" -eq 0 ] && [ -n "$open" ]; then
             gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "File vide, merci."
           fi

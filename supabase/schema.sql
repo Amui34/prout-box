@@ -854,6 +854,54 @@ language sql security definer set search_path = public stable as $$
 $$;
 grant execute on function group_gallery(uuid, uuid, int) to anon, authenticated;
 
+-- ═════════════════════════════════════════════════════════════════════════
+--  PUBLICATION IMMÉDIATE (28/11/2026, décision de Noa : « il faut qu'ils se mettent automatiquement, moi je ne vois
+--  que les signalés »). Un prout publié est en ligne tout de suite (approved = true par défaut). Le robot repasse
+--  APRÈS : il réécoute les prouts pas encore contrôlés (checked_at null) et masque les voix et les enregistrements
+--  vides ; le reste est seulement marqué comme vu. La file de la page d'admin ne contient donc plus que les prouts
+--  signalés (et d'éventuels anciens prouts jamais validés).
+-- ═════════════════════════════════════════════════════════════════════════
+alter table prouts alter column approved set default true;
+alter table prouts add column if not exists checked_at timestamptz;
+update prouts set checked_at = created_at where checked_at is null and created_at < '2026-11-28';
+create index if not exists prouts_unchecked_idx on prouts (created_at) where checked_at is null and not hidden;
+
+-- Pour le robot : les prouts en ligne qu'il n'a pas encore réécoutés.
+create or replace function admin_unchecked(p_token uuid, p_limit int default 50)
+returns table (id uuid, path text, mime text, jury int, created_at timestamptz)
+language sql security definer set search_path = public stable as $$
+  select p.id, p.path, p.mime, p.jury, p.created_at
+  from prouts p
+  where exists (select 1 from admins a where a.token = p_token)
+    and p.checked_at is null and not p.hidden
+  order by p.created_at
+  limit greatest(1, least(200, p_limit));
+$$;
+grant execute on function admin_unchecked(uuid, int) to anon, authenticated;
+
+-- Décider : 'ok' = remis en ligne (signalements effacés), 'hide' = masqué, 'seen' = réécouté par le robot, rien à dire
+-- (ne touche ni à la visibilité ni aux signalements), 'delete' = supprimé (renvoie le chemin du fichier).
+create or replace function admin_decide(p_token uuid, p_prout uuid, p_action text) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_path text;
+begin
+  if not exists (select 1 from admins a where a.token = p_token) then raise exception 'jeton invalide'; end if;
+  if p_action = 'ok' then
+    update prouts set approved = true, hidden = false, reports_count = 0, checked_at = coalesce(checked_at, now()) where id = p_prout;
+    delete from reports where prout_id = p_prout;
+  elsif p_action = 'hide' then
+    update prouts set hidden = true, checked_at = coalesce(checked_at, now()) where id = p_prout;
+  elsif p_action = 'seen' then
+    update prouts set checked_at = now() where id = p_prout and checked_at is null;
+  elsif p_action = 'delete' then
+    delete from prouts where id = p_prout returning path into v_path;
+    return v_path;
+  else
+    raise exception 'action inconnue';
+  end if;
+  return null;
+end $$;
+
 -- ─────────────────────────────────────────────────────────────────────────
 --  MODÉRATION (à la main, depuis le dashboard ; sinon docs/admin.html)
 -- ─────────────────────────────────────────────────────────────────────────
