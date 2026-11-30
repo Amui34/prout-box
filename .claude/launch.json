@@ -22,6 +22,18 @@
         "marketing/server.mjs"
       ],
       "port": 4821
+    },
+    {
+      "name": "maquette",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4823",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 4823
     }
   ]
 }

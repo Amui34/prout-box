@@ -162,6 +162,10 @@ Noa a demandé « les premières vidéos ». Sans ffmpeg ni tournage, elles sont
 
 Revue demandée par Noa (« garder le côté rétro sans que ça fasse mal fini »). Corrigé tout de suite (build 14) : grille des médailles qui sortait de l'écran (`minmax(0, 1fr)`), barres de progression des missions de longueurs différentes, formulaire de groupe. **Proposé, en attente de sa décision** : (1) une seconde police pixel lisible pour les petits textes (aujourd'hui 5 à 8 px en Press Start 2P, illisible), (2) le sort des capitales accentuées que Press Start 2P dessine en petit (« PéTé »), (3) des icônes pixel à la place des emoji sur les écrans rétro, (4) une échelle d'espacements et de tailles unique, (5) l'accueil (hiérarchie des boutons, ligne de statut). Ne pas refondre sans son accord : il a déjà rejeté deux versions trop chargées.
 
+## Mini-jeu « musique » : maquette (01/12/2026)
+
+Noa veut un mini-jeu où l'on crée une chanson en prouts (Noël, anniversaire…) pour l'envoyer. **Maquette seulement, rien dans l'app** : `maquettes/prout-musique.html` (configuration « maquette » de `.claude/launch.json`, port 4823, puis `/maquettes/prout-musique.html`). Elle rejoue `voice()` de l'app à la hauteur de chaque note (`note(midi, at, dur)`, timbre pris sur le prout classique choisi) : justesse mesurée à ±0,35 demi-ton. Deux formats montrés : **carte musicale** (occasion → instrument → prénom → carte animée, quatre airs du domaine public : Joyeux anniversaire, Vive le vent, We wish you a merry Christmas, Ode à la joie) et **piano à prouts** (8 touches). Proposé à Noa : faire d'abord la carte musicale (envoi par la vidéo de partage existante), puis son propre prout comme instrument, puis le piano. Ne pas utiliser d'air encore protégé (ex. « Petit Papa Noël »). En attente de son choix.
+
 ## Idées pour la suite
 
 - Publier sur l'App Store (même procédure qu'Oplaa : archive + export + `altool`, voir README.md), ou en PWA sur le web.

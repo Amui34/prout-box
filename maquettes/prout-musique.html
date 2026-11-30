@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquette – La fanfare (Prout Box)</title>
+<style>
+/* MAQUETTE (30/11/2026) du mini-jeu « musique » demandé par Noa : pas dans l'app, sert à écouter et à choisir.
+   Sons : PRESETS et voice() extraits de ../www/index.html, rejoués à la hauteur de chaque note.
+   À ouvrir par un serveur à la racine du dépôt (configuration « maquette » de .claude/launch.json). */
+@font-face{font-family:"Luckiest Guy";src:url(../www/fonts/luckiest-guy-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:900;src:url(../www/fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Press Start 2P";src:url(../www/fonts/press-start-2p-latin-400-normal.woff2) format("woff2")}
+:root{--crt:#0A0A1F;--phos:#39FF14;--neon:#FF2EA6;--gold:#FFE600;--ink:#2A1B12;--pixel:"Press Start 2P",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crt);color:var(--phos);font:10px/1.7 var(--pixel);display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:420px;padding:22px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{margin:0;font:400 20px/1.3 var(--pixel);color:var(--gold);text-shadow:3px 3px 0 var(--neon);text-align:center}
+.sub{margin:-6px 0 0;color:#9FF;font-size:8px;text-align:center}
+.tabs{display:flex;gap:8px;width:100%}
+.tabs button,.chips button,.occ button{font:400 9px/1.4 var(--pixel);background:transparent;color:var(--phos);border:2px solid rgba(57,255,20,.45);padding:10px 6px 8px;cursor:pointer}
+.tabs button{flex:1}
+.tabs button.on,.chips button.on,.occ button.on{border-color:var(--gold);color:var(--gold);box-shadow:3px 3px 0 var(--neon)}
+h2{margin:6px 0 -6px;font:400 9px/1.5 var(--pixel);color:#9FF;align-self:flex-start}
+.occ{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.occ button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 8px 8px}
+.occ button i{font:normal 22px/1 serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+input{width:100%;font:400 16px var(--pixel);padding:12px 10px 10px;background:#000;color:#fff;border:3px solid var(--phos);outline:none;text-transform:uppercase;text-align:center}
+input:focus{border-color:var(--gold)}
+canvas{width:min(62vw,250px);aspect-ratio:9/16;border:3px solid var(--phos);box-shadow:5px 5px 0 var(--neon);background:#FFD23F}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{font:400 12px/1 var(--pixel);padding:14px 16px 11px;background:transparent;color:var(--phos);border:3px solid var(--phos);box-shadow:4px 4px 0 var(--neon);cursor:pointer;text-transform:uppercase}
+.big.dim{color:#9AA;border-color:#9AA;box-shadow:4px 4px 0 #445}
+.big:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--neon)}
+.status{min-height:16px;color:#9FF;font-size:8px;text-align:center;margin:0}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.pads button{aspect-ratio:1;font:400 11px/1.3 var(--pixel);background:rgba(57,255,20,.07);color:var(--gold);border:3px solid var(--phos);box-shadow:4px 4px 0 var(--neon);cursor:pointer;touch-action:manipulation}
+.pads button.hit{background:var(--phos);color:var(--crt);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--neon)}
+.pads small{display:block;font-size:7px;color:#9FF;margin-top:6px}
+.tag{font-size:7px;background:var(--neon);color:#fff;padding:3px 6px 1px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>LA FANFARE</h1>
+  <p class="sub">MAQUETTE · UNE CHANSON EN PROUTS, À ENVOYER</p>
+  <div class="tabs"><button id="tabCard" class="on" type="button">🎁 CARTE MUSICALE</button><button id="tabFree" type="button">🎹 PIANO À PROUTS</button></div>
+
+  <section id="card" style="display:contents">
+    <h2>1 · L'OCCASION</h2>
+    <div class="occ" id="occ"></div>
+    <h2>2 · TON INSTRUMENT</h2>
+    <div class="chips" id="inst"></div>
+    <h2>3 · POUR QUI ?</h2>
+    <input id="who" maxlength="12" value="MAMIE" autocomplete="off" aria-label="Le prénom du destinataire">
+    <canvas id="cv" width="540" height="960"></canvas>
+    <p class="status" id="status">TOUCHE ÉCOUTER</p>
+    <div class="row"><button class="big" id="play" type="button">▶ Écouter</button><button class="big dim" id="send" type="button">Envoyer</button></div>
+  </section>
+
+  <section id="free" hidden style="display:contents">
+    <h2>JOUE TA MÉLODIE · CHAQUE TOUCHE EST UNE NOTE</h2>
+    <div class="chips" id="inst2"></div>
+    <div class="pads" id="pads"></div>
+    <p class="status" id="status2">DANS L'APP : ● ENREGISTRER, PUIS ENVOYER TA CRÉATION</p>
+  </section>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var NOTE = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+// Les mélodies : [note MIDI, durée en temps]. Toutes dans le domaine public. Registre grave (sol 1 à do 3), celui des prouts de l'app.
+var SONGS = {
+  anniv: { ic: '🎂', name: 'ANNIVERSAIRE', bpm: 112, text: ['JOYEUX', 'ANNIVERSAIRE'], withName: true,
+    notes: [[43,.75],[43,.25],[45,1],[43,1],[48,1],[47,2],[43,.75],[43,.25],[45,1],[43,1],[50,1],[48,2],[43,.75],[43,.25],[55,1],[52,1],[48,1],[47,1],[45,2],[53,.75],[53,.25],[52,1],[48,1],[50,1],[48,2]] },
+  noel: { ic: '🎄', name: 'VIVE LE VENT', bpm: 190, text: ['JOYEUX', 'NOËL'], withName: true,
+    notes: [[52,1],[52,1],[52,2],[52,1],[52,1],[52,2],[52,1],[55,1],[48,1.5],[50,.5],[52,4],[53,1],[53,1],[53,1.5],[53,.5],[53,1],[52,1],[52,1],[52,.5],[52,.5],[52,1],[50,1],[50,1],[52,1],[50,2],[55,2]] },
+  voeux: { ic: '🎅', name: 'BONNE ANNÉE', bpm: 150, text: ['BONNE', 'ANNÉE'], withName: true,
+    notes: [[50,1],[55,1],[55,.5],[57,.5],[55,.5],[54,.5],[52,1],[52,1],[52,1],[57,1],[57,.5],[59,.5],[57,.5],[55,.5],[54,1],[50,1],[50,1],[59,1],[59,.5],[60,.5],[59,.5],[57,.5],[55,1],[52,1],[50,.5],[50,.5],[52,1],[57,1],[54,1],[55,2]] },
+  bravo: { ic: '🏆', name: 'BRAVO !', bpm: 132, text: ['BRAVO'], withName: true,
+    notes: [[52,1],[52,1],[53,1],[55,1],[55,1],[53,1],[52,1],[50,1],[48,1],[48,1],[50,1],[52,1],[52,1.5],[50,.5],[50,2],[52,1],[52,1],[53,1],[55,1],[55,1],[53,1],[52,1],[50,1],[48,1],[48,1],[50,1],[52,1],[50,1.5],[48,.5],[48,2]] }
+};
+var INST = { trompette: 'LA TROMPETTE', coussin: 'LE COUSSIN', mouille: 'LE MOUILLÉ', grincant: 'LE GRINÇANT', discret: 'LE DISCRET' };
+var song = 'anniv', inst = 'trompette', A = null, pic = null;
+
+// ---------- ce qu'on reprend de l'app ----------
+var ready = fetch('../www/index.html').then(function (r) { return r.text(); }).then(function (html) {
+  var i = html.indexOf('var PRESETS = {'), j = html.indexOf('\n  };', i) + 5, a = html.indexOf('function voice(p, start, c, out, nb) {'), b = html.indexOf('\n  }\n', a) + 4;
+  A = new Function('function rnd(a, b) { return a + Math.random() * (b - a); }\n' + html.slice(i, j) + '\n' + html.slice(a, b) + '\nreturn { PRESETS: PRESETS, voice: voice };')();
+  var s = html.indexOf('<svg class="skin" id="skinCan"'), e = html.indexOf('</svg>', s) + 6, svg = new DOMParser().parseFromString(html.slice(s, e), 'image/svg+xml').documentElement, t = svg.querySelector('text');
+  var label = { x: +t.getAttribute('x'), y: +t.getAttribute('y'), size: +t.getAttribute('font-size'), fill: t.getAttribute('fill') }; t.remove();
+  svg.removeAttribute('style'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '480'); svg.setAttribute('height', '680');
+  return new Promise(function (res) { var img = new Image(); img.onload = function () { pic = { img: img, label: label }; res(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+}).then(function () { return Promise.all([document.fonts.load('40px "Luckiest Guy"'), document.fonts.load('20px "Press Start 2P"')]); });
+
+// ---------- son : un prout par note, à la hauteur de la note ----------
+var ctx = null, master = null, noise = null;
+function audio() {
+  if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = .003; comp.release.value = .15;
+  master = ctx.createGain(); var boost = ctx.createGain(); boost.gain.value = 2.2; master.connect(comp); comp.connect(boost); boost.connect(ctx.destination);
+  var len = ctx.sampleRate * 2; noise = ctx.createBuffer(1, len, ctx.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+// le timbre vient du prout classique choisi (tremblement, souffle, filtre) ; seules la hauteur et la durée changent
+function note(midi, at, dur) {
+  var base = A.PRESETS[inst][0], f = NOTE(midi);
+  A.voice({ at: 0, dur: Math.max(.09, dur), f0: f * 1.04, f1: f * .97, flut: base.flut, noise: Math.min(.5, base.noise), cut: Math.max(base.cut, f * 5), vol: Math.max(.7, base.vol), gaps: base.gaps ? base.gaps * .4 : 0 }, at, ctx, master, noise);
+}
+
+// ---------- la carte : la canette saute à chaque note, les notes défilent en bas ----------
+var cv = $('cv'), g = cv.getContext('2d'), W = 540, H = 960, playing = null;
+function timeline() { var s = SONGS[song], beat = 60 / s.bpm, t = 0; return s.notes.map(function (n) { var o = { m: n[0], at: t, dur: n[1] * beat }; t += n[1] * beat; return o; }); }
+function fit(text, font, max, size) { do { g.font = '400 ' + size + 'px ' + font; size -= 2; } while (g.measureText(text).width > max && size > 16); }
+function draw(t) {
+  var s = SONGS[song], tl = timeline(), total = tl[tl.length - 1].at + tl[tl.length - 1].dur, cur = null;
+  tl.forEach(function (n) { if (t >= n.at && t < n.at + n.dur) cur = n; });
+  var hit = cur ? Math.max(0, 1 - (t - cur.at) / .16) : 0, on = t >= 0 && t < total;
+  g.fillStyle = on && cur ? '#8BD450' : '#FFD23F'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(42,27,18,.07)'; for (var y = 50; y < H; y += 100) for (var x = (Math.round(y / 100) % 2) * 50 + 25; x < W; x += 100) { g.beginPath(); g.arc(x, y, 8, 0, 6.3); g.fill(); }
+  g.textAlign = 'center'; g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
+  var lines = s.text.slice(); if (s.withName && $('who').value.trim()) lines.push($('who').value.trim().toUpperCase() + ' !');
+  lines.forEach(function (l, i) { fit(l, '"Luckiest Guy", sans-serif', 480, i === lines.length - 1 && lines.length > 1 ? 74 : 60); var yy = 110 + i * 72; g.lineWidth = 14; g.strokeStyle = '#2A1B12'; g.strokeText(l, W / 2, yy); g.fillStyle = i === lines.length - 1 && lines.length > 1 ? '#FFE600' : '#fff'; g.fillText(l, W / 2, yy); });
+  // la canette : écrasée puis étirée à chaque note
+  var sq = 1 - hit * .12, bw = 300 * (1 + hit * .1), bh = 425 * sq, by = 600 - hit * 26;
+  g.save(); g.translate(W / 2, by); g.fillStyle = 'rgba(42,27,18,.18)'; g.beginPath(); g.ellipse(0, 425 / 2 + 26 + hit * 26, 130 - hit * 20, 16, 0, 0, 6.3); g.fill();
+  g.rotate(cur ? Math.sin(t * 40) * .03 : 0); if (pic) { g.drawImage(pic.img, -bw / 2, -bh / 2, bw, bh); var q = bw / 240; g.font = '400 ' + Math.round(pic.label.size * q) + 'px "Luckiest Guy", sans-serif'; g.lineWidth = 5 * q; g.strokeStyle = '#2A1B12'; var ly = (pic.label.y - 170) * q * sq; g.strokeText('PROUT', (pic.label.x - 120) * q, ly); g.fillStyle = pic.label.fill || '#FF5A3C'; g.fillText('PROUT', (pic.label.x - 120) * q, ly); }
+  g.restore();
+  // les notes qui s'envolent
+  tl.forEach(function (n, i) { var age = t - n.at; if (age < 0 || age > 1.1) return; var k = age / 1.1, side = i % 2 ? 1 : -1; g.globalAlpha = 1 - k; g.font = '400 ' + (46 + (n.m % 5) * 6) + 'px "Luckiest Guy", sans-serif'; g.fillStyle = '#2A1B12'; g.fillText(i % 3 ? '♪' : '♫', W / 2 + side * (150 + k * 70), 470 - k * 230 - (n.m - 43) * 4); g.globalAlpha = 1; });
+  // la portée façon borne : les notes défilent vers le repère
+  g.fillStyle = '#2A1B12'; g.fillRect(0, H - 150, W, 150);
+  var pxs = 150, x0 = 110; g.fillStyle = 'rgba(57,255,20,.15)'; g.fillRect(x0 - 3, H - 138, 6, 96);
+  tl.forEach(function (n) { var x = x0 + (n.at - t) * pxs, w = Math.max(8, n.dur * pxs - 6); if (x + w < 0 || x > W) return; var yy = H - 54 - (n.m - 43) * 4.6, live = t >= n.at && t < n.at + n.dur; g.fillStyle = live ? '#FFE600' : n.at < t ? 'rgba(57,255,20,.3)' : '#39FF14'; g.fillRect(x, yy, w, 10); });
+  g.fillStyle = '#FFE600'; g.fillRect(x0 - 2, H - 138, 4, 96);
+  g.font = '400 15px "Press Start 2P", monospace'; g.fillStyle = '#39FF14'; g.fillText('proutbox.com', W / 2, H - 16);
+}
+function stop() { if (!playing) return; cancelAnimationFrame(playing.raf); try { playing.out.disconnect(); } catch (e) {} playing = null; $('play').textContent = '▶ Écouter'; }
+function play() {
+  if (playing) { stop(); draw(-1); $('status').textContent = 'TOUCHE ÉCOUTER'; return; }
+  audio(); var tl = timeline(), t0 = ctx.currentTime + .15, total = tl[tl.length - 1].at + tl[tl.length - 1].dur;
+  var out = ctx.createGain(); out.connect(master); var keep = master; master = out; tl.forEach(function (n) { note(n.m, t0 + n.at, n.dur * .92); }); master = keep; // un bus par lecture, pour pouvoir couper net
+  playing = { out: out }; $('play').textContent = '■ Stop'; $('status').textContent = SONGS[song].name + ' · ' + INST[inst];
+  (function frame() { var t = ctx.currentTime - t0; draw(t); if (t < total + .6) playing.raf = requestAnimationFrame(frame); else { stop(); $('status').textContent = 'PRÊTE À ENVOYER !'; } })();
+}
+
+// ---------- interface ----------
+function chips(box, onPick) { box.innerHTML = ''; Object.keys(INST).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = INST[k]; b.className = k === inst ? 'on' : ''; b.onclick = function () { inst = k; chips($('inst')); chips($('inst2')); if (onPick) onPick(); audio(); note(48, ctx.currentTime + .03, .35); }; box.appendChild(b); }); }
+function occasions() { var box = $('occ'); box.innerHTML = ''; Object.keys(SONGS).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = k === song ? 'on' : ''; b.innerHTML = '<i></i><span></span>'; b.firstChild.textContent = SONGS[k].ic; b.lastChild.textContent = SONGS[k].name; b.onclick = function () { stop(); song = k; occasions(); draw(-1); }; box.appendChild(b); }); }
+var PADS = [['DO', 48], ['RÉ', 50], ['MI', 52], ['FA', 53], ['SOL', 55], ['LA', 57], ['SI', 59], ['DO', 60]];
+PADS.forEach(function (p) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = p[0] + '<small>♪</small>'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); note(p[1], ctx.currentTime + .02, .38); b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 160); }); $('pads').appendChild(b); });
+$('play').onclick = play;
+$('send').onclick = function () { $('status').textContent = 'DANS L’APP : LA MÊME VIDÉO, ENVOYÉE PAR WHATSAPP, INSTA…'; };
+$('who').oninput = function () { if (!playing) draw(-1); };
+$('tabCard').onclick = function () { $('card').hidden = false; $('free').hidden = true; $('tabCard').className = 'on'; $('tabFree').className = ''; };
+$('tabFree').onclick = function () { stop(); $('card').hidden = true; $('free').hidden = false; $('tabFree').className = 'on'; $('tabCard').className = ''; };
+ready.then(function () { occasions(); chips($('inst')); chips($('inst2')); draw(-1); window.READY = true; }).catch(function (e) { $('status').textContent = 'ERREUR : ' + e; });
+</script>
+</body>
+</html>
