@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Maquette – La fanfare (Prout Box)</title>
+<title>Maquette – La chorale (Prout Box)</title>
 <style>
-/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. Cinquième version, la première faite après avoir
-   posé la question à Noa. Sa réponse : « JE DISTRIBUE LES RÔLES » = l'air est déjà écrit, le joueur décide quel prout
-   joue quelle partie, puis la chanson se joue toute seule avec ses prouts.
+/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. Sixième version : « LA CHORALE SUR SCÈNE », la
+   présentation choisie par Noa sur croquis (la précédente, cinq lignes à barres, se lisait comme « cinq pistes »).
+   L'idée reste « je distribue les rôles » : l'air est déjà écrit, joué avec plusieurs de ses prouts.
      1. on choisit un air ;
-     2. l'air est découpé en cinq parties (quatre phrases et la note finale). En bas, « Tes prouts » : on en touche un
-        (il se fait entendre), puis on touche les parties à lui confier : la partie se joue aussitôt avec ce prout.
-        « + » enregistre un nouveau prout au micro ;
-     3. « Écouter » joue toute la chanson, chaque partie avec son prout ; « Envoyer » la ferait partir en vidéo.
-   Chaque prout est un échantillon (AudioBuffer) transposé sur chaque note (playbackRate = note / hauteur de base) :
-   même mécanisme pour les classiques (rendus hors ligne) et pour de vrais enregistrements.
-   Le jeu de rythme (version précédente) est gardé dans jeu-de-rythme.html. Sons : PRESETS et voice() de ../www/index.html.
-   Micro bloqué dans le panneau d'aperçu : il marche dans un vrai navigateur sur http://localhost:4823/maquettes/… */
+     2. la scène : quatre canettes = quatre chanteurs, un prout chacun. Toucher un chanteur change son prout (il le
+        fait entendre et change de couleur). « Enregistrer un prout » en donne un nouveau au dernier chanteur touché ;
+     3. « Faire chanter » : ils chantent l'air chacun leur tour (une phrase par chanteur, dans l'ordre 1-2-3-4), puis
+        tous ensemble sur la note finale. Celui qui chante est sous le projecteur et saute à chaque note.
+   Chaque prout est un échantillon (AudioBuffer) transposé sur la note (playbackRate) : même mécanisme pour les
+   classiques (rendus hors ligne) et les vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
+   Micro bloqué dans le panneau d'aperçu (marche dans un vrai navigateur sur http://localhost:4823/maquettes/…).
+   Idées gardées : jeu-de-rythme.html ; versions précédentes dans l'historique git. */
 @font-face{font-family:"Luckiest Guy";src:url(../www/fonts/luckiest-guy-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Nunito";font-weight:900;src:url(../www/fonts/nunito-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"Nunito";font-weight:800;src:url(../www/fonts/nunito-latin-800-normal.woff2) format("woff2")}
@@ -54,58 +54,56 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 6px;border:3px solid var(--phos);background:var(--panel);box-shadow:4px 4px 0 var(--neon);font:900 17px/1.15 var(--body);color:var(--text)}
 .tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--neon);background:var(--gold);color:var(--ink)}
 
-/* ---- 2. la distribution : les parties de l'air, et en bas les prouts à leur confier ---- */
-#cast{gap:10px}
+
+/* ---- 2. la scène ---- */
+#stage{gap:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .top{display:flex;align-items:center;gap:12px}
 .top .back{margin:0;flex:none}
 .top h1{flex:1;font-size:15px;text-align:left}
-.parts{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.part{flex:1;min-height:56px;max-height:84px;display:grid;grid-template-columns:28px 1fr 54px;align-items:center;gap:10px;padding:6px 8px 6px 10px;border:3px solid var(--line);background:var(--panel);text-align:left}
-.part.todo{border-style:dashed}
-.part.live{border-color:var(--gold);box-shadow:4px 4px 0 var(--neon)}
-.part .n{font-size:10px;color:var(--soft)}
-.part .mid{min-width:0;display:flex;flex-direction:column;gap:4px}
-.part .mid b{font:900 15px/1.15 var(--body);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.part .mel{width:100%;height:20px;display:block}
-.part .mel rect{fill:var(--c,#4A5290)}
-.part .mel rect.on{fill:#fff}
-.part .who{height:100%;max-height:60px;display:flex;align-items:center;justify-content:center}
-.part .who svg{height:100%;width:auto;filter:hue-rotate(var(--hue));transition:transform .08s}
-.part.live .who svg{transform:translateY(-3px) scale(1.06,.95)}
-.part .who .q{width:38px;height:46px;border:2px dashed var(--soft);color:var(--soft);display:flex;align-items:center;justify-content:center;font:400 14px/1 var(--pixel)}
-.trayhead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 -4px;font-size:9px;color:var(--soft)}
-.trayhead span:last-child{font:800 13px/1 var(--body);text-transform:none;color:var(--text)}
-.tray{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:6px 16px 8px}
-.tray::-webkit-scrollbar{display:none}
-.pick{flex:none;width:62px;height:84px;padding:4px;border:3px solid transparent;background:none;display:flex;align-items:center;justify-content:center}
-.pick svg{height:100%;width:auto;filter:hue-rotate(var(--hue))}
-.pick.on{border-color:var(--gold);background:var(--panel);box-shadow:3px 3px 0 var(--neon)}
-.pick.hit svg{transform:translateY(-4px) scale(1.08,.92)}
-.pick.add{border:3px dashed var(--soft);color:var(--soft);font:400 22px/1 var(--pixel)}
-.pick.add.live{border-color:var(--neon);color:var(--neon);border-style:solid}
+#lead{margin:0;min-height:42px;text-align:left}
+.scene{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0A0A1F 0,#161640 100%);border:3px solid var(--line);overflow:hidden}
+.choir{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 26px}
+.singer{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 0 12px;border:0;background:none;transition:opacity .15s}
+.singer::before{content:'';position:absolute;inset:0 -6px 0;background:linear-gradient(rgba(255,230,0,.05),rgba(255,230,0,.32));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .12s}
+.singer.on::before{opacity:1}
+.scene.live .singer:not(.on){opacity:.4}
+.singer .no{position:relative;font-size:10px;color:var(--ink);background:var(--c);min-width:22px;padding:3px 0 1px;text-align:center}
+.singer .can{position:relative;width:94%;max-width:120px;display:flex}
+.singer .can svg{display:block;width:100%;height:auto;filter:hue-rotate(var(--hue));transition:transform .07s;transform-origin:50% 100%}
+.singer.hit .can svg{transform:translateY(-12px) scale(1.07,.93)}
+.singer.sel .no{outline:3px solid var(--gold);outline-offset:2px}
+.curtain{position:absolute;z-index:2;left:0;right:0;top:0;height:54px;background:repeating-linear-gradient(90deg,#D2143A 0 20px,#A80F2C 20px 40px);border-bottom:6px solid var(--gold);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.curtain::before,.curtain::after{content:'';position:absolute;top:54px;width:22px;height:100vh;background:repeating-linear-gradient(90deg,#D2143A 0 11px,#A80F2C 11px 22px)}
+.curtain::before{left:0}.curtain::after{right:0}
+.fly{position:absolute;left:50%;bottom:100%;font:900 26px/1 var(--body);color:var(--c);pointer-events:none;animation:fly .8s ease-out forwards}
+@keyframes fly{from{transform:translate(-50%,0) rotate(-8deg);opacity:1}to{transform:translate(calc(-50% + var(--dx,10px)),-90px) rotate(12deg);opacity:0}}
+.floor{position:relative;z-index:3;height:46px;background:repeating-linear-gradient(90deg,#3A2A63 0 28px,#33255A 28px 56px);border-top:5px solid var(--gold);display:flex;align-items:center;justify-content:space-around;padding:0 26px}
+.floor b{flex:1;text-align:center;font:900 12px/1.1 var(--body);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.btn.live{background:var(--neon);border-color:var(--neon);color:#fff}
 .btn:disabled{opacity:.35;box-shadow:none}
-.btn.ready{animation:ready 1s steps(2) infinite}
-@keyframes ready{50%{box-shadow:4px 4px 0 var(--gold)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
   <section id="songs">
-    <h1 class="px" data-px="La fanfare"></h1>
-    <p class="lead">Choisis un air. Ensuite, c’est toi qui distribues les prouts.</p>
+    <h1 class="px" data-px="La chorale"></h1>
+    <p class="lead">Choisis un air : tes prouts vont le chanter.</p>
     <div class="tiles" id="occ"></div>
   </section>
 
-  <section id="cast" hidden>
+  <section id="stage" hidden>
     <div class="top"><button class="back" id="back" type="button" aria-label="Retour">&lt;</button><h1 class="px" id="title"></h1></div>
-    <p class="lead" id="lead" style="margin:0;text-align:left;min-height:42px"></p>
-    <div class="parts" id="parts"></div>
-    <p class="trayhead px"><span data-px="Tes prouts"></span><span id="pickName"></span></p>
-    <div class="tray" id="tray"></div>
+    <p class="lead" id="lead"></p>
+    <div class="scene" id="scene">
+      <div class="curtain"></div>
+      <div class="choir" id="choir"></div>
+      <div class="floor" id="names"></div>
+    </div>
+    <button class="btn px" id="play" type="button"><span id="playLabel"></span></button>
     <div class="duo">
-      <button class="btn px" id="play" type="button"><span id="playLabel"></span></button>
+      <button class="btn ghost px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
       <button class="btn ghost px" id="send" type="button" disabled><span data-px="Envoyer"></span></button>
     </div>
   </section>
@@ -198,90 +196,76 @@ function hit(lib, midi, at, dur, out) {
 }
 
 // ---------- 1. l'air ----------
-var song = null, parts = [], pick = 0, playing = null;
-function show(id) { $('songs').hidden = id !== 'songs'; $('cast').hidden = id !== 'cast'; }
+var song = null, parts = [], cast = [0, 1, 2, 3], sel = 0, playing = null, heard = false;
+function show(id) { $('songs').hidden = id !== 'songs'; $('stage').hidden = id !== 'stage'; }
 function occasions() { var box = $('occ'); box.innerHTML = ''; Object.keys(SONGS).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.innerHTML = icon(SONGS[k].ic, 6) + '<span></span>'; b.lastChild.textContent = SONGS[k].name; b.onclick = function () { audio(); open(k); }; box.appendChild(b); }); }
 function open(k) {
   song = k; var s = SONGS[k], beat = 60 / s.bpm, t = 0, i = 0;
-  parts = s.parts.map(function (p) { var o = { label: p[1], notes: [], lib: null, start: t }; for (var n = 0; n < p[0]; n++, i++) { o.notes.push({ m: s.notes[i][0], at: t, dur: s.notes[i][1] * beat }); t += s.notes[i][1] * beat; } o.end = t; return o; });
-  px($('title'), s.name); show('cast'); renderParts(); renderTray(); refresh();
+  parts = s.parts.map(function (p) { var o = { notes: [], start: t }; for (var n = 0; n < p[0]; n++, i++) { o.notes.push({ m: s.notes[i][0], at: t, dur: s.notes[i][1] * beat }); t += s.notes[i][1] * beat; } o.end = t; return o; }); // 4 phrases + la note finale
+  heard = false; px($('title'), s.name); show('stage'); choir(); refresh();
 }
 $('back').onclick = function () { stop(); show('songs'); };
 
-// ---------- 2. la distribution ----------
-function melody(p) { // la partie dessinée en petites barres : longueur = durée, hauteur = note
-  var lo = 99, hi = 0; SONGS[song].notes.forEach(function (n) { lo = Math.min(lo, n[0]); hi = Math.max(hi, n[0]); });
-  var len = p.end - p.start, out = '<svg class="mel" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">';
-  p.notes.forEach(function (n) { out += '<rect x="' + ((n.at - p.start) / len * 100).toFixed(2) + '" y="' + (15 - (n.m - lo) / Math.max(1, hi - lo) * 15).toFixed(2) + '" width="' + Math.max(1.5, n.dur / len * 100 - 1.5).toFixed(2) + '" height="5"/>'; });
-  return out + '</svg>';
-}
-function renderParts() {
-  var box = $('parts'); box.innerHTML = '';
-  parts.forEach(function (p, i) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'part' + (p.lib == null ? ' todo' : '');
-    b.innerHTML = '<span class="n px">' + (i + 1) + '</span><span class="mid"><b></b>' + melody(p) + '</span><span class="who"></span>';
-    b.querySelector('b').textContent = p.label;
-    b.onclick = function () { audio(); p.lib = pick; paint(i); refresh(); playParts([i]); };
-    box.appendChild(b); paint(i);
+// ---------- 2. la scène : quatre chanteurs, un prout chacun ----------
+function choir() {
+  var box = $('choir'), names = $('names'); box.innerHTML = ''; names.innerHTML = '';
+  cast.forEach(function (lib, i) {
+    var look = LOOK[lib % LOOK.length], b = document.createElement('button'); b.type = 'button'; b.className = 'singer' + (i === sel ? ' sel' : ''); b.style.setProperty('--hue', look.hue + 'deg'); b.style.setProperty('--c', look.c);
+    b.innerHTML = '<span class="no px">' + (i + 1) + '</span><span class="can">' + canSvg + '</span>'; b.setAttribute('aria-label', 'Chanteur ' + (i + 1) + ' : ' + LIB[lib].name + '. Toucher pour changer de prout.');
+    b.onclick = function () { // toucher un chanteur = lui donner le prout suivant, qu'il fait entendre
+      audio(); stop(); sel = i; do { cast[i] = (cast[i] + 1) % LIB.length; } while (LIB.length >= 4 && cast.filter(function (x) { return x === cast[i]; }).length > 1);
+      choir(); refresh(); hit(cast[i], 0, ctx.currentTime + .01); bounce(i);
+    };
+    box.appendChild(b); var nm = document.createElement('b'); nm.textContent = LIB[lib].name.replace(/^(La|Le) /, ''); names.appendChild(nm);
   });
 }
-function paint(i) { // habille la partie aux couleurs du prout qui la joue
-  var p = parts[i], el = $('parts').children[i], who = el.querySelector('.who'); el.classList.toggle('todo', p.lib == null);
-  if (p.lib == null) { who.innerHTML = '<span class="q">?</span>'; el.style.removeProperty('--c'); return; }
-  var look = LOOK[p.lib % LOOK.length]; who.innerHTML = canSvg; el.style.setProperty('--c', look.c); el.style.setProperty('--hue', look.hue + 'deg');
-  el.setAttribute('aria-label', p.label + ', joué par ' + LIB[p.lib].name);
-}
-function renderTray() {
-  var box = $('tray'); box.innerHTML = '';
-  LIB.forEach(function (v, i) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'pick' + (i === pick ? ' on' : ''); b.style.setProperty('--hue', LOOK[i % LOOK.length].hue + 'deg'); b.innerHTML = canSvg; b.setAttribute('aria-label', v.name);
-    b.onclick = function () { audio(); stop(); pick = i; Array.prototype.forEach.call(box.children, function (x, k) { x.classList.toggle('on', k === i); }); $('pickName').textContent = v.name; hit(i, 0, ctx.currentTime + .01); b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 150); };
-    box.appendChild(b);
-  });
-  var add = document.createElement('button'); add.type = 'button'; add.className = 'pick add'; add.id = 'add'; add.textContent = '+'; add.setAttribute('aria-label', 'Enregistrer un prout'); add.onclick = record; box.appendChild(add);
-  $('pickName').textContent = LIB[pick].name;
-}
+function fly(i) { var can = $('choir').children[i].querySelector('.can'), n = document.createElement('i'); n.className = 'fly'; n.textContent = Math.random() < .5 ? '♪' : '♫'; n.style.setProperty('--dx', Math.round(Math.random() * 40 - 20) + 'px'); can.appendChild(n); setTimeout(function () { n.remove(); }, 800); }
+function bounce(i) { var el = $('choir').children[i]; el.classList.add('hit'); fly(i); setTimeout(function () { el.classList.remove('hit'); }, 150); }
 function refresh() {
-  var left = parts.filter(function (p) { return p.lib == null; }).length, used = parts.map(function (p) { return p.lib; }).filter(function (v, i, a) { return v != null && a.indexOf(v) === i; }).length;
-  $('lead').textContent = playing && playing.all ? 'Ta chanson…' : left === parts.length ? 'Choisis un prout en bas, puis touche une partie pour la lui confier.' : left ? 'Encore ' + left + (left > 1 ? ' parties' : ' partie') + ' à distribuer.' : 'Tout est distribué : ' + used + (used > 1 ? ' prouts différents.' : ' seul prout… ose le mélange !');
-  px($('playLabel'), playing && playing.all ? 'Stop' : 'Écouter'); $('send').disabled = left > 0; $('play').classList.toggle('ready', !left && !playing);
+  var on = !!playing;
+  $('lead').textContent = on ? 'Chacun son tour… et tous ensemble à la fin !' : heard ? 'Change un chanteur et réécoute, ou envoie ta chanson.' : 'Touche un chanteur pour changer son prout. Puis fais-les chanter !';
+  px($('playLabel'), on ? 'Stop' : 'Faire chanter'); $('send').disabled = !heard || on; $('scene').classList.toggle('live', on);
 }
-// lecture : une ou plusieurs parties, chacune avec son prout ; les barres s'allument au passage
-function stop() { if (!playing) return; cancelAnimationFrame(playing.raf); try { playing.out.disconnect(); } catch (e) {} playing = null; Array.prototype.forEach.call(document.querySelectorAll('.part.live, .mel rect.on'), function (x) { x.classList.remove('live', 'on'); }); refresh(); }
-function playParts(list, all) {
-  stop(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .08, origin = parts[list[0]].start, end = 0;
-  list.forEach(function (i) { var p = parts[i]; if (p.lib == null) return; p.notes.forEach(function (n) { hit(p.lib, n.m, t0 + n.at - origin, n.dur * .94, out); }); end = Math.max(end, p.end - origin); });
-  playing = { out: out, all: !!all }; refresh();
+// la chanson : phrase 1 par le chanteur 1, phrase 2 par le 2… et la note finale par les quatre ensemble
+function stop() { if (!playing) return; cancelAnimationFrame(playing.raf); try { playing.out.disconnect(); } catch (e) {} playing = null; Array.prototype.forEach.call($('choir').children, function (x) { x.classList.remove('on', 'hit'); }); refresh(); }
+function sing() {
+  stop(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .15, end = parts[parts.length - 1].end;
+  parts.forEach(function (p, i) { var who = i < 4 ? [i] : [0, 1, 2, 3]; p.notes.forEach(function (n) { who.forEach(function (w) { var g = ctx.createGain(); g.gain.value = who.length > 1 ? .55 : 1; g.connect(out); hit(cast[w], n.m, t0 + n.at, n.dur * .94, g); }); }); });
+  playing = { out: out }; refresh();
   (function frame() {
-    var t = ctx.currentTime - t0 + origin;
-    list.forEach(function (i) { var p = parts[i], el = $('parts').children[i], on = p.lib != null && t >= p.start && t < p.end; el.classList.toggle('live', on); Array.prototype.forEach.call(el.querySelectorAll('.mel rect'), function (r, k) { var n = p.notes[k]; r.classList.toggle('on', on && t >= n.at && t < n.at + n.dur); }); });
-    if (ctx.currentTime - t0 < end + .25) playing.raf = requestAnimationFrame(frame); else { var was = playing.all; stop(); if (was) $('lead').textContent = 'Voilà ta chanson. Change un prout, ou envoie-la !'; }
+    var t = ctx.currentTime - t0, kids = $('choir').children;
+    parts.forEach(function (p, i) { if (t < p.start || t >= p.end) return; var note = null; p.notes.forEach(function (n) { if (t >= n.at && t < n.at + n.dur) note = n; });
+      var fresh = note && note !== playing.note; if (note) playing.note = note;
+      for (var w = 0; w < 4; w++) { var mine = i < 4 ? w === i : true; if (mine && fresh) fly(w); kids[w].classList.toggle('on', mine); kids[w].classList.toggle('hit', mine && !!note && t - note.at < .13); } });
+    if (t < end + .3) playing.raf = requestAnimationFrame(frame); else { heard = true; stop(); }
   })();
 }
-$('play').onclick = function () { if (playing && playing.all) { stop(); return; } if (parts.every(function (p) { return p.lib == null; })) { $('lead').textContent = 'Distribue d’abord au moins un prout.'; return; } playParts(parts.map(function (p, i) { return i; }), true); };
-$('send').onclick = function () { stop(); $('lead').textContent = 'Dans l’app : ta chanson part ici en vidéo (WhatsApp, Insta…).'; };
+$('play').onclick = function () { if (playing) stop(); else sing(); };
+$('send').onclick = function () { $('lead').textContent = 'Dans l’app : ta chorale part ici en vidéo (WhatsApp, Insta…).'; };
 
-// ---------- enregistrer un prout : il rejoint « Tes prouts » ----------
+// ---------- enregistrer un prout : il va au dernier chanteur touché ----------
 var mrec = null, mine = 0;
-function record() {
+function recState(on) { px($('recLabel'), on ? 'Stop' : 'Enregistrer'); $('rec').classList.toggle('live', on); }
+$('rec').onclick = function () {
   if (mrec) { mrec.stop(); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { $('lead').textContent = 'Micro indisponible ici. Dans l’app, tu enregistres ton prout à cet endroit.'; return; }
   audio(); stop();
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function (stream) {
-    var chunks = []; mrec = new MediaRecorder(stream); $('add').classList.add('live'); $('add').textContent = '■'; $('lead').textContent = 'Vas-y… (3 secondes au plus, touche ■ pour arrêter)';
+    var chunks = []; mrec = new MediaRecorder(stream); recState(true); $('lead').textContent = 'Vas-y… (3 secondes au plus)';
     mrec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     mrec.onstop = function () {
-      stream.getTracks().forEach(function (t) { t.stop(); }); var type = mrec.mimeType; mrec = null;
+      stream.getTracks().forEach(function (t) { t.stop(); }); var type = mrec.mimeType; mrec = null; recState(false);
       new Blob(chunks, { type: type }).arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) {
         var d = buf.getChannelData(0), a = 0, peak = 0; for (var k = 0; k < d.length; k++) peak = Math.max(peak, Math.abs(d[k])); while (a < d.length && Math.abs(d[a]) < peak * .12) a++; // on coupe le silence du début
         var cut = ctx.createBuffer(1, Math.max(1, d.length - a), buf.sampleRate), o = cut.getChannelData(0), gain = peak ? .9 / peak : 1; for (var q = 0; q < o.length; q++) o[q] = d[a + q] * gain;
-        LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: basePitch(cut) }); pick = LIB.length - 1; renderTray(); hit(pick, 0, ctx.currentTime + .05); $('lead').textContent = 'Ajouté ! Touche les parties à lui confier.'; $('tray').scrollLeft = 9999;
-      }).catch(function () { renderTray(); $('lead').textContent = 'Enregistrement illisible, réessaie.'; });
+        LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: basePitch(cut) }); cast[sel] = LIB.length - 1; choir(); hit(cast[sel], 0, ctx.currentTime + .05); bounce(sel); $('lead').textContent = 'C’est le chanteur ' + (sel + 1) + ' qui a ton prout. Fais-les chanter !';
+      }).catch(function () { $('lead').textContent = 'Enregistrement illisible, réessaie.'; });
     };
     mrec.start(); setTimeout(function () { if (mrec) mrec.stop(); }, 3000);
   }).catch(function () { $('lead').textContent = 'Micro bloqué dans cet aperçu. Dans l’app, tu enregistres ton prout ici.'; });
-}
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cast').hidden) { stop(); show('songs'); } });
+};
+recState(false);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('stage').hidden) { stop(); show('songs'); } });
 ready.then(function () { occasions(); window.READY = true; }).catch(function (e) { $('occ').textContent = 'Erreur : ' + e; });
 </script>
 </body>
