@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Maquette – La chorale (Prout Box)</title>
+<title>Maquette – Les pads à prouts (Prout Box)</title>
 <style>
-/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. Sixième version : « LA CHORALE SUR SCÈNE », la
-   présentation choisie par Noa sur croquis (la précédente, cinq lignes à barres, se lisait comme « cinq pistes »).
-   L'idée reste « je distribue les rôles » : l'air est déjà écrit, joué avec plusieurs de ses prouts.
-     1. on choisit un air ;
-     2. la scène : quatre canettes = quatre chanteurs, un prout chacun. Toucher un chanteur change son prout (il le
-        fait entendre et change de couleur). « Enregistrer un prout » en donne un nouveau au dernier chanteur touché ;
-     3. « Faire chanter » : ils chantent l'air chacun leur tour (une phrase par chanteur, dans l'ordre 1-2-3-4), puis
-        tous ensemble sur la note finale. Celui qui chante est sous le projecteur et saute à chaque note.
-   Chaque prout est un échantillon (AudioBuffer) transposé sur la note (playbackRate) : même mécanisme pour les
-   classiques (rendus hors ligne) et les vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
+/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. Septième version : « LES PADS », demandée par Noa
+   (« présenter ça comme des pads, on peut enregistrer chaque prout, appuyer dessus comme un clavier, et les
+   enregistrer en direct aussi »). Un seul écran :
+     - huit pads, un prout par pad (six classiques, deux pads vides « + Ton prout »). Toucher un pad joue son prout
+       (touches 1 à 8 sur un ordinateur) ;
+     - « Micro » puis un pad : on enregistre son prout sur ce pad (3 s au plus). Un pad vide s'enregistre d'un toucher ;
+     - « Enregistrer » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s au plus) ;
+       « Écouter » le rejoue à l'identique (les pads s'allument), « Envoyer » est un emplacement.
+   Chaque prout est un échantillon (AudioBuffer) : même mécanisme pour les classiques (rendus hors ligne) et les
+   vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
    Micro bloqué dans le panneau d'aperçu (marche dans un vrai navigateur sur http://localhost:4823/maquettes/…).
-   Idées gardées : jeu-de-rythme.html ; versions précédentes dans l'historique git. */
+   Idées gardées : jeu-de-rythme.html ; versions précédentes (carte, fanfare, chorale) dans l'historique git. */
 @font-face{font-family:"Luckiest Guy";src:url(../www/fonts/luckiest-guy-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Nunito";font-weight:900;src:url(../www/fonts/nunito-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"Nunito";font-weight:800;src:url(../www/fonts/nunito-latin-800-normal.woff2) format("woff2")}
@@ -48,63 +48,40 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
 .dot{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none}
 .status{margin:0;min-height:20px;text-align:center;color:var(--soft);font-size:14px}
 
-
-/* ---- 1. l'air ---- */
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;max-height:440px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 6px;border:3px solid var(--phos);background:var(--panel);box-shadow:4px 4px 0 var(--neon);font:900 17px/1.15 var(--body);color:var(--text)}
-.tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--neon);background:var(--gold);color:var(--ink)}
-
-
-/* ---- 2. la scène ---- */
-#stage{gap:12px}
+/* ---- les pads ---- */
+.lead{min-height:42px;display:flex;align-items:center;justify-content:center}
+.pads{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 6px 16px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#12122E);box-shadow:inset 0 -10px 0 rgba(0,0,0,.3),4px 4px 0 rgba(0,0,0,.6);color:var(--text);touch-action:none;transition:transform .05s}
+.pad b{font:900 18px/1.1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pad .k{position:absolute;left:9px;top:7px;font-size:10px;font-style:normal;color:var(--c)}
+.pad .led{position:absolute;right:9px;top:9px;width:10px;height:10px;background:color-mix(in srgb,var(--c) 35%,#000)}
+.pad.hit{background:var(--c);color:var(--ink);transform:scale(.96);box-shadow:0 0 24px var(--c)}
+.pad.hit .k{color:var(--ink)}.pad.hit .led{background:#fff}
+.pad.empty{border-style:dashed;background:transparent;color:var(--soft);box-shadow:none}
+.pad .plus{position:absolute;inset:0 0 18px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--c)}
+.pads.arm .pad{border-style:dashed;animation:arm .7s steps(2) infinite}
+@keyframes arm{50%{border-color:var(--gold)}}
+.pad.rec{background:var(--neon);border-color:var(--neon);border-style:solid;color:#fff;animation:none;box-shadow:0 0 24px var(--neon)}
+.pad.rec .k{color:#fff}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.top{display:flex;align-items:center;gap:12px}
-.top .back{margin:0;flex:none}
-.top h1{flex:1;font-size:15px;text-align:left}
-#lead{margin:0;min-height:42px;text-align:left}
-.scene{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0A0A1F 0,#161640 100%);border:3px solid var(--line);overflow:hidden}
-.choir{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;padding:0 26px}
-.singer{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 0 12px;border:0;background:none;transition:opacity .15s}
-.singer::before{content:'';position:absolute;inset:0 -6px 0;background:linear-gradient(rgba(255,230,0,.05),rgba(255,230,0,.32));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .12s}
-.singer.on::before{opacity:1}
-.scene.live .singer:not(.on){opacity:.4}
-.singer .no{position:relative;font-size:10px;color:var(--ink);background:var(--c);min-width:22px;padding:3px 0 1px;text-align:center}
-.singer .can{position:relative;width:94%;max-width:120px;display:flex}
-.singer .can svg{display:block;width:100%;height:auto;filter:hue-rotate(var(--hue));transition:transform .07s;transform-origin:50% 100%}
-.singer.hit .can svg{transform:translateY(-12px) scale(1.07,.93)}
-.singer.sel .no{outline:3px solid var(--gold);outline-offset:2px}
-.curtain{position:absolute;z-index:2;left:0;right:0;top:0;height:54px;background:repeating-linear-gradient(90deg,#D2143A 0 20px,#A80F2C 20px 40px);border-bottom:6px solid var(--gold);box-shadow:0 6px 0 rgba(0,0,0,.35)}
-.curtain::before,.curtain::after{content:'';position:absolute;top:54px;width:22px;height:100vh;background:repeating-linear-gradient(90deg,#D2143A 0 11px,#A80F2C 11px 22px)}
-.curtain::before{left:0}.curtain::after{right:0}
-.fly{position:absolute;left:50%;bottom:100%;font:900 26px/1 var(--body);color:var(--c);pointer-events:none;animation:fly .8s ease-out forwards}
-@keyframes fly{from{transform:translate(-50%,0) rotate(-8deg);opacity:1}to{transform:translate(calc(-50% + var(--dx,10px)),-90px) rotate(12deg);opacity:0}}
-.floor{position:relative;z-index:3;height:46px;background:repeating-linear-gradient(90deg,#3A2A63 0 28px,#33255A 28px 56px);border-top:5px solid var(--gold);display:flex;align-items:center;justify-content:space-around;padding:0 26px}
-.floor b{flex:1;text-align:center;font:900 12px/1.1 var(--body);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
-.btn.live{background:var(--neon);border-color:var(--neon);color:#fff}
-.btn:disabled{opacity:.35;box-shadow:none}
+.btn{font-size:12px}
+.tri{width:0;height:0;border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <section id="songs">
-    <h1 class="px" data-px="La chorale"></h1>
-    <p class="lead">Choisis un air : tes prouts vont le chanter.</p>
-    <div class="tiles" id="occ"></div>
-  </section>
-
-  <section id="stage" hidden>
-    <div class="top"><button class="back" id="back" type="button" aria-label="Retour">&lt;</button><h1 class="px" id="title"></h1></div>
+  <section>
+    <h1 class="px" data-px="Pads à prouts"></h1>
     <p class="lead" id="lead"></p>
-    <div class="scene" id="scene">
-      <div class="curtain"></div>
-      <div class="choir" id="choir"></div>
-      <div class="floor" id="names"></div>
-    </div>
-    <button class="btn px" id="play" type="button"><span id="playLabel"></span></button>
+    <div class="pads" id="pads"></div>
     <div class="duo">
-      <button class="btn ghost px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
-      <button class="btn ghost px" id="send" type="button" disabled><span data-px="Envoyer"></span></button>
+      <button class="btn ghost px" id="mic" type="button"><span id="micLabel"></span></button>
+      <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
+    </div>
+    <div class="duo" id="row2" hidden>
+      <button class="btn ghost px" id="play" type="button"><i class="tri" id="tri"></i><span id="playLabel"></span></button>
+      <button class="btn ghost px" id="send" type="button"><span data-px="Envoyer"></span></button>
     </div>
   </section>
 </main>
@@ -117,38 +94,9 @@ function px(el, text) {
   for (var i = 0; i < s.length; i++) { var m = MARK[s[i + 1]]; if (m) { var sp = document.createElement('span'); sp.className = 'ac ac-' + m; sp.textContent = s[i]; el.appendChild(sp); i++; } else el.appendChild(document.createTextNode(s[i])); }
   el.setAttribute('aria-label', text);
 }
-var DOTS = { aigu: [[4, -3], [3, -2]], grave: [[2, -3], [3, -2]], circ: [[3, -3], [2, -2], [4, -2]], trema: [[1, -2], [2, -2], [4, -2], [5, -2]], ced: [[4, 7], [3, 8], [2, 8]] };
-function ptext(g, text, x, y, size, color, align) { // y = ligne de base ; chaque caractère fait `size` de large
-  var s = text.toUpperCase().normalize('NFD'), cells = [];
-  for (var i = 0; i < s.length; i++) { var m = MARK[s[i + 1]]; cells.push({ c: s[i], m: m }); if (m) i++; }
-  var w = cells.length * size, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, p = size / 8;
-  g.font = '400 ' + size + 'px "Press Start 2P", monospace'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = color;
-  cells.forEach(function (c, i) { g.fillText(c.c, x0 + i * size, y); if (c.m) DOTS[c.m].forEach(function (d) { g.fillRect(x0 + i * size + d[0] * p, y - size + d[1] * p, p, p); }); });
-}
-// ---------- icônes pixel (12 × 12) ----------
-var PAL = { y: '#FFE600', o: '#FF9F1C', w: '#FFFFFF', p: '#FF2EA6', r: '#FF5A3C', g: '#2FD05A', d: '#178A3A', n: '#9A6B3F', b: '#7FDBFF' };
-var ICONS = {
-  cake:  ['.....y......', '.....o......', '.....w......', '..pppppppp..', '.pppppppppp.', '.wpwwpwwpww.', '.wwwwwwwwww.', '.rrrrrrrrrr.', '.wwwwwwwwww.', '.wwwwwwwwww.', 'bbbbbbbbbbbb', '............'],
-  tree:  ['.....y......', '....yyy.....', '.....g......', '....ggg.....', '...ggrgg....', '....ddd.....', '...ggggg....', '..gyggggg...', '...ddddd....', '..ggggrgg...', '.ggygggggg..', '.....n......'],
-  spark: ['.....y......', '.....y......', '..p..y..p...', '...p.y.p....', '....yyy.....', 'yyyyywyyyyy.', '....yyy.....', '...p.y.p....', '..p..y..p...', '.....y......', '.....y......', '............'],
-  cup:   ['.yyyyyyyyy..', 'yywyyyyyyyy.', 'y.wyyyyyy.y.', 'y.yyyyyyy.y.', '.yyyyyyyyy..', '..yyyyyyy...', '...yyyyy....', '....yyy.....', '....ooo.....', '...ooooo....', '..nnnnnnn...', '............']
-};
-function icon(name, s) { var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + 12 * s + '" height="' + 12 * s + '" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'; ICONS[name].forEach(function (row, y) { for (var x = 0; x < 12; x++) if (PAL[row[x]]) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + PAL[row[x]] + '"/>'; }); return out + '</svg>'; }
 document.querySelectorAll('[data-px]').forEach(function (el) { px(el, el.getAttribute('data-px')); });
 
-
 var NOTE = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
-// Les airs (mélodies du domaine public) : [note MIDI, durée en temps], et leur découpage en cinq parties.
-var SONGS = {
-  anniv: { ic: 'cake', name: 'Anniversaire', bpm: 112, parts: [[6, 'Joyeux anniversaire'], [6, 'Joyeux anniversaire'], [7, 'Joyeux anniversaire…'], [5, 'Joyeux anniversaire'], [1, 'La note finale']],
-    notes: [[43,.75],[43,.25],[45,1],[43,1],[48,1],[47,2],[43,.75],[43,.25],[45,1],[43,1],[50,1],[48,2],[43,.75],[43,.25],[55,1],[52,1],[48,1],[47,1],[45,2],[53,.75],[53,.25],[52,1],[48,1],[50,1],[48,2]] },
-  noel: { ic: 'tree', name: 'Jingle Bells', bpm: 176, parts: [[6, 'Le début'], [5, 'La suite'], [9, 'Le milieu'], [5, 'La fin'], [1, 'La note finale']],
-    notes: [[52,1],[52,1],[52,2],[52,1],[52,1],[52,2],[52,1],[55,1],[48,1.5],[50,.5],[52,4],[53,1],[53,1],[53,1.5],[53,.5],[53,1],[52,1],[52,1],[52,.5],[52,.5],[52,1],[50,1],[50,1],[52,1],[50,2],[55,2]] },
-  voeux: { ic: 'spark', name: 'Bonne année', bpm: 150, parts: [[8, 'Le début'], [8, 'La reprise'], [8, 'Plus haut'], [5, 'La fin'], [1, 'La note finale']],
-    notes: [[50,1],[55,1],[55,.5],[57,.5],[55,.5],[54,.5],[52,1],[52,1],[52,1],[57,1],[57,.5],[59,.5],[57,.5],[55,.5],[54,1],[50,1],[50,1],[59,1],[59,.5],[60,.5],[59,.5],[57,.5],[55,1],[52,1],[50,.5],[50,.5],[52,1],[57,1],[54,1],[55,2]] },
-  bravo: { ic: 'cup', name: 'Ode à la joie', bpm: 132, parts: [[8, 'Le début'], [7, 'La suite'], [8, 'La reprise'], [6, 'La fin'], [1, 'La note finale']],
-    notes: [[52,1],[52,1],[53,1],[55,1],[55,1],[53,1],[52,1],[50,1],[48,1],[48,1],[50,1],[52,1],[52,1.5],[50,.5],[50,2],[52,1],[52,1],[53,1],[55,1],[55,1],[53,1],[52,1],[50,1],[48,1],[48,1],[50,1],[52,1],[50,1.5],[48,.5],[48,2]] }
-};
 var LOOK = [{ c: '#FF5A3C', hue: 0 }, { c: '#3FB6FF', hue: 195 }, { c: '#C4E81E', hue: 62 }, { c: '#C86BFF', hue: 268 }, { c: '#FFB020', hue: 30 }, { c: '#22D3C5', hue: 165 }, { c: '#FF6FB5', hue: 320 }, { c: '#9AA7FF', hue: 228 }];
 var CLASSICS = { trompette: 'La Trompette', coussin: 'Le Coussin', mouille: 'Le Mouillé', grincant: 'Le Grinçant', rafale: 'La Rafale', discret: 'Le Discret' };
 
@@ -195,78 +143,97 @@ function hit(lib, midi, at, dur, out) {
   src.connect(g); g.connect(out || master); src.start(at); src.stop(at + len + .02);
 }
 
-// ---------- 1. l'air ----------
-var song = null, parts = [], cast = [0, 1, 2, 3], sel = 0, playing = null, heard = false;
-function show(id) { $('songs').hidden = id !== 'songs'; $('stage').hidden = id !== 'stage'; }
-function occasions() { var box = $('occ'); box.innerHTML = ''; Object.keys(SONGS).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.innerHTML = icon(SONGS[k].ic, 6) + '<span></span>'; b.lastChild.textContent = SONGS[k].name; b.onclick = function () { audio(); open(k); }; box.appendChild(b); }); }
-function open(k) {
-  song = k; var s = SONGS[k], beat = 60 / s.bpm, t = 0, i = 0;
-  parts = s.parts.map(function (p) { var o = { notes: [], start: t }; for (var n = 0; n < p[0]; n++, i++) { o.notes.push({ m: s.notes[i][0], at: t, dur: s.notes[i][1] * beat }); t += s.notes[i][1] * beat; } o.end = t; return o; }); // 4 phrases + la note finale
-  heard = false; px($('title'), s.name); show('stage'); choir(); refresh();
-}
-$('back').onclick = function () { stop(); show('songs'); };
-
-// ---------- 2. la scène : quatre chanteurs, un prout chacun ----------
-function choir() {
-  var box = $('choir'), names = $('names'); box.innerHTML = ''; names.innerHTML = '';
-  cast.forEach(function (lib, i) {
-    var look = LOOK[lib % LOOK.length], b = document.createElement('button'); b.type = 'button'; b.className = 'singer' + (i === sel ? ' sel' : ''); b.style.setProperty('--hue', look.hue + 'deg'); b.style.setProperty('--c', look.c);
-    b.innerHTML = '<span class="no px">' + (i + 1) + '</span><span class="can">' + canSvg + '</span>'; b.setAttribute('aria-label', 'Chanteur ' + (i + 1) + ' : ' + LIB[lib].name + '. Toucher pour changer de prout.');
-    b.onclick = function () { // toucher un chanteur = lui donner le prout suivant, qu'il fait entendre
-      audio(); stop(); sel = i; do { cast[i] = (cast[i] + 1) % LIB.length; } while (LIB.length >= 4 && cast.filter(function (x) { return x === cast[i]; }).length > 1);
-      choir(); refresh(); hit(cast[i], 0, ctx.currentTime + .01); bounce(i);
-    };
-    box.appendChild(b); var nm = document.createElement('b'); nm.textContent = LIB[lib].name.replace(/^(La|Le) /, ''); names.appendChild(nm);
+// ---------- les pads ----------
+var pads = [0, 1, 2, 3, 4, 5, null, null]; // pour chaque pad, le n° de son prout dans LIB (null = pad vide)
+var mode = 'play', micPad = -1, mrec = null, mine = 0; // play | arm (on choisit le pad à enregistrer) | mic (on enregistre)
+var cap = null, take = null, rep = null;               // prise en direct en cours, dernière prise, réécoute en cours
+var DEF = 'Tape sur les pads : chaque pad est un prout.';
+function say(t) { $('lead').textContent = t; }
+function now() { return performance.now() / 1000; } // l'horloge de la prise (celle du moteur audio met un instant à démarrer)
+function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function paint() {
+  var box = $('pads'); box.innerHTML = ''; box.className = 'pads' + (mode === 'arm' ? ' arm' : '');
+  pads.forEach(function (lib, k) {
+    var on = mode === 'mic' && micPad === k, b = document.createElement('button'); b.type = 'button'; b.className = 'pad' + (on ? ' rec' : lib == null ? ' empty' : ''); b.style.setProperty('--c', LOOK[k].c);
+    var name = on ? 'Vas-y !' : lib == null ? 'Ton prout' : LIB[lib].name.replace(/^(La|Le) /, '');
+    b.innerHTML = '<i class="k px">' + (k + 1) + '</i>' + (lib == null && !on ? '<span class="plus px">+</span>' : '<i class="led"></i>') + '<b></b>'; b.lastChild.textContent = name;
+    b.setAttribute('aria-label', 'Pad ' + (k + 1) + ' : ' + name);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); press(k); });
+    box.appendChild(b);
   });
+  px($('micLabel'), mode === 'play' ? 'Micro' : mode === 'arm' ? 'Annuler' : 'Stop'); $('mic').classList.toggle('live', mode !== 'play');
+  px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : 'Enregistrer'); $('rec').classList.toggle('live', !!cap);
+  $('row2').hidden = !take || !!cap; px($('playLabel'), rep ? 'Stop' : 'Écouter'); $('tri').hidden = !!rep;
 }
-function fly(i) { var can = $('choir').children[i].querySelector('.can'), n = document.createElement('i'); n.className = 'fly'; n.textContent = Math.random() < .5 ? '♪' : '♫'; n.style.setProperty('--dx', Math.round(Math.random() * 40 - 20) + 'px'); can.appendChild(n); setTimeout(function () { n.remove(); }, 800); }
-function bounce(i) { var el = $('choir').children[i]; el.classList.add('hit'); fly(i); setTimeout(function () { el.classList.remove('hit'); }, 150); }
-function refresh() {
-  var on = !!playing;
-  $('lead').textContent = on ? 'Chacun son tour… et tous ensemble à la fin !' : heard ? 'Change un chanteur et réécoute, ou envoie ta chanson.' : 'Touche un chanteur pour changer son prout. Puis fais-les chanter !';
-  px($('playLabel'), on ? 'Stop' : 'Faire chanter'); $('send').disabled = !heard || on; $('scene').classList.toggle('live', on);
+var offs = [];
+function flash(k) { var el = $('pads').children[k]; if (!el) return; el.classList.add('hit'); clearTimeout(offs[k]); offs[k] = setTimeout(function () { el.classList.remove('hit'); }, 130); }
+function press(k) {
+  audio();
+  if (mode === 'mic') { if (k === micPad && mrec) mrec.stop(); return; }
+  if (mode === 'arm' || pads[k] == null) { startMic(k); return; }
+  hit(pads[k], 0, ctx.currentTime); flash(k);
+  if (cap) { // prise en direct : on note quel prout, quand
+    if (cap.t0 == null) { cap.t0 = now(); cap.timer = setTimeout(endCap, 30000); }
+    cap.ev.push({ pad: k, lib: pads[k], t: now() - cap.t0 });
+  }
 }
-// la chanson : phrase 1 par le chanteur 1, phrase 2 par le 2… et la note finale par les quatre ensemble
-function stop() { if (!playing) return; cancelAnimationFrame(playing.raf); try { playing.out.disconnect(); } catch (e) {} playing = null; Array.prototype.forEach.call($('choir').children, function (x) { x.classList.remove('on', 'hit'); }); refresh(); }
-function sing() {
-  stop(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .15, end = parts[parts.length - 1].end;
-  parts.forEach(function (p, i) { var who = i < 4 ? [i] : [0, 1, 2, 3]; p.notes.forEach(function (n) { who.forEach(function (w) { var g = ctx.createGain(); g.gain.value = who.length > 1 ? .55 : 1; g.connect(out); hit(cast[w], n.m, t0 + n.at, n.dur * .94, g); }); }); });
-  playing = { out: out }; refresh();
+
+// ---------- enregistrer son prout sur un pad ----------
+function setPad(k, buf) { // coupe les silences, met à niveau, pose l'échantillon sur le pad
+  var d = buf.getChannelData(0), a = 0, z = d.length, peak = 0; for (var i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  while (a < z && Math.abs(d[a]) < peak * .12) a++; while (z > a + 1 && Math.abs(d[z - 1]) < peak * .04) z--;
+  var cut = ctx.createBuffer(1, Math.max(1, z - a), buf.sampleRate), o = cut.getChannelData(0), gain = peak ? .9 / peak : 1; for (var q = 0; q < o.length; q++) o[q] = d[a + q] * gain;
+  LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: 0 }); pads[k] = LIB.length - 1;
+}
+function startMic(k) {
+  endCap(); stopRep();
+  if (!navigator.mediaDevices || !window.MediaRecorder) { mode = 'play'; paint(); say('Micro indisponible ici. Dans l’app, ton prout s’enregistre sur ce pad.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function (stream) {
+    var chunks = [], r = mrec = new MediaRecorder(stream); mode = 'mic'; micPad = k; paint(); say('Vas-y… 3 secondes au plus. Retouche le pad pour arrêter.');
+    r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    r.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); }); mrec = null; mode = 'play';
+      new Blob(chunks, { type: r.mimeType }).arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) {
+        setPad(k, buf); paint(); hit(pads[k], 0, ctx.currentTime + .05); flash(k); say('Ton prout est sur le pad ' + (k + 1) + '. Tape dessus !');
+      }).catch(function () { paint(); say('Enregistrement illisible, réessaie.'); });
+    };
+    r.start(); setTimeout(function () { if (mrec === r) r.stop(); }, 3000);
+  }).catch(function () { mode = 'play'; paint(); say('Micro bloqué dans cet aperçu. Dans l’app, ton prout s’enregistre sur ce pad.'); });
+}
+$('mic').onclick = function () {
+  audio(); if (mode === 'mic') { if (mrec) mrec.stop(); return; }
+  endCap(); stopRep(); mode = mode === 'arm' ? 'play' : 'arm'; paint(); say(mode === 'arm' ? 'Touche le pad où tu veux enregistrer ton prout.' : DEF);
+};
+
+// ---------- enregistrer en direct ce qu'on joue, puis le réécouter ----------
+function endCap() {
+  if (!cap) return; clearTimeout(cap.timer); clearInterval(cap.tick); var ev = cap.ev; cap = null;
+  if (ev.length) { var dur = 0; ev.forEach(function (e) { dur = Math.max(dur, e.t + LIB[e.lib].buf.duration); }); take = { ev: ev, dur: dur }; say('C’est dans la boîte ! Écoute, recommence ou envoie.'); } else say(DEF);
+  paint();
+}
+$('rec').onclick = function () {
+  audio(); if (cap) { endCap(); return; } if (mode === 'mic') return;
+  mode = 'play'; stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche.');
+};
+function paintClock() { if (cap) px($('recLabel'), 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0)); }
+function stopRep() { if (!rep) return; cancelAnimationFrame(rep.raf); try { rep.out.disconnect(); } catch (e) {} rep = null; paint(); }
+function replay() {
+  stopRep(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .12, i = 0;
+  take.ev.forEach(function (e) { hit(e.lib, 0, t0 + e.t, 0, out); });
+  rep = { out: out }; paint();
   (function frame() {
-    var t = ctx.currentTime - t0, kids = $('choir').children;
-    parts.forEach(function (p, i) { if (t < p.start || t >= p.end) return; var note = null; p.notes.forEach(function (n) { if (t >= n.at && t < n.at + n.dur) note = n; });
-      var fresh = note && note !== playing.note; if (note) playing.note = note;
-      for (var w = 0; w < 4; w++) { var mine = i < 4 ? w === i : true; if (mine && fresh) fly(w); kids[w].classList.toggle('on', mine); kids[w].classList.toggle('hit', mine && !!note && t - note.at < .13); } });
-    if (t < end + .3) playing.raf = requestAnimationFrame(frame); else { heard = true; stop(); }
+    var t = ctx.currentTime - t0; while (i < take.ev.length && take.ev[i].t <= t) flash(take.ev[i++].pad);
+    if (t < take.dur + .2) rep.raf = requestAnimationFrame(frame); else stopRep();
   })();
 }
-$('play').onclick = function () { if (playing) stop(); else sing(); };
-$('send').onclick = function () { $('lead').textContent = 'Dans l’app : ta chorale part ici en vidéo (WhatsApp, Insta…).'; };
+$('play').onclick = function () { if (rep) stopRep(); else if (take) replay(); };
+$('send').onclick = function () { say('Dans l’app : ton morceau part ici en vidéo (WhatsApp, Insta…).'); };
 
-// ---------- enregistrer un prout : il va au dernier chanteur touché ----------
-var mrec = null, mine = 0;
-function recState(on) { px($('recLabel'), on ? 'Stop' : 'Enregistrer'); $('rec').classList.toggle('live', on); }
-$('rec').onclick = function () {
-  if (mrec) { mrec.stop(); return; }
-  if (!navigator.mediaDevices || !window.MediaRecorder) { $('lead').textContent = 'Micro indisponible ici. Dans l’app, tu enregistres ton prout à cet endroit.'; return; }
-  audio(); stop();
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function (stream) {
-    var chunks = []; mrec = new MediaRecorder(stream); recState(true); $('lead').textContent = 'Vas-y… (3 secondes au plus)';
-    mrec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-    mrec.onstop = function () {
-      stream.getTracks().forEach(function (t) { t.stop(); }); var type = mrec.mimeType; mrec = null; recState(false);
-      new Blob(chunks, { type: type }).arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) {
-        var d = buf.getChannelData(0), a = 0, peak = 0; for (var k = 0; k < d.length; k++) peak = Math.max(peak, Math.abs(d[k])); while (a < d.length && Math.abs(d[a]) < peak * .12) a++; // on coupe le silence du début
-        var cut = ctx.createBuffer(1, Math.max(1, d.length - a), buf.sampleRate), o = cut.getChannelData(0), gain = peak ? .9 / peak : 1; for (var q = 0; q < o.length; q++) o[q] = d[a + q] * gain;
-        LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: basePitch(cut) }); cast[sel] = LIB.length - 1; choir(); hit(cast[sel], 0, ctx.currentTime + .05); bounce(sel); $('lead').textContent = 'C’est le chanteur ' + (sel + 1) + ' qui a ton prout. Fais-les chanter !';
-      }).catch(function () { $('lead').textContent = 'Enregistrement illisible, réessaie.'; });
-    };
-    mrec.start(); setTimeout(function () { if (mrec) mrec.stop(); }, 3000);
-  }).catch(function () { $('lead').textContent = 'Micro bloqué dans cet aperçu. Dans l’app, tu enregistres ton prout ici.'; });
-};
-recState(false);
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('stage').hidden) { stop(); show('songs'); } });
-ready.then(function () { occasions(); window.READY = true; }).catch(function (e) { $('occ').textContent = 'Erreur : ' + e; });
+document.addEventListener('keydown', function (e) {
+  if (e.repeat) return; if (e.key === 'Escape' && mode === 'arm') { mode = 'play'; paint(); say(DEF); return; }
+  var k = '12345678'.indexOf(e.key); if (k >= 0 && window.READY) press(k);
+});
+ready.then(function () { paint(); say(DEF); window.READY = true; }).catch(function (e) { say('Erreur : ' + e); });
 </script>
 </body>
 </html>
