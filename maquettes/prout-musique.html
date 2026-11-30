@@ -6,14 +6,17 @@
 <meta name="robots" content="noindex">
 <title>Maquette – Les pads à prouts (Prout Box)</title>
 <style>
-/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. Septième version : « LES PADS », demandée par Noa
-   (« présenter ça comme des pads, on peut enregistrer chaque prout, appuyer dessus comme un clavier, et les
-   enregistrer en direct aussi »). Un seul écran :
-     - huit pads, un prout par pad (six classiques, deux pads vides « + Ton prout »). Toucher un pad joue son prout
-       (touches 1 à 8 sur un ordinateur) ;
-     - « Micro » puis un pad : on enregistre son prout sur ce pad (3 s au plus). Un pad vide s'enregistre d'un toucher ;
-     - « Enregistrer » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s au plus) ;
-       « Écouter » le rejoue à l'identique (les pads s'allument), « Envoyer » est un emplacement.
+/* MAQUETTE du mini-jeu « musique » (01/12/2026), pas dans l'app. « LES PADS », demandée par Noa (« présenter ça
+   comme des pads, on peut enregistrer chaque prout, appuyer dessus comme un clavier, et les enregistrer en direct
+   aussi »), puis corrigée : plus de bouton « Micro » (« à quoi il sert ? tous les boutons doivent pouvoir être
+   enregistrables ou choisis dans la galerie »).
+     - huit pads, un prout par pad (six classiques, deux pads vides). Toucher un pad joue son prout (touches 1 à 8
+       sur un ordinateur) ;
+     - CHAQUE pad a son lien « changer » (un pad vide s'ouvre d'un toucher) : écran « Pad n » avec « Enregistrer
+       mon prout » (micro, 3 s au plus) ou la galerie (classiques + prouts enregistrés ; toucher = écouter et
+       choisir, puis Valider) ;
+     - « Enregistrer ma musique » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s
+       au plus) ; « Écouter » le rejoue à l'identique (les pads s'allument), « Envoyer » est un emplacement.
    Chaque prout est un échantillon (AudioBuffer) : même mécanisme pour les classiques (rendus hors ligne) et les
    vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
    Micro bloqué dans le panneau d'aperçu (marche dans un vrai navigateur sur http://localhost:4823/maquettes/…).
@@ -51,38 +54,48 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
 /* ---- les pads ---- */
 .lead{min-height:42px;display:flex;align-items:center;justify-content:center}
 .pads{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
-.pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 6px 16px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#12122E);box-shadow:inset 0 -10px 0 rgba(0,0,0,.3),4px 4px 0 rgba(0,0,0,.6);color:var(--text);touch-action:none;transition:transform .05s}
+.pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 6px 16px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#12122E);box-shadow:inset 0 -10px 0 rgba(0,0,0,.3),4px 4px 0 rgba(0,0,0,.6);color:var(--text);touch-action:none;transition:transform .05s;cursor:pointer}
 .pad b{font:900 18px/1.1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pad .k{position:absolute;left:9px;top:7px;font-size:10px;font-style:normal;color:var(--c)}
-.pad .led{position:absolute;right:9px;top:9px;width:10px;height:10px;background:color-mix(in srgb,var(--c) 35%,#000)}
+.pad .edit{position:absolute;right:0;top:0;min-width:84px;height:44px;padding:8px 10px 0 0;text-align:right;font:900 13px/1 var(--body);color:var(--c);text-decoration:underline;text-underline-offset:3px}
 .pad.hit{background:var(--c);color:var(--ink);transform:scale(.96);box-shadow:0 0 24px var(--c)}
-.pad.hit .k{color:var(--ink)}.pad.hit .led{background:#fff}
+.pad.hit .k,.pad.hit .edit{color:var(--ink)}
 .pad.empty{border-style:dashed;background:transparent;color:var(--soft);box-shadow:none}
 .pad .plus{position:absolute;inset:0 0 18px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--c)}
-.pads.arm .pad{border-style:dashed;animation:arm .7s steps(2) infinite}
-@keyframes arm{50%{border-color:var(--gold)}}
-.pad.rec{background:var(--neon);border-color:var(--neon);border-style:solid;color:#fff;animation:none;box-shadow:0 0 24px var(--neon)}
-.pad.rec .k{color:#fff}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{font-size:12px}
+.btn:disabled{opacity:.35;box-shadow:none}
 .tri{width:0;height:0;border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;flex:none}
+/* ---- un pad : enregistrer ou choisir dans la galerie ---- */
+.top{display:flex;align-items:center;gap:12px}
+.top .back{margin:0;flex:none}
+.top h1{flex:1;text-align:left}
+.or{margin:0;color:var(--soft);font-size:15px}
+.gal{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:60px;gap:10px;align-content:start;padding:0 4px 4px 0}
+.gal button{border:3px solid var(--line);background:var(--panel);color:var(--text);font:900 16px/1.1 var(--body);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <section>
+  <section id="board">
     <h1 class="px" data-px="Pads à prouts"></h1>
     <p class="lead" id="lead"></p>
     <div class="pads" id="pads"></div>
-    <div class="duo">
-      <button class="btn ghost px" id="mic" type="button"><span id="micLabel"></span></button>
-      <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
-    </div>
+    <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
     <div class="duo" id="row2" hidden>
       <button class="btn ghost px" id="play" type="button"><i class="tri" id="tri"></i><span id="playLabel"></span></button>
       <button class="btn ghost px" id="send" type="button"><span data-px="Envoyer"></span></button>
     </div>
+  </section>
+
+  <section id="sheet" hidden>
+    <div class="top"><button class="back" id="back" type="button" aria-label="Retour">&lt;</button><h1 class="px" id="sheetTitle"></h1></div>
+    <button class="btn px" id="mic" type="button"><i class="dot"></i><span id="micLabel"></span></button>
+    <p class="or" id="or"></p>
+    <div class="gal" id="gal"></div>
+    <button class="btn ghost px" id="ok" type="button"><span data-px="Valider"></span></button>
   </section>
 </main>
 <script>
@@ -145,32 +158,29 @@ function hit(lib, midi, at, dur, out) {
 
 // ---------- les pads ----------
 var pads = [0, 1, 2, 3, 4, 5, null, null]; // pour chaque pad, le n° de son prout dans LIB (null = pad vide)
-var mode = 'play', micPad = -1, mrec = null, mine = 0; // play | arm (on choisit le pad à enregistrer) | mic (on enregistre)
-var cap = null, take = null, rep = null;               // prise en direct en cours, dernière prise, réécoute en cours
+var cap = null, take = null, rep = null;   // prise en direct en cours, dernière prise, réécoute en cours
 var DEF = 'Tape sur les pads : chaque pad est un prout.';
 function say(t) { $('lead').textContent = t; }
+function short(lib) { return LIB[lib].name.replace(/^(La|Le) /, ''); }
 function now() { return performance.now() / 1000; } // l'horloge de la prise (celle du moteur audio met un instant à démarrer)
 function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function paint() {
-  var box = $('pads'); box.innerHTML = ''; box.className = 'pads' + (mode === 'arm' ? ' arm' : '');
+  var box = $('pads'); box.innerHTML = '';
   pads.forEach(function (lib, k) {
-    var on = mode === 'mic' && micPad === k, b = document.createElement('button'); b.type = 'button'; b.className = 'pad' + (on ? ' rec' : lib == null ? ' empty' : ''); b.style.setProperty('--c', LOOK[k].c);
-    var name = on ? 'Vas-y !' : lib == null ? 'Ton prout' : LIB[lib].name.replace(/^(La|Le) /, '');
-    b.innerHTML = '<i class="k px">' + (k + 1) + '</i>' + (lib == null && !on ? '<span class="plus px">+</span>' : '<i class="led"></i>') + '<b></b>'; b.lastChild.textContent = name;
-    b.setAttribute('aria-label', 'Pad ' + (k + 1) + ' : ' + name);
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); press(k); });
+    var b = document.createElement('div'); b.setAttribute('role', 'button'); b.tabIndex = 0; b.className = 'pad' + (lib == null ? ' empty' : ''); b.style.setProperty('--c', LOOK[k].c);
+    b.innerHTML = '<i class="k px">' + (k + 1) + '</i>' + (lib == null ? '<span class="plus px">+</span>' : '<span class="edit" role="button" aria-label="Changer le prout du pad ' + (k + 1) + '">changer</span>') + '<b></b>';
+    b.lastChild.textContent = lib == null ? 'Choisir un prout' : short(lib); b.setAttribute('aria-label', 'Pad ' + (k + 1) + ' : ' + b.lastChild.textContent);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (e.target.closest('.edit') || pads[k] == null) openSheet(k); else press(k); });
     box.appendChild(b);
   });
-  px($('micLabel'), mode === 'play' ? 'Micro' : mode === 'arm' ? 'Annuler' : 'Stop'); $('mic').classList.toggle('live', mode !== 'play');
-  px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : 'Enregistrer'); $('rec').classList.toggle('live', !!cap);
+  paintClock(); $('rec').classList.toggle('live', !!cap);
   $('row2').hidden = !take || !!cap; px($('playLabel'), rep ? 'Stop' : 'Écouter'); $('tri').hidden = !!rep;
 }
+function paintClock() { px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : take ? 'Recommencer' : 'Enregistrer ma musique'); }
 var offs = [];
 function flash(k) { var el = $('pads').children[k]; if (!el) return; el.classList.add('hit'); clearTimeout(offs[k]); offs[k] = setTimeout(function () { el.classList.remove('hit'); }, 130); }
 function press(k) {
-  audio();
-  if (mode === 'mic') { if (k === micPad && mrec) mrec.stop(); return; }
-  if (mode === 'arm' || pads[k] == null) { startMic(k); return; }
+  audio(); if (pads[k] == null) return;
   hit(pads[k], 0, ctx.currentTime); flash(k);
   if (cap) { // prise en direct : on note quel prout, quand
     if (cap.t0 == null) { cap.t0 = now(); cap.timer = setTimeout(endCap, 30000); }
@@ -178,31 +188,42 @@ function press(k) {
   }
 }
 
-// ---------- enregistrer son prout sur un pad ----------
-function setPad(k, buf) { // coupe les silences, met à niveau, pose l'échantillon sur le pad
+// ---------- un pad : enregistrer son prout ou le choisir dans la galerie ----------
+var edit = -1, choice = null, mrec = null, mine = 0;
+function openSheet(k) {
+  audio(); endCap(); stopRep(); edit = k; choice = pads[k]; px($('sheetTitle'), 'Pad ' + (k + 1)); micState(false); $('or').textContent = 'Ou choisis dans la galerie :';
+  gallery(); $('board').hidden = true; $('sheet').hidden = false;
+}
+function closeSheet(msg) { if (mrec) { mrec.dropped = true; mrec.stop(); } $('sheet').hidden = true; $('board').hidden = false; paint(); say(msg || DEF); }
+function gallery() { // les classiques et les prouts enregistrés : toucher = écouter et choisir
+  var box = $('gal'); box.innerHTML = '';
+  LIB.forEach(function (v, i) { var b = document.createElement('button'); b.type = 'button'; b.className = i === choice ? 'on' : ''; b.textContent = short(i); b.onclick = function () { audio(); choice = i; hit(i, 0, ctx.currentTime); gallery(); }; box.appendChild(b); });
+  $('ok').disabled = choice == null;
+}
+$('ok').onclick = function () { var k = edit; pads[k] = choice; closeSheet('Pad ' + (k + 1) + ' : ' + short(choice) + '.'); hit(pads[k], 0, ctx.currentTime + .05); flash(k); };
+$('back').onclick = function () { closeSheet(); };
+function micState(on) { px($('micLabel'), on ? 'Stop' : 'Enregistrer mon prout'); $('mic').classList.toggle('live', on); }
+function addProut(buf) { // coupe les silences, met à niveau, range l'échantillon dans la galerie
   var d = buf.getChannelData(0), a = 0, z = d.length, peak = 0; for (var i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
   while (a < z && Math.abs(d[a]) < peak * .12) a++; while (z > a + 1 && Math.abs(d[z - 1]) < peak * .04) z--;
   var cut = ctx.createBuffer(1, Math.max(1, z - a), buf.sampleRate), o = cut.getChannelData(0), gain = peak ? .9 / peak : 1; for (var q = 0; q < o.length; q++) o[q] = d[a + q] * gain;
-  LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: 0 }); pads[k] = LIB.length - 1;
-}
-function startMic(k) {
-  endCap(); stopRep();
-  if (!navigator.mediaDevices || !window.MediaRecorder) { mode = 'play'; paint(); say('Micro indisponible ici. Dans l’app, ton prout s’enregistre sur ce pad.'); return; }
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function (stream) {
-    var chunks = [], r = mrec = new MediaRecorder(stream); mode = 'mic'; micPad = k; paint(); say('Vas-y… 3 secondes au plus. Retouche le pad pour arrêter.');
-    r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-    r.onstop = function () {
-      stream.getTracks().forEach(function (t) { t.stop(); }); mrec = null; mode = 'play';
-      new Blob(chunks, { type: r.mimeType }).arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) {
-        setPad(k, buf); paint(); hit(pads[k], 0, ctx.currentTime + .05); flash(k); say('Ton prout est sur le pad ' + (k + 1) + '. Tape dessus !');
-      }).catch(function () { paint(); say('Enregistrement illisible, réessaie.'); });
-    };
-    r.start(); setTimeout(function () { if (mrec === r) r.stop(); }, 3000);
-  }).catch(function () { mode = 'play'; paint(); say('Micro bloqué dans cet aperçu. Dans l’app, ton prout s’enregistre sur ce pad.'); });
+  LIB.push({ name: 'Mon prout ' + (++mine), buf: cut, base: 0 }); return LIB.length - 1;
 }
 $('mic').onclick = function () {
-  audio(); if (mode === 'mic') { if (mrec) mrec.stop(); return; }
-  endCap(); stopRep(); mode = mode === 'arm' ? 'play' : 'arm'; paint(); say(mode === 'arm' ? 'Touche le pad où tu veux enregistrer ton prout.' : DEF);
+  audio(); if (mrec) { mrec.stop(); return; }
+  var k = edit, blocked = 'Micro bloqué dans cet aperçu. Dans l’app, ton prout s’enregistre ici.';
+  if (!navigator.mediaDevices || !window.MediaRecorder) { $('or').textContent = blocked; return; }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function (stream) {
+    var chunks = [], r = mrec = new MediaRecorder(stream); micState(true); $('or').textContent = 'Vas-y… 3 secondes au plus.';
+    r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    r.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); }); mrec = null; micState(false); if (r.dropped) return;
+      new Blob(chunks, { type: r.mimeType }).arrayBuffer().then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) {
+        pads[k] = addProut(buf); closeSheet('Ton prout est sur le pad ' + (k + 1) + '. Tape dessus !'); hit(pads[k], 0, ctx.currentTime + .05); flash(k);
+      }).catch(function () { $('or').textContent = 'Enregistrement illisible, réessaie.'; });
+    };
+    r.start(); setTimeout(function () { if (mrec === r) r.stop(); }, 3000);
+  }).catch(function () { $('or').textContent = blocked; });
 };
 
 // ---------- enregistrer en direct ce qu'on joue, puis le réécouter ----------
@@ -212,10 +233,9 @@ function endCap() {
   paint();
 }
 $('rec').onclick = function () {
-  audio(); if (cap) { endCap(); return; } if (mode === 'mic') return;
-  mode = 'play'; stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche.');
+  audio(); if (cap) { endCap(); return; }
+  stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche.');
 };
-function paintClock() { if (cap) px($('recLabel'), 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0)); }
 function stopRep() { if (!rep) return; cancelAnimationFrame(rep.raf); try { rep.out.disconnect(); } catch (e) {} rep = null; paint(); }
 function replay() {
   stopRep(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .12, i = 0;
@@ -227,11 +247,11 @@ function replay() {
   })();
 }
 $('play').onclick = function () { if (rep) stopRep(); else if (take) replay(); };
-$('send').onclick = function () { say('Dans l’app : ton morceau part ici en vidéo (WhatsApp, Insta…).'); };
+$('send').onclick = function () { say('Dans l’app : ta musique part ici en vidéo (WhatsApp, Insta…).'); };
 
 document.addEventListener('keydown', function (e) {
-  if (e.repeat) return; if (e.key === 'Escape' && mode === 'arm') { mode = 'play'; paint(); say(DEF); return; }
-  var k = '12345678'.indexOf(e.key); if (k >= 0 && window.READY) press(k);
+  if (e.repeat || !window.READY) return; if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
+  var k = '12345678'.indexOf(e.key); if (k >= 0 && $('sheet').hidden) press(k);
 });
 ready.then(function () { paint(); say(DEF); window.READY = true; }).catch(function (e) { say('Erreur : ' + e); });
 </script>
