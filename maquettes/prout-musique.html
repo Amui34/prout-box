@@ -15,7 +15,9 @@
      - CHAQUE pad a son lien « changer » (un pad vide s'ouvre d'un toucher) : écran « Pad n » avec « Enregistrer
        mon prout » (micro, 3 s au plus) ou la galerie (classiques + prouts enregistrés ; toucher = écouter et
        choisir, puis Valider) ;
-     - « Enregistrer ma musique » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s
+     - « Exemple » (choisi par Noa parmi trois idées simples de « morceaux pré-enregistrés ») : un petit morceau
+       tout fait se joue avec les prouts des pads, qui s'allument ; on rappuie, c'est l'exemple suivant ;
+     - « Enregistrer » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s
        au plus) ; « Écouter » le rejoue à l'identique (les pads s'allument), « Envoyer » est un emplacement.
    Chaque prout est un échantillon (AudioBuffer) : même mécanisme pour les classiques (rendus hors ligne) et les
    vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
@@ -83,7 +85,10 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
     <h1 class="px" data-px="Pads à prouts"></h1>
     <p class="lead" id="lead"></p>
     <div class="pads" id="pads"></div>
-    <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
+    <div class="duo">
+      <button class="btn ghost px" id="ex" type="button"><i class="tri" id="exTri"></i><span id="exLabel"></span></button>
+      <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
+    </div>
     <div class="duo" id="row2" hidden>
       <button class="btn ghost px" id="play" type="button"><i class="tri" id="tri"></i><span id="playLabel"></span></button>
       <button class="btn ghost px" id="send" type="button"><span data-px="Envoyer"></span></button>
@@ -174,9 +179,10 @@ function paint() {
     box.appendChild(b);
   });
   paintClock(); $('rec').classList.toggle('live', !!cap);
-  $('row2').hidden = !take || !!cap; px($('playLabel'), rep ? 'Stop' : 'Écouter'); $('tri').hidden = !!rep;
+  var ex = !!rep && rep.ex, tk = !!rep && !rep.ex; px($('exLabel'), ex ? 'Stop' : 'Exemple'); $('exTri').hidden = ex;
+  $('row2').hidden = !take || !!cap; px($('playLabel'), tk ? 'Stop' : 'Écouter'); $('tri').hidden = tk;
 }
-function paintClock() { px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : take ? 'Recommencer' : 'Enregistrer ma musique'); }
+function paintClock() { px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : take ? 'Recommencer' : 'Enregistrer'); }
 var offs = [];
 function flash(k) { var el = $('pads').children[k]; if (!el) return; el.classList.add('hit'); clearTimeout(offs[k]); offs[k] = setTimeout(function () { el.classList.remove('hit'); }, 130); }
 function press(k) {
@@ -237,16 +243,31 @@ $('rec').onclick = function () {
   stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche.');
 };
 function stopRep() { if (!rep) return; cancelAnimationFrame(rep.raf); try { rep.out.disconnect(); } catch (e) {} rep = null; paint(); }
-function replay() {
+function playSeq(ev, dur, ex) { // ev = [{ pad, lib, t, len }] : rejoue la suite, les pads s'allument
   stopRep(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .12, i = 0;
-  take.ev.forEach(function (e) { hit(e.lib, 0, t0 + e.t, 0, out); });
-  rep = { out: out }; paint();
+  ev.forEach(function (e) { hit(e.lib, 0, t0 + e.t, e.len || 0, out); });
+  rep = { out: out, ex: !!ex }; paint();
   (function frame() {
-    var t = ctx.currentTime - t0; while (i < take.ev.length && take.ev[i].t <= t) flash(take.ev[i++].pad);
-    if (t < take.dur + .2) rep.raf = requestAnimationFrame(frame); else stopRep();
+    var t = ctx.currentTime - t0; while (i < ev.length && ev[i].t <= t) flash(ev[i++].pad);
+    if (t < dur + .2) rep.raf = requestAnimationFrame(frame); else { stopRep(); if (ex) say('À toi ! Tape sur les pads, ou écoute un autre exemple.'); }
   })();
 }
-$('play').onclick = function () { if (rep) stopRep(); else if (take) replay(); };
+// ---------- les exemples : des petits morceaux tout faits, joués avec les prouts des pads ----------
+// [n° du pad, temps, durée en temps] ; un pad vide est sauté. Rythmes maison, aucun air existant.
+function loop(bar, times, len) { var out = []; for (var n = 0; n < times; n++) bar.forEach(function (e) { out.push([e[0], e[1] + n * len, e[2]]); }); return out; }
+var EXAMPLES = [
+  { name: 'Boum boum tchak', bpm: 112, ev: loop([[3, 0, .9], [3, 1, .9], [4, 2, 1.2]], 4, 4).concat([[1, 16, 4]]) },
+  { name: 'La marche', bpm: 126, ev: loop([[1, 0, .9], [6, 1, .9], [1, 2, .9], [6, 3, .45], [6, 3.5, .45]], 3, 4).concat([[5, 12, 4]]) },
+  { name: 'Le galop', bpm: 138, ev: loop([[6, 0, .45], [6, .5, .45], [2, 1, .9], [6, 2, .45], [6, 2.5, .45], [4, 3, .9]], 3, 4).concat([[3, 12, 1], [1, 13, 3]]) }
+];
+var exNext = 0;
+$('ex').onclick = function () {
+  audio(); if (rep && rep.ex) { stopRep(); say(DEF); return; }
+  endCap(); var x = EXAMPLES[exNext++ % EXAMPLES.length], beat = 60 / x.bpm, dur = 0, ev = [];
+  x.ev.forEach(function (e) { var k = e[0] - 1; if (pads[k] == null) return; ev.push({ pad: k, lib: pads[k], t: e[1] * beat, len: e[2] * beat }); dur = Math.max(dur, (e[1] + e[2]) * beat); });
+  playSeq(ev, dur, true); say('Exemple : ' + x.name + '. Il joue avec tes prouts.');
+};
+$('play').onclick = function () { if (rep && !rep.ex) stopRep(); else if (take) playSeq(take.ev, take.dur); };
 $('send').onclick = function () { say('Dans l’app : ta musique part ici en vidéo (WhatsApp, Insta…).'); };
 
 document.addEventListener('keydown', function (e) {
