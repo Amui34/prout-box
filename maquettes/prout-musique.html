@@ -17,8 +17,11 @@
        choisir, puis Valider) ;
      - « Exemple » (choisi par Noa parmi trois idées simples de « morceaux pré-enregistrés ») : un petit morceau
        tout fait se joue avec les prouts des pads, qui s'allument ; on rappuie, c'est l'exemple suivant ;
-     - « Enregistrer » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s
-       au plus) ; « Écouter » le rejoue à l'identique (les pads s'allument), « Envoyer » est un emplacement.
+     - « Enregistrer » : capte en direct ce qu'on joue sur les pads (démarre à la première touche, 30 s au plus) ;
+     - à l'arrêt, écran « TA MUSIQUE » (demande de Noa : « revois quand on a fini d'enregistrer ») : elle se rejoue
+       toute seule (huit petits pads qui s'allument, barre de temps), puis Envoyer (emplacement), Réécouter,
+       Garder ou « Jeter et recommencer ». Garder la range dans « Mes musiques » (lien sous les pads, liste,
+       toucher une musique la rouvre : Envoyer, Réécouter, Supprimer). Rien n'est gardé au rechargement de la page.
    Chaque prout est un échantillon (AudioBuffer) : même mécanisme pour les classiques (rendus hors ligne) et les
    vrais enregistrements. Sons : PRESETS et voice() de ../www/index.html.
    Micro bloqué dans le panneau d'aperçu (marche dans un vrai navigateur sur http://localhost:4823/maquettes/…).
@@ -67,6 +70,19 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{font-size:12px}
 .btn:disabled{opacity:.35;box-shadow:none}
+/* ---- ta musique (fin d'enregistrement) et la liste ---- */
+.link{background:none;border:0;color:var(--soft);font:900 15px/1 var(--body);text-decoration:underline;text-underline-offset:4px;min-height:40px;margin:-6px 0 -8px}
+.duo.one{grid-template-columns:1fr}
+.stagebox{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:78px;gap:10px}
+.mini i{border:3px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#12122E);transition:transform .05s}
+.mini i.hit{background:var(--c);box-shadow:0 0 18px var(--c);transform:scale(.94)}
+.prog{height:16px;border:3px solid var(--line);background:var(--panel)}
+.prog i{display:block;height:100%;width:0;background:var(--phos)}
+.time{margin:0;text-align:center;font-size:12px;color:var(--gold)}
+.rows{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.rows button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:62px;padding:0 14px;border:3px solid var(--line);background:var(--panel);color:var(--text);font:900 17px/1.1 var(--body);flex:none}
+.rows small{font:800 13px/1 var(--body);color:var(--soft)}
 .tri{width:0;height:0;border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;flex:none}
 /* ---- un pad : enregistrer ou choisir dans la galerie ---- */
 .top{display:flex;align-items:center;gap:12px}
@@ -89,10 +105,7 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
       <button class="btn ghost px" id="ex" type="button"><i class="tri" id="exTri"></i><span id="exLabel"></span></button>
       <button class="btn px" id="rec" type="button"><i class="dot"></i><span id="recLabel"></span></button>
     </div>
-    <div class="duo" id="row2" hidden>
-      <button class="btn ghost px" id="play" type="button"><i class="tri" id="tri"></i><span id="playLabel"></span></button>
-      <button class="btn ghost px" id="send" type="button"><span data-px="Envoyer"></span></button>
-    </div>
+    <button class="link" id="mine" type="button" hidden></button>
   </section>
 
   <section id="sheet" hidden>
@@ -101,6 +114,27 @@ h1{margin:0;font-size:20px;color:var(--gold);filter:drop-shadow(3px 3px 0 var(--
     <p class="or" id="or"></p>
     <div class="gal" id="gal"></div>
     <button class="btn ghost px" id="ok" type="button"><span data-px="Valider"></span></button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="top"><button class="back" id="doneBack" type="button" aria-label="Retour">&lt;</button><h1 class="px" id="doneTitle"></h1></div>
+    <p class="lead" id="doneLead"></p>
+    <div class="stagebox">
+      <div class="mini" id="mini"></div>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="time px" id="time"></p>
+    </div>
+    <button class="btn px" id="send" type="button"><span data-px="Envoyer"></span></button>
+    <div class="duo" id="doneDuo">
+      <button class="btn ghost px" id="again" type="button"><i class="tri" id="againTri"></i><span id="againLabel"></span></button>
+      <button class="btn ghost px" id="keep" type="button"><span data-px="Garder"></span></button>
+    </div>
+    <button class="link" id="drop" type="button"></button>
+  </section>
+
+  <section id="list" hidden>
+    <div class="top"><button class="back" id="listBack" type="button" aria-label="Retour">&lt;</button><h1 class="px" data-px="Mes musiques"></h1></div>
+    <div class="rows" id="rows"></div>
   </section>
 </main>
 <script>
@@ -163,9 +197,11 @@ function hit(lib, midi, at, dur, out) {
 
 // ---------- les pads ----------
 var pads = [0, 1, 2, 3, 4, 5, null, null]; // pour chaque pad, le n° de son prout dans LIB (null = pad vide)
-var cap = null, take = null, rep = null;   // prise en direct en cours, dernière prise, réécoute en cours
+var cap = null, rep = null;                // prise en direct en cours, lecture en cours (exemple ou musique)
+var songs = [], made = 0;                  // « Mes musiques » : les musiques gardées (le temps de la session)
 var DEF = 'Tape sur les pads : chaque pad est un prout.';
 function say(t) { $('lead').textContent = t; }
+function show(id) { ['board', 'sheet', 'done', 'list'].forEach(function (s) { $(s).hidden = s !== id; }); }
 function short(lib) { return LIB[lib].name.replace(/^(La|Le) /, ''); }
 function now() { return performance.now() / 1000; } // l'horloge de la prise (celle du moteur audio met un instant à démarrer)
 function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
@@ -178,13 +214,16 @@ function paint() {
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (e.target.closest('.edit') || pads[k] == null) openSheet(k); else press(k); });
     box.appendChild(b);
   });
+  var ex = !!rep && rep.ex; px($('exLabel'), ex ? 'Stop' : 'Exemple'); $('exTri').hidden = ex;
   paintClock(); $('rec').classList.toggle('live', !!cap);
-  var ex = !!rep && rep.ex, tk = !!rep && !rep.ex; px($('exLabel'), ex ? 'Stop' : 'Exemple'); $('exTri').hidden = ex;
-  $('row2').hidden = !take || !!cap; px($('playLabel'), tk ? 'Stop' : 'Écouter'); $('tri').hidden = tk;
+  $('mine').hidden = !songs.length || !!cap; $('mine').textContent = 'Mes musiques (' + songs.length + ')';
 }
-function paintClock() { px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : take ? 'Recommencer' : 'Enregistrer'); }
-var offs = [];
-function flash(k) { var el = $('pads').children[k]; if (!el) return; el.classList.add('hit'); clearTimeout(offs[k]); offs[k] = setTimeout(function () { el.classList.remove('hit'); }, 130); }
+function paintClock() { px($('recLabel'), cap ? 'Stop ' + clock(cap.t0 == null ? 0 : now() - cap.t0) : 'Enregistrer'); }
+var offs = [], offs2 = [];
+function flash(k) { // allume le pad (et son petit frère de l'écran « Ta musique »)
+  var el = $('pads').children[k]; if (el) { el.classList.add('hit'); clearTimeout(offs[k]); offs[k] = setTimeout(function () { el.classList.remove('hit'); }, 130); }
+  var m = $('mini').children[k]; if (m) { m.classList.add('hit'); clearTimeout(offs2[k]); offs2[k] = setTimeout(function () { m.classList.remove('hit'); }, 130); }
+}
 function press(k) {
   audio(); if (pads[k] == null) return;
   hit(pads[k], 0, ctx.currentTime); flash(k);
@@ -197,10 +236,10 @@ function press(k) {
 // ---------- un pad : enregistrer son prout ou le choisir dans la galerie ----------
 var edit = -1, choice = null, mrec = null, mine = 0;
 function openSheet(k) {
-  audio(); endCap(); stopRep(); edit = k; choice = pads[k]; px($('sheetTitle'), 'Pad ' + (k + 1)); micState(false); $('or').textContent = 'Ou choisis dans la galerie :';
-  gallery(); $('board').hidden = true; $('sheet').hidden = false;
+  audio(); if (cap && cap.ev.length) { endCap(); return; } endCap(); stopRep(); edit = k; choice = pads[k]; px($('sheetTitle'), 'Pad ' + (k + 1)); micState(false); $('or').textContent = 'Ou choisis dans la galerie :';
+  gallery(); show('sheet');
 }
-function closeSheet(msg) { if (mrec) { mrec.dropped = true; mrec.stop(); } $('sheet').hidden = true; $('board').hidden = false; paint(); say(msg || DEF); }
+function closeSheet(msg) { if (mrec) { mrec.dropped = true; mrec.stop(); } show('board'); paint(); say(msg || DEF); }
 function gallery() { // les classiques et les prouts enregistrés : toucher = écouter et choisir
   var box = $('gal'); box.innerHTML = '';
   LIB.forEach(function (v, i) { var b = document.createElement('button'); b.type = 'button'; b.className = i === choice ? 'on' : ''; b.textContent = short(i); b.onclick = function () { audio(); choice = i; hit(i, 0, ctx.currentTime); gallery(); }; box.appendChild(b); });
@@ -232,24 +271,16 @@ $('mic').onclick = function () {
   }).catch(function () { $('or').textContent = blocked; });
 };
 
-// ---------- enregistrer en direct ce qu'on joue, puis le réécouter ----------
-function endCap() {
-  if (!cap) return; clearTimeout(cap.timer); clearInterval(cap.tick); var ev = cap.ev; cap = null;
-  if (ev.length) { var dur = 0; ev.forEach(function (e) { dur = Math.max(dur, e.t + LIB[e.lib].buf.duration); }); take = { ev: ev, dur: dur }; say('C’est dans la boîte ! Écoute, recommence ou envoie.'); } else say(DEF);
-  paint();
-}
-$('rec').onclick = function () {
-  audio(); if (cap) { endCap(); return; }
-  stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche.');
-};
-function stopRep() { if (!rep) return; cancelAnimationFrame(rep.raf); try { rep.out.disconnect(); } catch (e) {} rep = null; paint(); }
-function playSeq(ev, dur, ex) { // ev = [{ pad, lib, t, len }] : rejoue la suite, les pads s'allument
-  stopRep(); audio(); var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .12, i = 0;
+// ---------- lire une suite de touches (un exemple ou une musique) : les pads s'allument ----------
+function stopRep() { if (!rep) return; cancelAnimationFrame(rep.raf); try { rep.out.disconnect(); } catch (e) {} rep = null; paint(); paintDone(); }
+function playSeq(ev, dur, o) { // ev = [{ pad, lib, t, len }] ; o = { ex, tick(t), end() }
+  stopRep(); audio(); o = o || {}; var out = ctx.createGain(); out.connect(master); var t0 = ctx.currentTime + .12, i = 0;
   ev.forEach(function (e) { hit(e.lib, 0, t0 + e.t, e.len || 0, out); });
-  rep = { out: out, ex: !!ex }; paint();
+  rep = { out: out, ex: !!o.ex }; paint(); paintDone();
   (function frame() {
     var t = ctx.currentTime - t0; while (i < ev.length && ev[i].t <= t) flash(ev[i++].pad);
-    if (t < dur + .2) rep.raf = requestAnimationFrame(frame); else { stopRep(); if (ex) say('À toi ! Tape sur les pads, ou écoute un autre exemple.'); }
+    if (o.tick) o.tick(Math.max(0, Math.min(dur, t)));
+    if (t < dur + .2) rep.raf = requestAnimationFrame(frame); else { stopRep(); if (o.end) o.end(); }
   })();
 }
 // ---------- les exemples : des petits morceaux tout faits, joués avec les prouts des pads ----------
@@ -263,16 +294,55 @@ var EXAMPLES = [
 var exNext = 0;
 $('ex').onclick = function () {
   audio(); if (rep && rep.ex) { stopRep(); say(DEF); return; }
-  endCap(); var x = EXAMPLES[exNext++ % EXAMPLES.length], beat = 60 / x.bpm, dur = 0, ev = [];
+  if (cap && cap.ev.length) { endCap(); return; } endCap();
+  var x = EXAMPLES[exNext++ % EXAMPLES.length], beat = 60 / x.bpm, dur = 0, ev = [];
   x.ev.forEach(function (e) { var k = e[0] - 1; if (pads[k] == null) return; ev.push({ pad: k, lib: pads[k], t: e[1] * beat, len: e[2] * beat }); dur = Math.max(dur, (e[1] + e[2]) * beat); });
-  playSeq(ev, dur, true); say('Exemple : ' + x.name + '. Il joue avec tes prouts.');
+  playSeq(ev, dur, { ex: true, end: function () { say('À toi ! Tape sur les pads, ou écoute un autre exemple.'); } }); say('Exemple : ' + x.name + '. Il joue avec tes prouts.');
 };
-$('play').onclick = function () { if (rep && !rep.ex) stopRep(); else if (take) playSeq(take.ev, take.dur); };
-$('send').onclick = function () { say('Dans l’app : ta musique part ici en vidéo (WhatsApp, Insta…).'); };
+
+// ---------- enregistrer en direct ce qu'on joue ----------
+function endCap() {
+  if (!cap) return; clearTimeout(cap.timer); clearInterval(cap.tick); var ev = cap.ev; cap = null; paint(); say(DEF);
+  if (!ev.length) return; var dur = 0; ev.forEach(function (e) { dur = Math.max(dur, e.t + LIB[e.lib].buf.duration); });
+  openDone({ ev: ev, dur: dur, saved: false }, 'board');
+}
+$('rec').onclick = function () {
+  audio(); if (cap) { endCap(); return; }
+  stopRep(); cap = { t0: null, ev: [] }; cap.tick = setInterval(paintClock, 250); paint(); say('Joue ! Ça enregistre dès ta première touche. Stop quand tu as fini.');
+};
+
+// ---------- « Ta musique » : l'écran de fin d'enregistrement (et celui d'une musique gardée) ----------
+var cur = null, from = 'board';
+function info(m) { return m.ev.length + (m.ev.length > 1 ? ' prouts' : ' prout') + ' · ' + clock(Math.ceil(m.dur)); }
+function openDone(m, origin) {
+  cur = m; from = origin; px($('doneTitle'), m.saved ? m.name : 'Ta musique'); $('doneBack').hidden = !m.saved;
+  $('doneLead').textContent = m.saved ? info(m) : 'Écoute-la. Tu la gardes ou tu recommences ?';
+  var box = $('mini'); box.innerHTML = ''; LOOK.forEach(function (l) { var i = document.createElement('i'); i.style.setProperty('--c', l.c); box.appendChild(i); });
+  $('keep').hidden = m.saved; $('doneDuo').classList.toggle('one', m.saved); $('drop').textContent = m.saved ? 'Supprimer cette musique' : 'Jeter et recommencer';
+  show('done'); listen();
+}
+function progress(t) { $('bar').style.width = (cur.dur ? 100 * t / cur.dur : 0) + '%'; $('time').textContent = clock(t >= cur.dur ? Math.ceil(t) : t) + ' / ' + clock(Math.ceil(cur.dur)); }
+function listen() { playSeq(cur.ev, cur.dur, { tick: progress, end: function () { progress(cur.dur); } }); }
+function paintDone() { if (!cur) return; var on = !!rep && !rep.ex; px($('againLabel'), on ? 'Stop' : 'Réécouter'); $('againTri').hidden = on; }
+function leave(msg) { stopRep(); var m = cur; cur = null; if (from === 'list' && songs.length) openList(); else { show('board'); paint(); say(msg || DEF); } return m; }
+$('again').onclick = function () { if (rep && !rep.ex) stopRep(); else listen(); };
+$('send').onclick = function () { $('doneLead').textContent = 'Dans l’app : ta musique part ici en vidéo (WhatsApp, Insta…).'; };
+$('keep').onclick = function () { cur.saved = true; cur.name = 'Musique ' + (++made); songs.unshift(cur); var n = cur.name; leave(n + ' est rangée dans « Mes musiques », juste en dessous.'); };
+$('drop').onclick = function () { if (cur.saved) songs.splice(songs.indexOf(cur), 1); leave(); };
+$('doneBack').onclick = function () { leave(); };
+
+// ---------- « Mes musiques » ----------
+function openList() {
+  var box = $('rows'); box.innerHTML = '';
+  songs.forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = m.name; b.lastChild.textContent = info(m); b.onclick = function () { audio(); openDone(m, 'list'); }; box.appendChild(b); });
+  show('list');
+}
+$('mine').onclick = function () { stopRep(); openList(); };
+$('listBack').onclick = function () { show('board'); paint(); say(DEF); };
 
 document.addEventListener('keydown', function (e) {
   if (e.repeat || !window.READY) return; if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
-  var k = '12345678'.indexOf(e.key); if (k >= 0 && $('sheet').hidden) press(k);
+  var k = '12345678'.indexOf(e.key); if (k >= 0 && !$('board').hidden) press(k);
 });
 ready.then(function () { paint(); say(DEF); window.READY = true; }).catch(function (e) { say('Erreur : ' + e); });
 </script>
