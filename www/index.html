@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#FFD23F">
+<meta name="theme-color" content="#EFEBE1">
 <meta name="apple-itunes-app" content="app-id=6827309393"><!-- version web ouverte sur iPhone : bandeau vers l'App Store -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Prout Box</title>
-<style>body{margin:0}[hidden]{display:none!important}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>body{margin:0}[hidden]{display:none!important}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
 </head>
 <body>
 <style>/* Polices embarquées (www/fonts, copiées de @fontsource) : l'app garde son style hors connexion, aucune requête vers Google. */
@@ -312,212 +313,395 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; 
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 button:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { .can, .can.wiggle, .burst, .rec.on .dot { animation: none !important; transition: none; } }
+/* ============ Refonte « affiche » (étape 1 : accueil, enregistrement, verdict, publication) ============
+   Fond crème, lettres noires, orange pour ce qu'on touche. Le fond vire au vert tant qu'un prout sonne.
+   Les écrans refaits portent la classe .pg ; les autres gardent pour l'instant le style rétro. */
+:root {
+  --cream: #EFEBE1; --ink2: #161514; --or: #FF4A1C; --or-d: #DB3A10; --or-dd: #B92D0A; --or-l: #FF8A66; --gaz: #9BDB5A;
+  --xb: "Futura-CondensedExtraBold", "Futura Condensed ExtraBold", "Futura", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --lab: "Futura-Medium", "Futura", "Nunito", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --txt: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+body { background: var(--cream); color: var(--ink2); font-family: var(--txt); font-weight: 400; transition: none; }
+body.playing { background: var(--cream); }
+.lab, .screen .lab { font-family: var(--lab); font-weight: 500; font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase; color: inherit; text-shadow: none; }
+.huge { font-family: var(--xb); font-weight: 400; line-height: 1.04; text-transform: uppercase; }
+.lnk { font: 400 14px var(--txt); text-decoration: underline; text-underline-offset: 3px; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; }
+
+/* --- l'accueil --- */
+.v-app { height: 100%; display: flex; flex-direction: column; padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+/* La colonne a la largeur exacte de l'affiche (limitée par la hauteur libre), pour que le titre, les lettres, le
+   sélecteur et le menu partagent les mêmes marges. Le bandeau, lui, va d'un bord à l'autre de l'écran. */
+:root { --colw: min(460px, calc((100vh - 285px) * .609)); }
+@supports (height: 100dvh) { :root { --colw: min(460px, calc((100dvh - 285px) * .609)); } }
+.v-col { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: var(--colw); margin: 0 auto; }
+.v-app .band { justify-content: center; padding-left: 0; padding-right: 0; }
+.band-in { display: flex; align-items: center; gap: 16px; width: 100%; max-width: var(--colw); padding: 0 22px; box-sizing: border-box; }
+.v-app button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; border-radius: 0; }
+.v-top { display: flex; align-items: center; gap: 12px; padding: 6px 22px 0; min-height: 44px; flex-shrink: 0; }
+.v-top h1 { flex: 1; margin: 0; font: 500 13px/1 var(--lab); letter-spacing: 4px; text-transform: uppercase; }
+.v-app .v-lang { width: 30px; height: 30px; border: 1.5px solid var(--ink2); border-radius: 50%; font: 500 10px/1 var(--lab); letter-spacing: 1px; }
+.v-app .v-medal { font: 500 10px/1 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; padding: 14px 0; }
+.v-medal b { font-weight: 500; margin-left: 6px; }
+.v-medal.todo::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--or); margin-left: 7px; vertical-align: 1px; }
+.v-art { flex: 1; min-height: 0; position: relative; }
+.v-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.v-art .big { font-family: var(--xb); fill: var(--ink2); }
+#cHit { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+#cush, #cDome, #cCreases, #cRim, #cNoz { transform-box: fill-box; transform-origin: 50% 50%; }
+#cNoz { transform-origin: 0% 50%; }
+#cush.idle { animation: cbreathe 2.6s ease-in-out infinite; }
+@keyframes cbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.022); } }
+.v-note, .v-hint { margin: 0 22px 2px; text-align: center; font-size: 14px; line-height: 1.3; flex-shrink: 0; min-height: 19px; }
+.v-note { color: var(--or-dd); }
+.v-note:empty { display: none; }
+.v-note:not(:empty) + .v-hint { display: none; }
+.v-pick { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
+.v-app .v-pick > button { width: 48px; height: 44px; font: 400 22px/1 var(--mono); }
+.v-name { flex: 1; min-width: 0; text-align: center; }
+.v-name b { display: block; font: 400 14px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-name .lab, #tag { display: block; font-size: 9px; letter-spacing: 1.6px; margin-top: 3px; opacity: .7; color: var(--ink2); background: none; border: 0; padding: 0; text-shadow: none; }
+#tag[hidden] { display: none; }
+.v-acts { display: flex; justify-content: center; gap: 18px; }
+.v-app .v-acts button { font: 400 13px var(--txt); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 2px; }
+.v-menu { display: flex; justify-content: space-between; margin: 6px 22px 0; border-top: 1.5px solid var(--ink2); flex-shrink: 0; }
+.v-app .v-menu button { font: 500 10px/1 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; padding: 16px 0 14px; }
+
+/* --- le bandeau noir du bas : l'action principale de chaque écran --- */
+.band { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; flex-shrink: 0; background: var(--ink2); color: var(--cream); text-align: left;
+  padding: 18px 26px calc(18px + env(safe-area-inset-bottom, 0px)); border: 0; cursor: pointer; }
+.v-app .band { background: var(--ink2); color: var(--cream); padding: 18px 26px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.band b { font: 400 40px/.9 var(--xb); color: var(--or); text-transform: uppercase; }
+.band.two { justify-content: space-between; cursor: default; }
+.band.one { justify-content: center; }
+.band button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.band button:disabled { opacity: .4; }
+.sq { width: 54px; height: 54px; border-radius: 50%; background: var(--or); display: grid; place-items: center; flex-shrink: 0; }
+.sq::after { content: ""; width: 18px; height: 18px; border-radius: 3px; background: var(--ink2); }
+.sq.dot::after { width: 20px; height: 20px; border-radius: 50%; }
+
+/* --- les écrans refaits --- */
+.screen.pg { background: var(--cream); color: var(--ink2); font: 400 16px/1.3 var(--txt); text-shadow: none; align-items: stretch; padding: max(14px, env(safe-area-inset-top, 0px)) 0 0; overflow: hidden; }
+.screen.pg::before, .screen.pg::after { display: none; }
+.screen.pg .back { top: max(14px, env(safe-area-inset-top, 0px)); left: 12px; width: 48px; height: 44px; border: 0; background: none; box-shadow: none; color: var(--ink2); font: 400 26px/1 var(--mono); text-shadow: none; transform: none; }
+.pg .mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 26px; }
+.pg .mid p { margin: 0; }
+.pg .score { font-size: min(36vw, 160px); line-height: .95; }
+.pg .species { font-size: min(9vw, 38px); margin-top: 8px; }
+.pg .mid .quote { font-size: 17px; line-height: 1.3; margin-top: 16px; transition: opacity .35s; }
+.pg .mid .who { margin-top: 8px; transition: opacity .35s; color: var(--ink2); }
+.pg .ask { font-size: min(21vw, 92px); max-width: 320px; }
+.pg .mid .note2 { font-size: 16px; line-height: 1.35; margin-top: 16px; max-width: 320px; }
+.pg .mid .status { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--or-dd); min-height: 1.5em; margin-top: 12px; text-shadow: none; }
+.play { width: 60px; height: 60px; border-radius: 50%; background: var(--or); border: 0; display: grid; place-items: center; margin-top: 26px; cursor: pointer; padding: 0; }
+.play::after { content: ""; border-left: 13px solid var(--ink2); border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 4px; }
+.pgin { font: 400 34px/1.1 var(--xb); text-transform: uppercase; text-align: center; color: var(--ink2); background: none; border: 0; border-bottom: 3px solid var(--ink2); border-radius: 0;
+  width: 100%; max-width: 300px; padding: 6px 0; margin-top: 20px; outline: none; -webkit-appearance: none; appearance: none; }
+.pgin::placeholder { color: var(--ink2); opacity: .28; }
+.rec-art { width: min(74vw, 300px); height: min(70vw, 284px); overflow: visible; }
+.rec-time { font-size: min(25vw, 104px); margin-top: 14px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { #cush.idle { animation: none; } }
+
+/* ============ Refonte, étape 2 : les écrans de listes (.ls) ============
+   Top prouts, pays, partage, groupes, mini-jeux, exploits : même gabarit que les maquettes, un titre sur une ligne,
+   des lignes séparées par des filets, le bandeau noir en bas pour l'action. */
+.screen.ls { background: var(--cream); color: var(--ink2); font: 400 15px/1.3 var(--txt); text-shadow: none; align-items: stretch; padding: max(14px, env(safe-area-inset-top, 0px)) 22px 0; overflow: hidden; }
+.screen.ls::before, .screen.ls::after { display: none; }
+.screen.ls > *:not(.row):not(.back) { width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.screen.ls .back { top: max(14px, env(safe-area-inset-top, 0px)); left: 10px; width: 48px; height: 44px; border: 0; background: none; box-shadow: none; color: var(--ink2); font: 400 26px/1 var(--mono); text-shadow: none; transform: none; }
+.screen.ls h2 { font: 400 min(17vw, 78px)/.95 var(--xb); text-transform: uppercase; letter-spacing: 0; color: var(--ink2); text-shadow: none; text-align: left; display: block; min-height: 0; padding: 0; margin: 46px auto 8px; }
+.screen.ls #gformTitle { font-size: min(12vw, 54px); }
+.screen.ls#boardScreen h2 { font-size: min(16.5vw, 76px); white-space: nowrap; }
+.screen.ls p { margin-top: 0; margin-bottom: 0; text-align: left; }
+.screen.ls > p, .ls .ghead, .ls .xbody .hint { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); text-shadow: none; }
+.screen.ls .blink { animation: none; opacity: .6; text-align: center; margin-top: 30px; line-height: 1.8; }
+.screen.ls .status { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--or-dd); min-height: 1.5em; margin-top: 8px; text-shadow: none; }
+.ls label.status { color: var(--ink2); margin-top: 22px; display: block; }
+.ls .tabs { display: flex; gap: 22px; margin-top: 4px; margin-bottom: 6px; }
+.ls .tab { flex: none; font: 500 10px/1 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; padding: 9px 0 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink2); box-shadow: none; text-shadow: none; white-space: nowrap; cursor: pointer; }
+.ls .tab.on { border-color: var(--or); color: var(--ink2); box-shadow: none; }
+.ls .link { font: 400 13px/1.3 var(--txt); color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; text-shadow: none; text-align: left; }
+.ls .link.danger { color: var(--or-dd); }
+
+/* les lignes d'un classement */
+.ls .board { list-style: none; margin-top: 4px; margin-bottom: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.ls .board.flow { flex: none; overflow: visible; }
+.ls .board li { display: grid; grid-template-columns: 54px 1fr auto; gap: 0 10px; align-items: center; padding: 9px 0 8px; border: 0; border-bottom: 1.5px solid var(--ink2); background: none; color: var(--ink2); cursor: pointer; font-size: 15px; text-shadow: none; }
+.ls .board .rk { font: 400 30px/.82 var(--xb); color: var(--ink2); text-shadow: none; }
+.ls .board .rk::before { display: none; }
+.ls .board li.hot .rk { color: var(--or); }
+.ls .board li.open { background: none; }
+.ls .board .nm { font: 400 22px/.95 var(--xb); text-transform: uppercase; color: var(--ink2); }
+.ls .board .nm small { font: 500 9px/1.3 var(--lab); letter-spacing: 1.6px; color: var(--ink2); opacity: .8; margin-top: 4px; }
+.ls .board .sc { font: 400 14px/1.2 var(--mono); color: var(--ink2); text-align: right; }
+.ls .board .sc small { font: 500 8px/1.3 var(--lab); letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; margin-top: 3px; }
+#board li:nth-child(1):not(.sep) .rk { font-size: 92px; } #board li:nth-child(1):not(.sep) .nm { font-size: 44px; }
+#board li:nth-child(2):not(.sep) .rk, #board li:nth-child(3):not(.sep) .rk { font-size: 60px; }
+#board li:nth-child(2):not(.sep) .nm, #board li:nth-child(3):not(.sep) .nm { font-size: 32px; }
+.ls .board li.sep { display: block; font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; text-align: left; color: var(--ink2); padding: 20px 0 6px; cursor: default; }
+.ls .board .rate { align-items: flex-start; gap: 10px; padding: 12px 0 4px; color: var(--ink2); font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; }
+.ls .board .rate .crottes { gap: 10px; }
+.ls .board .rate .crottes button { font-size: 0; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--ink2); background: none; filter: none; }
+.ls .board .rate .crottes button.lit { background: var(--or); border-color: var(--or); transform: none; filter: none; }
+.ls .pub { display: block; margin: 6px 0 0 auto; font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 9px 6px; background: var(--or); color: var(--ink2); border: 0; border-radius: 2px; }
+.ls .board .nm .tag2 { font: 500 8px/1 var(--lab); letter-spacing: 1.2px; background: var(--or); color: var(--ink2); padding: 3px 5px 2px; border-radius: 2px; }
+.ls .clist { margin-top: 10px; gap: 0 18px; align-content: start; }
+.ls .clist button { font: 400 14px/1.3 var(--txt); text-align: left; padding: 12px 0; border: 0; border-bottom: 1.5px solid var(--ink2); background: none; color: var(--ink2); text-shadow: none; }
+.ls .clist button.on { border-color: var(--or); color: var(--or-dd); }
+
+/* le bandeau du bas : le bouton principal en gros, les autres en liens */
+.ls .row { margin: auto -22px 0; padding: 18px 26px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink2); color: var(--cream); display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 16px; flex-shrink: 0; }
+.ls .row.nob { display: none; }
+.ls .pxbtn { font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); background: none; border: 0; box-shadow: none; padding: 0; text-shadow: none; transform: none; }
+.ls .pxbtn:active { transform: none; box-shadow: none; }
+.ls .pxbtn.dim { font: 400 14px/1.3 var(--txt); text-transform: none; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; border: 0; }
+.ls .pxinput { font: 400 30px/1.1 var(--xb); text-transform: uppercase; text-align: left; background: none; color: var(--ink2); border: 0; border-bottom: 3px solid var(--ink2); border-radius: 0; box-shadow: none; padding: 6px 0; max-width: 460px; text-shadow: none; outline: none; }
+.ls .pxinput::placeholder { color: var(--ink2); opacity: .25; text-transform: uppercase; }
+.ls #shareCanvas { max-height: 50vh; width: auto !important; max-width: 100%; margin-top: 14px; align-self: center; border: 1.5px solid var(--ink2); box-shadow: none; }
+
+/* groupes et mini-jeux */
+.ls .gcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 14px 0 12px; margin: 0; border: 0; border-bottom: 1.5px solid var(--ink2); max-width: none; color: var(--ink2); }
+.ls .gcard b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--ink2); margin: 0 0 4px; }
+.ls .gcard small { font: 500 9px/1.5 var(--lab); letter-spacing: 1.6px; text-transform: uppercase; opacity: .8; }
+.ls .gcard .badge, .ls .game .go { font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; background: var(--or); color: var(--ink2); padding: 4px 7px 3px; border-radius: 2px; }
+.ls .ghub { max-width: 460px; }
+.screen.ls > p.gsub { font: 400 34px/.95 var(--xb); letter-spacing: 0; text-transform: uppercase; color: var(--ink2); margin: 10px auto 6px !important; }
+.screen.ls p.ghead { font-size: 10px; line-height: 1.5; color: var(--ink2); margin: 16px 0 2px; }
+.ls .game { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center; padding: 14px 0 12px; margin: 0; border: 0; border-bottom: 1.5px solid var(--ink2); box-shadow: none; background: none; color: var(--ink2); text-align: left; text-shadow: none; }
+.ls .game:active { transform: none; box-shadow: none; }
+.ls .game .ic { display: none; }
+.ls .game b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--ink2); margin: 0 0 4px; }
+.ls .game small { font: 400 14px/1.3 var(--txt); opacity: .75; }
+.ls .game .go { display: inline-block; margin-top: 8px; }
+.ls .game .go.ok { background: none; border: 1.5px solid var(--ink2); padding: 3px 6px 2px; }
+.ls .game .ar { font: 400 20px/1 var(--mono); color: var(--ink2); }
+.ls .gduo { display: block; }
+.ls .gduo .game { grid-template-columns: 1fr auto; text-align: left; border: 0; border-bottom: 1.5px solid var(--ink2); box-shadow: none; padding: 12px 0 10px; }
+.ls .gduo .game b { font-size: 22px; }
+.ls .gduo .game .ar { display: block; }
+.ls .game.teaser { border-bottom-style: dashed; }
+.ls .guess { align-items: stretch; text-align: left; gap: 12px; max-width: 460px; }
+.ls .defi { border: 0; border-bottom: 1.5px solid var(--ink2); padding: 12px 0; margin: 0; text-align: left; max-width: 460px; background: none; box-shadow: none; }
+.ls .defi h3 { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); margin: 0 0 6px; }
+.ls .defi .theme { font: 400 34px/.98 var(--xb); text-transform: uppercase; color: var(--ink2); text-shadow: none; margin: 0 0 8px; }
+.ls .defi p { font: 400 14px/1.35 var(--txt); letter-spacing: 0; text-transform: none; margin: 0 0 8px; }
+.ls .defi .row { background: none; margin: 6px 0 0; padding: 0; justify-content: flex-start; gap: 20px; }
+.ls .defi .pxbtn { font-size: 28px; }
+.ls .defi .pxbtn.dim { color: var(--ink2); }
+.ls .defi select { font: 400 16px var(--txt); text-align: left; text-align-last: left; background: none; color: var(--ink2); border: 1.5px solid var(--ink2); border-radius: 0; padding: 8px; }
+.ls .guess .ask { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); }
+.ls .guess .who { grid-template-columns: 1fr; gap: 0; }
+.ls .guess .who button { font: 400 30px/1 var(--xb); text-transform: uppercase; text-align: left; padding: 12px 0 10px; min-height: 0; border: 0; border-bottom: 1.5px solid var(--ink2); background: none; color: var(--ink2); box-shadow: none; text-shadow: none; }
+.ls .guess .who button.hit { color: var(--or); box-shadow: none; }
+.ls .guess .who button.miss { color: var(--ink2); opacity: .3; text-decoration: line-through; }
+.ls .guess .big { font: 400 30px/1 var(--xb); text-transform: uppercase; color: var(--or-dd); text-shadow: none; }
+.ls .code { font: 400 44px/1 var(--xb); letter-spacing: 6px; color: var(--ink2); text-shadow: none; }
+
+/* exploits */
+.ls .rank { text-align: left; margin-top: 0; margin-bottom: 12px; }
+.ls .rank b { font: 400 min(13vw, 58px)/.98 var(--xb); text-transform: uppercase; color: var(--ink2); text-shadow: none; }
+.ls .rank small { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); margin: 8px 0; }
+.ls .bar { height: 14px; border: 2px solid var(--ink2); border-radius: 8px; background: none; overflow: hidden; }
+.ls .bar i { background: var(--or); box-shadow: none; }
+.ls .xbody { -webkit-mask-image: none; mask-image: none; padding-bottom: 12px; }
+.ls .medals { gap: 0 14px; }
+.ls .medal { border: 0; border-bottom: 1.5px solid var(--ink2); padding: 12px 0 10px; text-align: left; color: var(--ink2); font: 400 12px/1.3 var(--txt); text-shadow: none; box-shadow: none; opacity: .38; animation: none; }
+.ls .medal.on { opacity: 1; color: var(--ink2); border-color: var(--ink2); text-shadow: none; box-shadow: none; }
+.ls .medal .ic { display: none; }
+.ls .medal::before { content: ""; display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink2); margin-bottom: 8px; box-sizing: border-box; }
+.ls .medal.on::before { background: var(--or); border-color: var(--or); }
+.ls .medal.on.new::before { box-shadow: 0 0 0 4px var(--cream), 0 0 0 6px var(--or); }
+.ls .medal b { font: 400 17px/1 var(--xb); text-transform: uppercase; margin-bottom: 4px; }
+.ls .medal small { font: 400 12px/1.3 var(--txt); opacity: 1; color: var(--ink2); }
+.ls .medal em { font: 500 7px/1.4 var(--lab); letter-spacing: 1.2px; text-transform: uppercase; }
+.ls .mission { grid-template-columns: 1fr auto; gap: 8px; padding: 11px 0; border: 0; border-bottom: 1.5px solid var(--ink2); }
+.ls .mission .ic { display: none; }
+.ls .mission b { font: 400 20px/1 var(--xb); text-transform: uppercase; color: var(--ink2); margin-bottom: 4px; }
+.ls .mission small { font: 400 13px/1.3 var(--txt); color: var(--ink2); opacity: .8; margin-bottom: 7px; }
+.ls .mission em { font: 400 12px/1.4 var(--mono); color: var(--ink2); border: 0 !important; box-shadow: none !important; text-shadow: none !important; }
+.ls .mission .bar { height: 6px; border: 0; border-radius: 3px; background: rgba(22,21,20,.16); }
+.ls .mission .bar i { background: var(--ink2); }
+
+/* exploits : le titre, ce qu'il débloque, les coussins à choisir */
+.ls .xhome { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; padding: 50px 0 10px; }
+.ls .xt { font-size: min(18.5vw, 82px); line-height: 1.02; margin: 12px 0 0; }
+.ls #xBar { margin-top: 26px; }
+.ls .xnext { font: 400 16px/1.3 var(--txt); margin-top: 10px; letter-spacing: 0; text-transform: none; }
+.ls .xl { margin-top: 28px; padding-top: 12px; border-top: 1.5px solid var(--ink2); }
+.ls .unl { display: flex; gap: 22px; margin-top: 12px; flex-wrap: wrap; }
+.ls .unl > * { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 84px; text-align: center; font: 400 13px/1.2 var(--txt); color: var(--ink2); background: none; border: 0; padding: 0; }
+.ls .unl.pick { gap: 12px; padding: 6px 0 6px 6px; }
+.ls .unl.pick > * { width: 58px; cursor: pointer; }
+.ls .unl.pick > .on svg { outline: 2.5px solid var(--ink2); outline-offset: 3px; border-radius: 50%; }
+.ls .xdetail { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ls .xdetail .xbody { max-width: none; }
+.ls .xcount { font: 400 15px var(--txt); }
+
+/* un groupe : un jeu par écran, on glisse pour passer au suivant ; le nom du groupe ouvre « la bande » */
+.screen.ls .gname { align-self: center; width: auto !important; margin: 10px auto 0 !important; padding: 8px 0; background: none; border: 0; color: var(--ink2); cursor: pointer; }
+.ls .ghub { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.ls .ghub.list { display: block; overflow-y: auto; padding-top: 16px; }
+.ls .car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ls .car::-webkit-scrollbar { display: none; }
+.ls .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2px; box-sizing: border-box; }
+.ls .slide .huge { font-size: min(23vw, 104px); }
+.ls .slide p, .ls .gq p { font: 400 16px/1.3 var(--txt); letter-spacing: 0; text-transform: none; text-align: center; margin-top: 14px; }
+.ls .pgd { display: flex; gap: 10px; justify-content: center; margin-top: 30px; }
+.ls .pgd i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink2); cursor: pointer; }
+.ls .pgd i.on { background: var(--or); border-color: var(--or); }
+.ls .guess { flex: 1; min-height: 0; justify-content: center; }
+.ls .gq { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ls .gq .huge { font-size: min(14.5vw, 64px); margin-top: 18px; white-space: nowrap; }
+.ls .gcush { width: min(64vw, 250px); height: min(60vw, 236px); overflow: visible; cursor: pointer; transition: transform .12s; outline: none; -webkit-tap-highlight-color: transparent; }
+.ls .gcush.on { transform: scale(.92); animation: gshake .09s linear infinite; }
+@keyframes gshake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
+.ls .gnames { flex: 1; min-width: 0; display: flex; align-items: center; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+.ls .gnames::-webkit-scrollbar { display: none; }
+.ls .gnames button { flex-shrink: 0; font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); background: none; border: 0; padding: 0; cursor: pointer; }
+.ls .gnames button + button { border-left: 1.5px solid rgba(239,235,225,.3); padding-left: 18px; }
+.ls .gnames button:disabled { color: var(--cream); opacity: .35; }
+.ls .gnames button.hit { color: var(--or); opacity: 1; }
+.ls .gnames button.next { color: var(--cream); opacity: 1; font: 400 14px/1.3 var(--txt); text-transform: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ls .gcush.on { animation: none; } }
 </style>
 
-<div class="app">
-  <div class="top">
-    <button class="langbtn" id="langBtn" type="button" aria-label="Changer de langue" hidden>FR</button>
+<div class="v-app">
+ <div class="v-col">
+  <div class="v-top">
+    <button class="v-lang" id="langBtn" type="button" aria-label="Changer de langue" hidden>FR</button>
     <h1 id="title">Prout Box</h1>
-    <button class="medalbtn" id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour">🏅<b id="medalCount" hidden></b></button>
+    <button class="v-medal" id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour">Exploits<b id="medalCount" hidden></b></button>
   </div>
 
-  <div class="hero">
-    <button class="canbtn" id="canBtn" type="button" aria-label="Retourner la boîte">
-      <div class="can" id="can">
-      <!-- skin 2: the whoopee cushion -->
-      <svg class="skin" id="skinCushion" viewBox="0 0 240 340" aria-hidden="true" style="display:none">
-        <defs>
-          <radialGradient id="cushRed" cx=".5" cy=".4" r=".75">
-            <stop offset="0" stop-color="#FF6A4E"/><stop offset=".75" stop-color="#F0502F"/><stop offset="1" stop-color="#D93E22"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="126" cy="318" rx="112" ry="13" fill="rgba(42,27,18,.22)"/>
-        <!-- the flat rubber tongue you blow into: two sheets sealed along the edges (lighter flanges), a slit at the end -->
-        <g transform="rotate(-30 84 130)">
-          <path d="M50 132 L48 44 Q48 30 60 30 L108 30 Q120 30 120 44 L118 132 Z" fill="#FF9A82" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M62 128 L61 46 L107 46 L106 128 Z" fill="#F0502F"/>
-          <path d="M52 44 L116 44" fill="none" stroke="#2A1B12" stroke-width="4" stroke-linecap="round"/>
-          <path d="M66 70 L65 118 M102 70 L103 118" fill="none" stroke="#2A1B12" stroke-width="2" stroke-linecap="round" opacity=".25"/>
-          <path d="M70 56 L98 56" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+  <!-- L'affiche : PR, le coussin à la place du O, UT. On appuie sur le coussin et on tient. -->
+  <div class="v-art">
+    <svg viewBox="0 96 390 640" preserveAspectRatio="xMidYMid meet">
+      <text class="big" id="artPR" x="22" y="272" font-size="222" aria-hidden="true">PR</text>
+      <g transform="translate(176 408)">
+        <circle id="cShadow" cx="9" cy="13" r="134" fill="rgba(22,21,20,.16)"/>
+        <g transform="rotate(-34)"><g id="cPuffs"></g></g>
+        <g id="cush" class="idle">
+        <g transform="rotate(-34)"><g id="cNoz">
+          <path d="M104 -14 L156 -18 L186 -38 Q200 -2 186 34 L156 16 L104 16Z" fill="#DB3A10" data-c="d"/>
+          <path id="cSlit" d="M180 -24 Q188 -2 180 20" fill="none" stroke="#161514" stroke-width="5" stroke-linecap="round"/>
+        </g></g>
+        <g id="cRim"><circle r="132" fill="#DB3A10" data-c="d"/><circle r="113" fill="none" stroke="#B92D0A" stroke-width="3" data-c="dd"/></g>
+        <g id="cDome">
+          <circle id="cSkin" r="98" fill="#FF4A1C"/>
+          <clipPath id="cClip"><circle r="95"/></clipPath>
+          <g clip-path="url(#cClip)">
+            <circle id="cDent" r="46" fill="#B92D0A" opacity="0" data-c="dd"/>
+            <g id="cCreases" fill="none" stroke="#DB3A10" stroke-width="5.5" stroke-linecap="round" data-c="ds">
+              <path d="M17 5 L67 21"/><path d="M5 17 L14 52"/><path d="M-13 12 L-55 50"/><path d="M-17 -6 L-54 -20"/><path d="M-4 -18 L-15 -70"/><path d="M13 -13 L37 -37"/>
+            </g>
+          </g>
+          <ellipse id="cShine" cx="-40" cy="-56" rx="30" ry="9" fill="#FF8A66" transform="rotate(-14 -40 -56)" data-c="l"/>
         </g>
-        <!-- the pouch: a flat round bladder with a lighter sealed rim all around -->
-        <path d="M86 120 C136 102 208 120 228 174 C246 224 220 284 160 306 C100 328 26 304 16 238 C8 186 42 136 86 120 Z" fill="#FF9A82" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M94 136 C134 122 194 138 212 182 C228 224 204 272 154 290 C104 308 44 288 36 234 C30 192 56 150 94 136 Z" fill="url(#cushRed)" stroke="#2A1B12" stroke-width="2.5" opacity=".95"/>
-        <!-- the gathered collar where the tongue meets the pouch -->
-        <path d="M54 140 Q86 156 114 126" fill="none" stroke="#2A1B12" stroke-width="5" stroke-linecap="round"/>
-        <!-- soft creases of the rubber -->
-        <path d="M82 156 Q70 200 80 252 M100 154 Q104 198 112 256" fill="none" stroke="#2A1B12" stroke-width="2.5" stroke-linecap="round" opacity=".16"/>
-        <!-- gloss -->
-        <path d="M150 142 C176 148 196 166 204 192" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>
-        <!-- mascot -->
-        <g transform="translate(38 78) scale(.78)">
-          <g fill="#2A1B12">
-            <circle cx="92" cy="166" r="25"/><circle cx="120" cy="146" r="31"/><circle cx="150" cy="164" r="25"/>
-            <circle cx="106" cy="182" r="21"/><circle cx="136" cy="184" r="21"/>
-          </g>
-          <g fill="#8BD450">
-            <circle cx="92" cy="166" r="21"/><circle cx="120" cy="146" r="27"/><circle cx="150" cy="164" r="21"/>
-            <circle cx="106" cy="182" r="17"/><circle cx="136" cy="184" r="17"/><circle cx="120" cy="170" r="22"/>
-          </g>
-          <circle cx="108" cy="140" r="7" fill="#B9EC8A" opacity=".7"/>
-          <circle cx="109" cy="156" r="5.5" fill="#2A1B12"/><circle cx="133" cy="156" r="5.5" fill="#2A1B12"/>
-          <circle cx="111" cy="154" r="1.8" fill="#fff"/><circle cx="135" cy="154" r="1.8" fill="#fff"/>
-          <ellipse cx="100" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/><ellipse cx="142" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/>
-          <path d="M110 167 Q121 180 132 167" fill="#2A1B12"/>
-        </g>
-        <text x="126" y="282" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="29" letter-spacing="2" fill="#FFD23F" stroke="#2A1B12" stroke-width="5" paint-order="stroke" stroke-linejoin="round">PROUT</text>
-      </svg>
-      <!-- skin 1: the can -->
-      <svg class="skin" id="skinCan" viewBox="0 0 240 340" aria-hidden="true">
-        <defs>
-          <linearGradient id="redSide" x1="0" x2="1">
-            <stop offset="0" stop-color="#FF8A6E"/><stop offset=".35" stop-color="#FF5A3C"/><stop offset="1" stop-color="#D9381E"/>
-          </linearGradient>
-          <linearGradient id="labelSide" x1="0" x2="1">
-            <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF9EC"/><stop offset="1" stop-color="#F1E2C4"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="120" cy="326" rx="96" ry="10" fill="rgba(42,27,18,.22)"/>
-        <!-- body -->
-        <path d="M20 46 V292 A100 24 0 0 0 220 292 V46 Z" fill="url(#redSide)" stroke="#2A1B12" stroke-width="5" stroke-linejoin="round"/>
-        <!-- polka dots -->
-        <g fill="#FFD23F" stroke="#2A1B12" stroke-width="2">
-          <circle cx="44" cy="84" r="6"/><circle cx="82" cy="78" r="6"/><circle cx="120" cy="84" r="6"/><circle cx="158" cy="78" r="6"/><circle cx="196" cy="84" r="6"/>
-          <circle cx="44" cy="270" r="6"/><circle cx="82" cy="278" r="6"/><circle cx="120" cy="270" r="6"/><circle cx="158" cy="278" r="6"/><circle cx="196" cy="270" r="6"/>
-        </g>
-        <!-- label -->
-        <rect x="20" y="100" width="200" height="150" fill="url(#labelSide)"/>
-        <path d="M20 100 H220 M20 250 H220" stroke="#2A1B12" stroke-width="4"/>
-        <!-- mascot: a little gas cloud (1.15× around its centre) -->
-        <g transform="translate(-18 -31) scale(1.15)">
-          <g fill="#2A1B12">
-            <circle cx="92" cy="166" r="25"/><circle cx="120" cy="146" r="31"/><circle cx="150" cy="164" r="25"/>
-            <circle cx="106" cy="182" r="21"/><circle cx="136" cy="184" r="21"/>
-          </g>
-          <g fill="#8BD450">
-            <circle cx="92" cy="166" r="21"/><circle cx="120" cy="146" r="27"/><circle cx="150" cy="164" r="21"/>
-            <circle cx="106" cy="182" r="17"/><circle cx="136" cy="184" r="17"/><circle cx="120" cy="170" r="22"/>
-          </g>
-          <circle cx="108" cy="140" r="7" fill="#B9EC8A" opacity=".7"/>
-          <g id="face">
-            <circle cx="109" cy="156" r="5.5" fill="#2A1B12"/><circle cx="133" cy="156" r="5.5" fill="#2A1B12"/>
-            <circle cx="111" cy="154" r="1.8" fill="#fff"/><circle cx="135" cy="154" r="1.8" fill="#fff"/>
-            <ellipse cx="100" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/><ellipse cx="142" cy="168" rx="6" ry="3.5" fill="#FF8FA3"/>
-            <path d="M110 167 Q121 180 132 167" fill="#2A1B12"/>
-          </g>
-        </g>
-        <text x="120" y="236" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="34" letter-spacing="2" fill="#FF5A3C" stroke="#2A1B12" stroke-width="5" paint-order="stroke" stroke-linejoin="round">PROUT</text>
-        <!-- lid -->
-        <ellipse cx="120" cy="46" rx="100" ry="24" fill="#FFD23F" stroke="#2A1B12" stroke-width="5"/>
-        <ellipse cx="120" cy="46" rx="80" ry="17" fill="#F2B705" stroke="#2A1B12" stroke-width="3"/>
-        <g id="holes" fill="#2A1B12"></g>
-      </svg>
-      </div>
-    </button>
-    <div class="burst" id="burst" aria-live="polite">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><polygon id="burstStar" fill="#FFFFFF" stroke="#2A1B12" stroke-width="6" stroke-linejoin="round" points=""/></svg>
-      <span id="burstText"></span>
-    </div>
-    <p class="hint" id="hint">Retourne la boîte !</p>
-    <button class="skinlink" id="skinBtn" type="button">Changer de boîte</button>
+      </g>
+        <circle id="cHit" r="150" fill="transparent" tabindex="0" role="button" aria-label="Écraser le coussin"/>
+      </g>
+      <text class="big" id="artUT" x="368" y="724" font-size="222" text-anchor="end" aria-hidden="true">UT</text>
+    </svg>
   </div>
 
-  <div class="picker">
-    <button class="arrow" id="prev" type="button" aria-label="Prout précédent">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <div class="name">
+  <p class="v-note" id="note" aria-live="polite"></p>
+  <p class="v-hint" id="hint"></p>
+  <div class="v-pick">
+    <button id="prev" type="button" aria-label="Prout précédent">‹</button>
+    <div class="v-name">
       <b id="soundName">La Trompette</b>
-      <span class="tag" id="tag" hidden></span>
-      <span class="acts"><button id="shareBtn" type="button" hidden>Partager</button><button id="delBtn" type="button" hidden>Supprimer</button></span>
+      <span class="lab" id="tag" hidden></span>
+      <span class="v-acts"><button id="shareBtn" type="button" hidden>Partager</button><button id="delBtn" type="button" hidden>Supprimer</button></span>
     </div>
-    <button class="arrow" id="next" type="button" aria-label="Prout suivant">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
+    <button id="next" type="button" aria-label="Prout suivant">›</button>
   </div>
+  <div class="v-menu">
+    <button id="groupsBtn" type="button">Mini-jeux</button>
+    <button id="boardBtn" type="button">Top prouts</button>
+    <button id="mineBtn" type="button">Mes prouts</button>
+  </div>
+ </div>
+  <button class="band" id="recBtn" type="button"><span class="band-in"><span class="sq dot"></span><b id="recLabel">Enregistrer</b></span></button>
+</div>
 
-  <button class="rec" id="recBtn" type="button"><span class="dot"></span><span id="recLabel">Enregistrer mon prout</span></button>
-  <div class="leads">
-    <button class="lead" id="groupsBtn" type="button">👯 MINI-JEUX</button>
-    <button class="lead" id="boardBtn" type="button">★ TOP PROUTS</button>
+<!-- Pendant l'enregistrement : le coussin, le chrono, un bouton -->
+<div class="screen pg" id="recScreen" hidden role="dialog" aria-label="Enregistrement en cours">
+  <div class="mid">
+    <svg class="rec-art" viewBox="-160 -160 340 320" aria-hidden="true"><circle cx="8" cy="11" r="134" fill="rgba(22,21,20,.16)"/><use href="#cush"/></svg>
+    <div class="huge rec-time" id="recTime">0,0 s</div>
   </div>
-  <p class="note" id="note" aria-live="polite"></p>
+  <button class="band one" id="recStop" type="button"><span class="sq"></span><b>Arrêter</b></button>
 </div>
 
 <!-- Retro screen 1: the score of a freshly recorded prout -->
-<div class="screen" id="scoreScreen" hidden role="dialog" aria-label="Score de ton prout">
-  <h2>NOUVEAU PROUT !</h2>
-  <p>SCORE</p>
-  <div class="bigscore" id="bigScore">000000</div>
-  <div class="verdict" id="verdict"></div>
-  <div class="jury" id="jury" aria-live="polite"></div>
-  <div class="total" id="juryTotal"></div>
-  <div class="fun" id="fun"></div>
-  <p class="lab">LE NOM DE TON PROUT</p>
-  <div class="ideas" id="titleIdeas"></div>
-  <input class="pxinput" id="titleIn" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="OU CE QUE TU VEUX" aria-label="Le nom de ton prout">
-  <p class="blink">TON NOM</p>
-  <input class="pxinput" id="nameIn" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="PROUTMAN" aria-label="Ton nom dans le classement">
-  <p class="status" id="scoreStatus"></p>
-  <div class="row">
-    <button class="pxbtn" id="scoreOk" type="button">Valider</button>
-    <button class="pxbtn dim" id="scoreTrash" type="button">Jeter</button>
+<div class="screen pg" id="scoreScreen" hidden role="dialog" aria-label="Score de ton prout">
+  <div class="mid">
+    <div class="huge score" id="bigScore">0</div>
+    <div class="huge species" id="verdict"></div>
+    <p class="quote" id="jury" aria-live="polite"></p>
+    <p class="lab who" id="juryTotal"></p>
+    <button class="play" id="scoreReplay" type="button" aria-label="Réécouter"></button>
+    <p class="status" id="scoreStatus"></p>
   </div>
+  <div class="band two"><button id="scoreOk" type="button"><b>Garder</b></button><button class="lnk" id="scoreTrash" type="button">Jeter</button></div>
+  <!-- le nom du prout (première proposition) et celui du joueur ne se saisissent plus ici ; les champs restent pour le code existant -->
+  <div hidden><div id="fun"></div><div id="titleIdeas"></div><input id="titleIn" maxlength="24"><input id="nameIn" maxlength="12"></div>
 </div>
 
 <!-- Retro screen 2: the leaderboard (online by country / world, plus my local prouts) -->
-<div class="screen" id="boardScreen" hidden role="dialog" aria-label="Classement des meilleurs prouts">
+<div class="screen ls" id="boardScreen" hidden role="dialog" aria-label="Classement des meilleurs prouts">
   <h2>TOP PROUTS</h2>
   <div class="tabs" id="tabs" role="tablist">
     <button class="tab on" type="button" data-tab="country" id="tabCountry" role="tab">🌍 PAYS</button>
-    <button class="tab" type="button" data-tab="world" role="tab">🌍 MONDE</button>
-    <button class="tab" type="button" data-tab="mine" role="tab">📱 MOI</button>
+    <button class="tab" type="button" data-tab="world" role="tab">Monde</button>
+    <button class="tab" type="button" data-tab="mine" role="tab">Moi</button>
   </div>
   <p id="boardHint">TOUCHE UN PROUT POUR L'ÉCOUTER ET LE NOTER</p>
   <ol class="board" id="board"></ol>
   <p class="blink" id="boardEmpty" hidden>AUCUN PROUT...<br>ENREGISTRE LE TIEN !</p>
   <p class="status" id="boardStatus"></p>
   <div class="row">
-    <button class="pxbtn dim" id="countryBtn" type="button">Pays</button>
-    <button class="pxbtn" id="boardClose" type="button">Retour</button>
+    <button class="pxbtn" id="countryBtn" type="button">Pays</button>
+    <button class="pxbtn" id="boardClose" type="button" hidden>Retour</button>
   </div>
 </div>
 
 <!-- Retro screen 3: publish a freshly recorded prout to the online leaderboard -->
-<div class="screen" id="pubScreen" hidden role="dialog" aria-label="Publier ton prout">
-  <h2>PUBLIER ?</h2>
-  <p id="pubText">ENVOYER TON PROUT DANS LE TOP PROUTS ?</p>
-  <button class="link" id="pubCity" type="button" hidden></button>
-  <p class="status" id="pubStatus"></p>
-  <button class="link" id="pubCountry" type="button">CHANGER DE PAYS</button>
-  <div class="row">
-    <button class="pxbtn" id="pubOk" type="button">Publier</button>
-    <button class="pxbtn dim" id="pubLater" type="button">Plus tard</button>
+<div class="screen pg" id="pubScreen" hidden role="dialog" aria-label="Publier ton prout">
+  <div class="mid">
+    <div class="huge ask">On le publie ?</div>
+    <p class="note2" id="pubText"></p>
+    <input class="pgin" id="pubName" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ton nom" aria-label="Ton nom dans le classement">
+    <button class="lnk" id="pubCity" type="button" hidden></button>
+    <button class="lnk" id="pubCountry" type="button">Changer de pays</button>
+    <p class="status" id="pubStatus"></p>
   </div>
+  <div class="band two"><button id="pubOk" type="button"><b>Publier</b></button><button class="lnk" id="pubLater" type="button">Plus tard</button></div>
 </div>
 
 <!-- Retro screen 4: pick your country -->
-<div class="screen" id="countryScreen" hidden role="dialog" aria-label="Choisir ton pays">
+<div class="screen ls" id="countryScreen" hidden role="dialog" aria-label="Choisir ton pays">
   <h2>TON PAYS</h2>
   <p>TON PROUT CONCOURT DANS CE PAYS</p>
   <div class="clist" id="clist"></div>
-  <div class="row"><button class="pxbtn dim" id="countryClose" type="button">Retour</button></div>
+  <div class="row nob"><button class="pxbtn dim" id="countryClose" type="button">Retour</button></div>
 </div>
 
 <!-- Retro screen : share one of my prouts as a short vertical video -->
-<div class="screen" id="shareScreen" hidden role="dialog" aria-label="Partager ton prout">
+<div class="screen ls" id="shareScreen" hidden role="dialog" aria-label="Partager ton prout">
   <h2>PARTAGER</h2>
   <p id="shareText">CRÉATION DE LA VIDÉO…</p>
   <canvas id="shareCanvas" width="720" height="1280" aria-hidden="true"></canvas>
   <p class="status" id="shareStatus"></p>
   <div class="row">
     <button class="pxbtn" id="shareGo" type="button" disabled>Envoyer</button>
-    <button class="pxbtn dim" id="shareClose" type="button">Retour</button>
+    <button class="pxbtn dim" id="shareClose" type="button" hidden>Retour</button>
   </div>
 </div>
 
 <!-- Retro screen 5: my groups -->
-<div class="screen" id="groupsScreen" hidden role="dialog" aria-label="Mini-jeux entre potes">
+<div class="screen ls" id="groupsScreen" hidden role="dialog" aria-label="Mini-jeux entre potes">
   <h2>MINI-JEUX</h2>
   <p>À JOUER AVEC TES POTES, EN GROUPE PRIVÉ</p>
   <div id="glist" style="width:100%;max-width:360px;flex:1;min-height:0;overflow-y:auto;margin-top:14px"></div>
@@ -526,12 +710,12 @@ button:active { transform: scale(.96); }
   <div class="row">
     <button class="pxbtn" id="gCreateBtn" type="button">Créer</button>
     <button class="pxbtn" id="gJoinBtn" type="button">Rejoindre</button>
-    <button class="pxbtn dim" id="groupsClose" type="button">Retour</button>
+    <button class="pxbtn dim" id="groupsClose" type="button" hidden>Retour</button>
   </div>
 </div>
 
 <!-- Retro screen 6: create or join a group -->
-<div class="screen" id="gformScreen" hidden role="dialog" aria-label="Créer ou rejoindre un groupe">
+<div class="screen ls" id="gformScreen" hidden role="dialog" aria-label="Créer ou rejoindre un groupe">
   <h2 id="gformTitle">CRÉER UN GROUPE</h2>
   <p id="gformHint">UN CODE À PARTAGER SERA GÉNÉRÉ</p>
   <label class="status" for="gName" id="gNameLabel">NOM DU GROUPE</label>
@@ -546,34 +730,48 @@ button:active { transform: scale(.96); }
 </div>
 
 <!-- Retro screen 7: one group (gallery, guess game, challenges, scores) -->
-<div class="screen" id="groupScreen" hidden role="dialog" aria-label="Groupe">
-  <h2 id="gTitle">GROUPE</h2>
-  <button class="link" id="gCode" type="button">CODE : ABCDEF · PARTAGER</button>
+<div class="screen ls" id="groupScreen" hidden role="dialog" aria-label="Groupe">
+  <button class="lab gname" id="gTitle" type="button">GROUPE</button>
   <p class="gsub" id="gSub" hidden></p>
   <div class="ghub" id="gHub" hidden></div>
   <div class="guess" id="gGuess" hidden></div>
-  <div id="gDefis" hidden style="width:100%;max-width:360px"></div>
+  <div id="gDefis" hidden></div>
   <ol class="board" id="gBoard"></ol>
   <p class="blink" id="gBoardEmpty" hidden></p>
   <p class="status" id="gBoardStatus"></p>
-  <div class="row">
-    <button class="pxbtn dim" id="gLeave" type="button">Quitter</button>
-    <button class="pxbtn" id="groupClose" type="button">Retour</button>
+  <div class="row" id="gRow">
+    <button class="pxbtn" id="gPlay" type="button">Jouer</button>
+    <div class="gnames" id="gNames" hidden></div>
+    <button class="pxbtn dim" id="gCode" type="button">Inviter</button>
+    <button class="pxbtn dim" id="gLeave" type="button" hidden>Quitter le groupe</button>
+    <button class="pxbtn" id="groupClose" type="button" hidden>Retour</button>
   </div>
 </div>
 
 <!-- Retro screen 8: daily challenge + medals -->
-<div class="screen" id="medalsScreen" hidden role="dialog" aria-label="Mes exploits">
-  <h2>MES EXPLOITS</h2>
-  <div class="rank" id="rankBox"></div>
-  <div class="tabs" id="xtabs" role="tablist">
-    <button class="tab on" type="button" data-tab="missions" role="tab">🎯 MISSIONS</button>
-    <button class="tab" type="button" data-tab="medals" role="tab">🏅 MÉDAILLES</button>
-    <button class="tab" type="button" data-tab="mystery" role="tab">❓ MYSTÈRES</button>
+<div class="screen ls" id="medalsScreen" hidden role="dialog" aria-label="Mes exploits">
+  <div class="xhome" id="xHome">
+    <p class="lab">Ton titre</p>
+    <div class="huge xt" id="xTitle"></div>
+    <div id="xBar"></div>
+    <p class="xnext" id="xNext"></p>
+    <p class="lab xl" id="xUnlLab">Le titre suivant débloque</p>
+    <div class="unl" id="xUnl"></div>
+    <p class="lab xl" id="xSkinLab">Tes coussins</p>
+    <div class="unl pick" id="xSkins"></div>
   </div>
-  <div class="xbody" id="xbody"></div>
+  <div class="xdetail" id="xDetail" hidden>
+    <h2>Médailles</h2>
+    <div class="rank" id="rankBox" hidden></div>
+    <div class="tabs" id="xtabs" role="tablist">
+      <button class="tab on" type="button" data-tab="missions" role="tab">Missions</button>
+      <button class="tab" type="button" data-tab="medals" role="tab">Médailles</button>
+      <button class="tab" type="button" data-tab="mystery" role="tab">Mystères</button>
+    </div>
+    <div class="xbody" id="xbody"></div>
+  </div>
   <p class="status" id="medalStatus"></p>
-  <div class="row"><button class="pxbtn" id="medalsClose" type="button">Retour</button></div>
+  <div class="row" id="xRow"><button class="pxbtn" id="xMedalsBtn" type="button">Médailles</button><span class="xcount" id="xCount"></span><button class="pxbtn" id="medalsClose" type="button" hidden>Retour</button></div>
 </div>
 
 <script src="supabase-config.js"></script>
@@ -595,7 +793,8 @@ button:active { transform: scale(.96); }
   try { LANG = localStorage.getItem('proutbox.lang'); } catch (e) {}
   if (LANGS.indexOf(LANG) < 0) { var nl = (navigator.language || 'fr').toLowerCase().slice(0, 2); LANG = LANGS.indexOf(nl) >= 0 ? nl : (I18N.en ? 'en' : 'fr'); }
   var DICT = I18N[LANG] || null;
-  function T(s) { var out = (DICT && s != null && DICT[s] != null) ? DICT[s] : s; for (var i = 1; i < arguments.length; i++) out = String(out).split('{' + (i - 1) + '}').join(arguments[i]); return out; }
+  var EMO = null; try { EMO = new RegExp('[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{26FF}\\u{2B50}\\u{2753}\\u{23F3}\\u{FE0F}]\\s?', 'gu'); } catch (e) {}
+  function T(s) { var out = (DICT && s != null && DICT[s] != null) ? DICT[s] : s; if (EMO && typeof out === 'string') out = out.replace(EMO, ''); for (var i = 1; i < arguments.length; i++) out = String(out).split('{' + (i - 1) + '}').join(arguments[i]); return out; }
   function P(n, one, many) { return T((LANG === 'fr' ? n > 1 : n !== 1) ? many : one, n); } // pluriel : « 0 vote » en français, « 0 votes » ailleurs
   function num(v) { return LANG === 'fr' ? v : String(v).replace(',', '.'); }
   document.documentElement.lang = LANG;
@@ -616,7 +815,13 @@ button:active { transform: scale(.96); }
     { id: 'discret', name: 'Le Discret', bang: 'pfff…' },
     { id: 'mouille', name: 'Le Mouillé', bang: 'BLRRPF !' },
     { id: 'rafale', name: 'La Rafale', bang: 'PA-PA\nPRRT !' },
-    { id: 'grincant', name: 'Le Grinçant', bang: 'IIIRRT ?' }
+    { id: 'grincant', name: 'Le Grinçant', bang: 'IIIRRT ?' },
+    // un prout de plus à chaque nouveau titre (rank = le rang du titre dans RANKS)
+    { id: 'canard', name: 'Le Canard', rank: 1 },
+    { id: 'tonnerre', name: 'Le Tonnerre', rank: 2 },
+    { id: 'moustique', name: 'Le Moustique', rank: 3 },
+    { id: 'moto', name: 'La Moto', rank: 4 },
+    { id: 'legende', name: 'Le Légendaire', rank: 5 }
   ];
   var PRESETS = {
     trompette: [{ at: 0, dur: 1.35, f0: 98, f1: 68, flut: [24, 32], noise: .22, cut: 950, vol: .95 }],
@@ -630,35 +835,35 @@ button:active { transform: scale(.96); }
       { at: .62, dur: .12, f0: 135, f1: 120, flut: [30, 36], noise: .3, cut: 1000, vol: .8 },
       { at: .82, dur: .7, f0: 105, f1: 70, flut: [22, 30], noise: .3, cut: 950, vol: .95 }
     ],
-    grincant:  [{ at: 0, dur: 1.15, f0: 240, f1: 120, flut: [40, 56], noise: .12, cut: 1900, vol: .6 }]
+    grincant:  [{ at: 0, dur: 1.15, f0: 240, f1: 120, flut: [40, 56], noise: .12, cut: 1900, vol: .6 }],
+    canard: [
+      { at: 0, dur: .22, f0: 330, f1: 250, flut: [22, 28], noise: .2, cut: 2100, vol: .7 },
+      { at: .32, dur: .34, f0: 340, f1: 230, flut: [20, 26], noise: .2, cut: 2100, vol: .75 }
+    ],
+    tonnerre:  [{ at: 0, dur: 1.9, f0: 64, f1: 38, flut: [9, 15], noise: .65, cut: 560, vol: 1, gaps: .2 }],
+    moustique: [{ at: 0, dur: 1.25, f0: 430, f1: 370, flut: [62, 84], noise: .08, cut: 2600, vol: .42 }],
+    moto: [
+      { at: 0, dur: .5, f0: 70, f1: 120, flut: [16, 22], noise: .3, cut: 900, vol: .85 },
+      { at: .5, dur: .5, f0: 95, f1: 165, flut: [22, 30], noise: .3, cut: 1100, vol: .9 },
+      { at: 1.0, dur: .9, f0: 130, f1: 240, flut: [30, 44], noise: .25, cut: 1500, vol: .9 }
+    ],
+    legende: [
+      { at: 0, dur: 1.6, f0: 96, f1: 58, flut: [20, 28], noise: .3, cut: 950, vol: 1 },
+      { at: 1.65, dur: .14, f0: 120, f1: 110, flut: [30, 36], noise: .3, cut: 1000, vol: .85 },
+      { at: 1.85, dur: .14, f0: 128, f1: 112, flut: [30, 36], noise: .3, cut: 1000, vol: .85 },
+      { at: 2.05, dur: .9, f0: 88, f1: 44, flut: [14, 22], noise: .45, cut: 800, vol: 1 }
+    ]
   };
   var SVGNS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
-  var can = $('can');
-  can.classList.remove('idle');
+  var can = $('cush'); // le coussin de l'accueil (l'ancienne boîte)
   var mine = [];          // my recordings: {id, name, blob, created, buffer?}
   var index = 0;          // position in the combined list (classics, then mine)
   var playingUntil = 0, playTimer = null;
   var recording = false;
 
-  // lid holes + comic burst
-  (function () {
-    var g = $('holes');
-    var add = function (x, y, r) { var c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r); g.appendChild(c); };
-    add(120, 46, 3.2);
-    [[24, 5.5, 8], [48, 11, 14], [66, 14.5, 20]].forEach(function (ring) {
-      for (var i = 0; i < ring[2]; i++) { var a = i / ring[2] * Math.PI * 2; add(120 + Math.cos(a) * ring[0], 46 + Math.sin(a) * ring[1], 2.8); }
-    });
-    var pts = [], n = 16;
-    for (var i = 0; i < n * 2; i++) {
-      var a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 66 : 94 + (i % 4 ? 0 : 4);
-      pts.push((100 + Math.cos(a) * r).toFixed(1) + ',' + (100 + Math.sin(a) * r).toFixed(1));
-    }
-    $('burstStar').setAttribute('points', pts.join(' '));
-  })();
-
   // ================= audio engine =================
-  var ctx = null, noiseBuf = null, master = null, silentEl = null;
+  var ctx = null, noiseBuf = null, master = null, silentEl = null, analyser = null, liveOut = null; // liveOut : la sortie du prout en cours, pour le couper quand on relâche le coussin
   function silentWavUrl() {
     var n = 800, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
     var w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -697,6 +902,7 @@ button:active { transform: scale(.96); }
       master = ctx.createGain(); master.gain.value = 1;
       var boost = ctx.createGain(); boost.gain.value = 2.2;
       master.connect(comp); comp.connect(boost); boost.connect(ctx.destination);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 256; master.connect(analyser); // le niveau du son, que suit le dessin du coussin
       var len = ctx.sampleRate * 2;
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
       var d = noiseBuf.getChannelData(0);
@@ -784,8 +990,8 @@ button:active { transform: scale(.96); }
     return end;
   }
   function playPreset(id) {
-    var t0 = ctx.currentTime + .03, last = t0;
-    PRESETS[id].forEach(function (v) { last = Math.max(last, voice(v, t0 + v.at)); });
+    var t0 = ctx.currentTime + .03, last = t0, g = ctx.createGain(); g.connect(master); liveOut = g;
+    PRESETS[id].forEach(function (v) { last = Math.max(last, voice(v, t0 + v.at, ctx, g)); });
     keepAudio(last - t0);
     return last - t0;
   }
@@ -798,7 +1004,7 @@ button:active { transform: scale(.96); }
     var go = function (buf) {
       var s = ctx.createBufferSource(); s.buffer = buf;
       var g = ctx.createGain(); g.gain.value = .55;
-      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration);
+      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration); liveOut = g;
       return buf.duration;
     };
     if (rec.buffer) return Promise.resolve(go(rec.buffer));
@@ -808,40 +1014,31 @@ button:active { transform: scale(.96); }
 
   // ================= the list of prouts =================
   function list() {
-    return SOUNDS.map(function (s) { return { kind: 'preset', id: s.id, name: s.name, bang: s.bang }; })
+    var rk = typeof rankIdx === 'function' ? rankIdx() : 0;
+    return SOUNDS.filter(function (s) { return !s.rank || s.rank <= rk; }).map(function (s) { return { kind: 'preset', id: s.id, name: s.name, bang: s.bang }; })
       .concat(mine.map(function (r) { return { kind: 'rec', id: r.id, name: r.title ? T(r.title) : r.name, bang: 'PROUT\nMAISON !', rec: r }; }));
   }
   function current() { var l = list(); index = (index + l.length) % l.length; return l[index]; }
   function show() {
     var c = current();
-    $('soundName').textContent = c.kind === 'preset' ? T(c.name) : c.name;
-    $('soundName').classList.toggle('long', $('soundName').textContent.length > 13);
+    $('soundName').textContent = ('0' + (index + 1)).slice(-2) + ' ' + (c.kind === 'preset' ? T(c.name) : c.name);
     $('delBtn').hidden = c.kind !== 'rec'; $('shareBtn').hidden = c.kind !== 'rec';
     var hasScore = c.kind === 'rec' && c.rec.score != null;
     $('tag').hidden = !hasScore;
-    if (hasScore) $('tag').textContent = pad6(c.rec.score) + ' PTS · ' + (c.rec.title ? c.rec.name : T((c.rec.stats && c.rec.stats.species) || '???')); // prout baptisé : le nom en gros, l'auteur ici
+    if (hasScore) { var by = c.rec.title ? c.rec.name : T((c.rec.stats && c.rec.stats.species) || '???'); $('tag').textContent = Math.round(c.rec.score) + ' PTS' + (by ? ' · ' + by : ''); } // prout baptisé : le nom en gros, l'auteur ici
     if (typeof fitCan === 'function') setTimeout(fitCan, 0); // the picker height changes with the tag
     resetDel();
     try { localStorage.setItem('proutbox.pick', c.kind + ':' + c.id); } catch (e) {}
   }
-  $('prev').addEventListener('click', function () { index--; show(); fire(); });
-  $('next').addEventListener('click', function () { index++; show(); fire(); });
+  $('prev').addEventListener('click', function () { index--; show(); });
+  $('next').addEventListener('click', function () { index++; show(); });
 
   // ================= one prout =================
   function note(t) { $('note').textContent = t || ''; }
-  function showPlaying(text, dur) {
-    $('burstText').textContent = T(text);
-    $('burst').classList.add('show');
+  function showPlaying(text, dur) { // un prout part : le coussin s'écrase pendant `dur` secondes (voir « le coussin de l'accueil »)
     try { navigator.vibrate && navigator.vibrate([60, 30, 80, 30, 120]); } catch (e) {}
-    document.body.classList.add('playing');
-    can.classList.add('wiggle');
     playingUntil = Date.now() + dur * 1000;
-    clearTimeout(playTimer);
-    playTimer = setTimeout(function () {
-      document.body.classList.remove('playing');
-      can.classList.remove('wiggle');
-      $('burst').classList.remove('show');
-    }, dur * 1000 + 300);
+    squash(dur);
   }
   function fire() {
     if (recording || screenOpen || document.hidden) return Promise.resolve(0);
@@ -900,10 +1097,11 @@ button:active { transform: scale(.96); }
 
   // ================= record =================
   var mediaRec = null, recStream = null, chunks = [], recStart = 0, tick = null, stopT = null;
-  function setRecUI(on, sec) {
-    $('recBtn').classList.toggle('on', on);
-    $('recLabel').textContent = on ? T('Stop · 0:0{0}', sec) : T('Enregistrer mon prout');
+  function setRecUI(on, sec) { // l'écran d'enregistrement : le coussin, le chrono, un bouton
+    $('recScreen').hidden = !on;
+    if (on) $('recTime').textContent = num((sec || 0).toFixed(1).replace('.', ',')) + ' s';
   }
+  $('recStop').addEventListener('click', function () { stopRec(); });
   function startRec() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       note(T('Micro indisponible sur ce navigateur')); return;
@@ -931,7 +1129,7 @@ button:active { transform: scale(.96); }
       };
       recording = true; recStart = Date.now(); note('');
       mediaRec.start(); setRecUI(true, 0);
-      tick = setInterval(function () { setRecUI(true, Math.min(6, Math.floor((Date.now() - recStart) / 1000))); }, 250);
+      tick = setInterval(function () { setRecUI(true, Math.min(6, (Date.now() - recStart) / 1000)); }, 100);
       stopT = setTimeout(stopRec, 6000);
     }).catch(function (err) {
       setAudioSession('playback');
@@ -1105,7 +1303,7 @@ button:active { transform: scale(.96); }
     groupsScreen: function () { closeScreens(); },
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
-    medalsScreen: function () { closeScreens(); },
+    medalsScreen: function () { if (xTab !== 'home') { xTab = 'home'; renderExploits(); } else closeScreens(); },
     shareScreen: function () { closeShare(); }
   };
   Object.keys(BACK).forEach(function (id) {
@@ -1169,69 +1367,37 @@ button:active { transform: scale(.96); }
   }
   try { var sn = localStorage.getItem('proutbox.name') || localStorage.getItem('proutbox.initials') || ''; $('nameIn').value = sn === 'AAA' ? '' : sn; } catch (e) {}
   $('nameIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('nameIn').blur(); } });
+  // Le verdict tient en un écran : le score, l'espèce, la réplique du juge le plus généreux, réécouter, garder ou jeter.
   function renderJury(st) {
-    var box = $('jury'); box.innerHTML = '';
-    var total = 0;
-    JURY.forEach(function (j, i) {
-      var v = st.jury[i]; total += v.n;
-      var el = document.createElement('div'); el.className = 'judge';
-      var face = document.createElement('span'), who = document.createElement('span'), note = document.createElement('i'), q = document.createElement('q');
-      face.className = 'face'; face.textContent = j.face;
-      who.className = 'who'; who.textContent = T(j.name); note.textContent = v.n + '/10'; who.appendChild(note);
-      q.textContent = T(v.line);
-      el.appendChild(face); el.appendChild(who); el.appendChild(q); box.appendChild(el);
-    });
-    $('juryTotal').textContent = '';
-    $('fun').innerHTML = '';
-    return total;
+    var b = 0; st.jury.forEach(function (v, i) { if (v.n > st.jury[b].n) b = i; });
+    $('jury').textContent = st.recale ? T('Gardé sur ce téléphone, mais pas publiable : on dirait une voix.') : '« ' + T(st.jury[b].line) + ' »';
+    $('juryTotal').textContent = st.recale ? '' : T(JURY[b].name) + ' · ' + st.jury[b].n + '/10';
+    $('jury').style.opacity = 0; $('juryTotal').style.opacity = 0; $('fun').innerHTML = '';
   }
-  function revealJury(st) {
-    var kids = $('jury').children, total = 0;
-    JURY.forEach(function (_, i) {
-      setTimeout(function () {
-        kids[i].classList.add('in'); blip(520 + i * 180, .09, .05);
-        total += st.jury[i].n;
-        if (i === JURY.length - 1) {
-          $('juryTotal').textContent = T('JURY : {0}/30', total);
-          $('fun').innerHTML = T('MAGNITUDE : {0} SUR L’ÉCHELLE DE RICHTER DU SLIP', num(st.fun.mag)) + '<br>' + T('PIGEONS EFFRAYÉS : {0}', st.fun.pigeons) + '<br>' + T('DISTANCE DE SÉCURITÉ : {0} M', num(st.fun.dist))
-            + (st.recale ? '<br><span class="bad">' + T('LE JURY LE GARDE SUR CE TÉLÉPHONE MAIS REFUSE DE LE PUBLIER : C’EST UNE VOIX') + '</span>' : '');
-          jingle();
-        }
-      }, 350 * (i + 1));
-    });
-  }
+  function revealJury(st) { $('jury').style.opacity = 1; $('juryTotal').style.opacity = 1; jingle(); }
+  var shown = null;
   function openScore(r) {
-    pending = r;
+    pending = r; shown = r;
     var st = r.stats;
-    $('bigScore').textContent = '000000'; $('verdict').textContent = ''; $('scoreStatus').textContent = ''; $('scoreOk').disabled = false;
+    $('bigScore').textContent = '0'; $('verdict').textContent = ''; $('scoreStatus').textContent = ''; $('scoreOk').disabled = false;
     renderJury(st); showIdeas(st, r.title);
-    $('scoreScreen').scrollTop = 0;
     openScreen('scoreScreen');
     var t0 = performance.now(), D = 1400, last = -1;
     (function step(now) {
       var k = Math.min(1, (now - t0) / D); k = 1 - Math.pow(1 - k, 3);
-      $('bigScore').textContent = pad6(r.score * k);
+      $('bigScore').textContent = Math.round(r.score * k);
       var tick = Math.floor(k * 16);
       if (tick !== last) { last = tick; blip(260 + tick * 50, .05, .04); }
-      if (k < 1) requestAnimationFrame(step); else { $('verdict').classList.toggle('bad', !!st.recale); $('verdict').textContent = st.recale ? T('RECALÉ : ON DIRAIT UNE VOIX, PAS UN PROUT') : T('ESPÈCE : {0}', T(st.species)); revealJury(st); }
+      if (k < 1) requestAnimationFrame(step); else { $('verdict').textContent = st.recale ? T('Recalé') : T(st.species); revealJury(st); }
     })(t0);
   }
+  $('scoreReplay').addEventListener('click', function () { if (shown && unlockAudio()) playRecording(shown).catch(function () {}); });
+  // « Garder » : le prout prend la première proposition de nom ; le nom du joueur n'est demandé qu'à la publication.
   $('scoreOk').addEventListener('click', function () {
     if (!pending) { closeScreens(); return; }
-    var nm = cleanName($('nameIn').value);
-    if (!validName(nm)) { $('scoreStatus').textContent = T('DONNE-TOI UN NOM : 2 À 12 LETTRES OU CHIFFRES'); blip(180, .2, .06); return; }
-    var ti = cleanTitle($('titleIn').value); // vide = pas de titre, le prout garde le nom de son espèce
-    if (ti && !validTitle(ti)) { $('scoreStatus').textContent = T('NOM DU PROUT : 2 À 24 LETTRES OU CHIFFRES'); blip(180, .2, .06); return; }
-    ti = titleKey(ti);
-    // le serveur dit si les deux noms passent son filtre ; hors ligne ou en cas d'erreur on accepte (revérifié à la publication)
-    $('scoreOk').disabled = true; $('scoreStatus').textContent = '';
-    var ask = function (fn, args) { return online() ? rpc(fn, args).catch(function () { return true; }) : Promise.resolve(true); };
-    Promise.all([ask('name_ok', { p_name: nm }), ti ? ask('title_ok', { p_title: ti }) : true]).then(function (ok) {
-      $('scoreOk').disabled = false;
-      if (ok[0] === false) { $('scoreStatus').textContent = T('CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE'); blip(180, .2, .06); return; }
-      if (ok[1] === false) { $('scoreStatus').textContent = T('CE NOM DE PROUT EST REFUSÉ, CHOISIS-EN UN AUTRE'); blip(180, .2, .06); return; }
-      if (pending) acceptScore(nm, ti);
-    });
+    var nm = cleanName($('nameIn').value); if (!validName(nm)) nm = '';
+    var ti = cleanTitle($('titleIn').value); if (ti && !validTitle(ti)) ti = '';
+    acceptScore(nm, titleKey(ti));
   });
   function acceptScore(nm, ti) {
     var r = pending; pending = null;
@@ -1245,7 +1411,7 @@ button:active { transform: scale(.96); }
     if (r.stats && r.stats.recale) { recContext = null; note(withMedal(T('Gardé sur ce téléphone, mais le jury ne publie pas les voix !'))); can.classList.add('flipped'); fire().then(flipBackLater); return; }
     if (recContext) { var rc = recContext; recContext = null; publishToGroup(r, rc); return; }
     if (online()) { openPublish(r); return; }
-    note(T('Enregistré ! Retourne la boîte pour l’entendre'));
+    note(T('Enregistré ! Écrase le coussin pour l’entendre'));
     can.classList.add('flipped'); fire().then(flipBackLater);
   }
   $('scoreTrash').addEventListener('click', function () { var was = pending; pending = null; recContext = null; closeScreens(); if (was) note(T('Prout jeté')); });
@@ -1324,7 +1490,7 @@ button:active { transform: scale(.96); }
   var pubRec = null, pubCity = null, pubCityOff = false, citySeq = 0;
   function pubTextRefresh() {
     if (!pubRec) return;
-    $('pubText').textContent = T('ENVOYER « {0} · {1} » DANS LE TOP PROUTS {2} {3} ?', pubRec.name, proutName(pubRec.title, (pubRec.stats && pubRec.stats.species) || '???'), flag(country), countryName(country).toUpperCase());
+    $('pubText').textContent = T('« {0} » ira dans le Top prouts {1} {2}, sous ton nom.', proutName(pubRec.title, (pubRec.stats && pubRec.stats.species) || '???'), flag(country), countryName(country));
     var b = $('pubCity');
     if (pubCity && !pubCityOff) { b.hidden = false; b.textContent = T('📍 {0} · TOUCHE POUR RETIRER', pubCity.toUpperCase()); }
     else if (pubCity && pubCityOff) { b.hidden = false; b.textContent = T('📍 SANS MA VILLE · TOUCHE POUR REMETTRE'); }
@@ -1360,6 +1526,7 @@ button:active { transform: scale(.96); }
   function openPublish(r) {
     pubRec = r;
     $('pubStatus').textContent = ''; $('pubOk').disabled = false;
+    $('pubName').value = cleanName($('nameIn').value);
     pubTextRefresh();
     openScreen('pubScreen');
     locateCity();
@@ -1376,7 +1543,10 @@ button:active { transform: scale(.96); }
   }
   $('pubOk').addEventListener('click', function () {
     if (!pubRec) return;
-    var r = pubRec; $('pubOk').disabled = true; $('pubStatus').textContent = T('ENVOI…');
+    var r = pubRec, nm = cleanName($('pubName').value); // le nom du joueur se donne ici, une fois (le serveur le filtre)
+    if (!validName(nm)) { $('pubStatus').textContent = T('DONNE-TOI UN NOM : 2 À 12 LETTRES OU CHIFFRES'); blip(180, .2, .06); return; }
+    r.name = nm; $('nameIn').value = nm; try { localStorage.setItem('proutbox.name', nm); } catch (e) {}
+    $('pubOk').disabled = true; $('pubStatus').textContent = T('ENVOI…');
     publish(r).then(function () {
       pubRec = null; closeScreens(); jingle();
       exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
@@ -1389,6 +1559,7 @@ button:active { transform: scale(.96); }
     note(withMedal(T('Enregistré ! Tu pourras le publier depuis TOP PROUTS › MOI')));
     can.classList.add('flipped'); fire().then(flipBackLater);
   });
+  $('pubName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pubName').blur(); } });
   $('pubCountry').addEventListener('click', function () { var r = pubRec; openCountry(function () { openPublish(r); }); });
 
   // --- remote playback (cached) ---
@@ -1415,7 +1586,7 @@ button:active { transform: scale(.96); }
     var li = document.createElement('li');
     var rk = document.createElement('span'), nm = document.createElement('span'), sc = document.createElement('span');
     rk.className = 'rk'; nm.className = 'nm'; sc.className = 'sc';
-    rk.textContent = (i + 1) + '.'; nm.textContent = name; sc.textContent = right;
+    rk.textContent = (i + 1); nm.textContent = name; sc.textContent = right;
     if (sub) { var s = document.createElement('small'); s.textContent = sub; nm.appendChild(s); }
     if (rightSub) { var s2 = document.createElement('small'); s2.textContent = rightSub; sc.appendChild(s2); }
     li.appendChild(rk); li.appendChild(nm); li.appendChild(sc);
@@ -1434,7 +1605,7 @@ button:active { transform: scale(.96); }
     var ol = $('board'); ol.innerHTML = ''; more = more || [];
     rows.concat(more).forEach(function (row, i) {
       if (more.length && i === rows.length) { var sep = document.createElement('li'); sep.className = 'sep'; sep.textContent = rows.length ? T('🌍 ET AILLEURS DANS LE MONDE') : T('PERSONNE ENCORE DANS TON PAYS : SOIS LE PREMIER ! EN ATTENDANT, LE MONDE :'); ol.appendChild(sep); }
-      var li = rowEl(i < rows.length ? i : i - rows.length, row.initials + ' ' + flag(row.country), proutName(row.title, row.species) + (row.city ? ' · 📍 ' + row.city.toUpperCase() : ''), '💩 ' + (row.votes ? Number(row.avg).toFixed(1) : '–'), P(row.votes, '{0} VOTE', '{0} VOTES') + (row.my_stars ? T(' · TOI {0}', row.my_stars) : ''));
+      var li = rowEl(i < rows.length ? i : i - rows.length, row.initials + ' ' + flag(row.country), proutName(row.title, row.species) + (row.city ? ' · ' + row.city.toUpperCase() : ''), (row.votes ? num(Number(row.avg).toFixed(1).replace('.', ',')) + ' / 5' : '–'), P(row.votes, '{0} VOTE', '{0} VOTES') + (row.my_stars ? T(' · TOI {0}', row.my_stars) : ''));
       var rate = null;
       li.addEventListener('click', function (e) {
         if (rate && rate.contains(e.target)) return;
@@ -1455,7 +1626,7 @@ button:active { transform: scale(.96); }
                 var v = res && res[0]; if (!v) return;
                 if (!row.my_stars) exploit({ votes: (X.votes || 0) + 1 });
                 row.votes = v.votes; row.avg = v.avg; row.my_stars = k;
-                li.querySelector('.sc').childNodes[0].textContent = '💩 ' + Number(v.avg).toFixed(1);
+                li.querySelector('.sc').childNodes[0].textContent = num(Number(v.avg).toFixed(1).replace('.', ',')) + ' / 5';
                 li.querySelector('.sc small').textContent = P(v.votes, '{0} VOTE', '{0} VOTES') + T(' · TOI {0}', k);
                 lab.textContent = T('TA NOTE : {0}/5 · CHANGE-LA ?', k);
                 $('boardStatus').textContent = T('MERCI POUR TA NOTE !');
@@ -1501,8 +1672,8 @@ button:active { transform: scale(.96); }
     var rows = mine.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0) || a.created - b.created; });
     rows.forEach(function (r, i) {
       var s = r.remoteId && mineStatus[r.remoteId], recale = r.stats && r.stats.recale;
-      var state = !r.remoteId ? (recale ? T('RECALÉ (VOIX)') : '') : !s ? T('EN LIGNE {0}', flag(r.country || country)) : s.hidden ? T('REFUSÉ') : s.approved ? T('EN LIGNE {0}', flag(r.country || country)) + (s.votes ? ' · 💩 ' + Number(s.avg).toFixed(1) : '') : T('⏳ EN VALIDATION');
-      var li = rowEl(i, r.name || '???', proutName(r.title, r.stats && r.stats.species), pad6(r.score || 0), state);
+      var state = !r.remoteId ? (recale ? T('RECALÉ (VOIX)') : '') : !s ? T('EN LIGNE {0}', flag(r.country || country)) : s.hidden ? T('REFUSÉ') : s.approved ? T('EN LIGNE {0}', flag(r.country || country)) + (s.votes ? ' · ' + num(Number(s.avg).toFixed(1).replace('.', ',')) + ' / 5' : '') : T('⏳ EN VALIDATION');
+      var li = rowEl(i, proutName(r.title, r.stats && r.stats.species) || '???', r.name || '', Math.round(r.score || 0), state);
       if (online() && !r.remoteId && !recale) {
         var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pub'; pb.textContent = T('PUBLIER');
         pb.addEventListener('click', function (e) { e.stopPropagation(); openPublish(r); });
@@ -1553,6 +1724,7 @@ button:active { transform: scale(.96); }
   });
   $('countryBtn').addEventListener('click', function () { openCountry(function () { boardTab = 'country'; openBoard(); }); });
   $('boardBtn').addEventListener('click', openBoard);
+  $('mineBtn').addEventListener('click', function () { boardTab = 'mine'; openBoard(); });
   $('boardClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
 
   // --- demo mode (easter egg, also used for the App Store screenshots): 5 taps on the title ---
@@ -1600,62 +1772,77 @@ button:active { transform: scale(.96); }
   });
 
   // ================= box skin: can or whoopee cushion =================
-  var skin = 'can';
-  try { skin = localStorage.getItem('proutbox.skin') || 'can'; } catch (e) {}
+  // ================= le coussin et ses couleurs =================
+  // Il n'y a plus que le coussin. Chaque titre gagné (RANKS) en débloque une couleur ; le joueur choisit dans « Exploits ».
+  var skin = 'cushion';
+  var SKINS = [ // nom, couleur, sombre, plus sombre, reflet
+    ['Coussin orange', '#FF4A1C', '#DB3A10', '#B92D0A', '#FF8A66'],
+    ['Coussin lilas', '#B79CFF', '#8E6BE8', '#6F4FCB', '#D9CBFF'],
+    ['Coussin vert', '#7CCB4A', '#57A52B', '#3F8418', '#B4E88E'],
+    ['Coussin bleu', '#4AA8FF', '#2281DB', '#1663B0', '#9CCFFF'],
+    ['Coussin rose', '#FF6FA8', '#DB4683', '#B52F66', '#FFB3CF'],
+    ['Coussin doré', '#F6C21F', '#D39E0C', '#A97C05', '#FFE27A']
+  ];
+  var skinIdx = 0;
+  try { skinIdx = parseInt(localStorage.getItem('proutbox.cushion'), 10) || 0; } catch (e) {}
   function applySkin() {
-    $('skinCan').style.display = skin === 'can' ? 'block' : 'none'; $('skinCushion').style.display = skin === 'cushion' ? 'block' : 'none'; // SVG elements have no .hidden
-    $('skinBtn').textContent = skin === 'can' ? T('Passer au coussin péteur') : T('Revenir à la canette');
-    $('canBtn').setAttribute('aria-label', skin === 'can' ? T('Retourner la boîte') : T('Écraser le coussin'));
+    if (typeof rankIdx === 'function' && skinIdx > rankIdx()) skinIdx = 0;
+    var c = SKINS[skinIdx] || SKINS[0];
+    $('cSkin').setAttribute('fill', c[1]);
+    Array.prototype.forEach.call($('cush').querySelectorAll('[data-c]'), function (n) {
+      var k = n.getAttribute('data-c');
+      if (k === 'd') n.setAttribute('fill', c[2]); else if (k === 'ds') n.setAttribute('stroke', c[2]);
+      else if (k === 'dd') { if (n.getAttribute('fill') && n.getAttribute('fill') !== 'none') n.setAttribute('fill', c[3]); else n.setAttribute('stroke', c[3]); }
+      else if (k === 'l') n.setAttribute('fill', c[4]);
+    });
   }
-  $('skinBtn').addEventListener('click', function () { skin = skin === 'can' ? 'cushion' : 'can'; try { localStorage.setItem('proutbox.skin', skin); } catch (e) {} applySkin(); blip(skin === 'can' ? 700 : 500, .08); if (skin === 'cushion' && !X.cushion) exploit({ cushion: true }); });
-  applySkin();
+  function miniCush(i, locked) { // une pastille de coussin, pour montrer une couleur
+    var c = SKINS[i];
+    return '<svg viewBox="-60 -60 120 120" width="54" height="54" aria-hidden="true"><g transform="rotate(-34)"><path d="M36 -7 L54 -15 Q60 0 54 15 L36 7Z" fill="' + (locked ? 'none' : c[2]) + '"' + (locked ? ' stroke="#161514" stroke-width="3" stroke-dasharray="5 5"' : '') + '/></g>'
+      + (locked ? '<circle r="40" fill="#EFEBE1" stroke="#161514" stroke-width="3" stroke-dasharray="6 6"/>' : '<circle r="42" fill="' + c[2] + '"/><circle r="31" fill="' + c[1] + '"/>') + '</svg>';
+  }
+  var WAVE = '<svg viewBox="-60 -60 120 120" width="54" height="54" aria-hidden="true"><circle r="42" fill="#161514"/><g stroke="#EFEBE1" stroke-width="7" stroke-linecap="round"><path d="M-24 -8V8M-12 -20V20M0 -12V12M12 -24V24M24 -6V6"/></g></svg>';
 
   // ================= partager un de ses prouts : une petite vidéo verticale (boîte, nom, score, le son) =================
   // La vidéo est filmée en direct sur un canvas 720 × 1280 (MediaRecorder sur canvas.captureStream + la piste audio du
   // moteur), puis envoyée par la feuille de partage du téléphone (navigator.share avec un fichier). Le partage doit
   // partir d'un toucher : d'où le bouton « Envoyer » une fois la vidéo prête. Sans vidéo possible : le son, sinon le texte.
   var shareFile = null, shareSeq = 0, shareMsg = '';
-  function skinPicture() {
+  function skinPicture() { // le coussin de l'accueil, rendu en image pour la vidéo de partage
     return new Promise(function (res) {
-      var svg = (skin === 'cushion' ? $('skinCushion') : $('skinCan')).cloneNode(true), label = null, t = svg.querySelector('text');
-      if (t) { label = { x: +t.getAttribute('x'), y: +t.getAttribute('y'), size: +t.getAttribute('font-size'), fill: t.getAttribute('fill'), text: t.textContent.trim() }; t.remove(); } // le texte est redessiné sur le canvas (la police n'existe pas dans une image SVG)
-      svg.removeAttribute('style'); svg.removeAttribute('id'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '480'); svg.setAttribute('height', '680');
+      var svg = document.createElementNS(SVGNS, 'svg'), g = $('cush').cloneNode(true);
+      g.removeAttribute('id'); g.removeAttribute('class'); g.removeAttribute('style');
+      Array.prototype.forEach.call(g.querySelectorAll('[id]'), function (n) { if (n.id !== 'cClip') n.removeAttribute('id'); n.removeAttribute('style'); });
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('viewBox', '-170 -241 340 482'); svg.setAttribute('width', '480'); svg.setAttribute('height', '680');
+      svg.appendChild(g);
       var img = new Image();
-      img.onload = function () { res({ img: img, label: label }); }; img.onerror = function () { res({ img: null, label: label }); };
+      img.onload = function () { res({ img: img, label: null }); }; img.onerror = function () { res({ img: null, label: null }); };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
     });
   }
   function fitText(g, text, font, max, size) { do { g.font = '400 ' + size + 'px ' + font; size -= 2; } while (g.measureText(text).width > max && size > 14); }
   function drawShare(g, pic, r, t, t0, dur) { // t : secondes depuis le début ; le prout sonne de t0 à t0 + dur
     var W = 720, H = 1280, on = t >= t0 && t < t0 + dur, k = Math.max(0, Math.min(1, (t - t0) / Math.max(.6, dur)));
-    g.fillStyle = on ? '#8BD450' : '#FFD23F'; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(42,27,18,.06)'; for (var y = 60; y < H - 190; y += 120) for (var x = (y / 120 % 2) * 60 + 30; x < W; x += 120) { g.beginPath(); g.arc(x, y, 9, 0, 6.3); g.fill(); }
+    g.fillStyle = on ? '#9BDB5A' : '#EFEBE1'; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-    g.fillStyle = '#2A1B12'; g.font = '400 70px "Luckiest Guy", "Arial Black", sans-serif'; g.fillText('PROUT BOX', W / 2, 120);
+    g.fillStyle = '#161514'; g.font = '500 30px "Futura-Medium", "Futura", sans-serif'; g.fillText('P R O U T   B O X', W / 2, 110);
     // la boîte, qui tremble pendant le son
     g.save(); g.translate(W / 2, 470);
     if (on) { g.rotate(Math.sin(t * 46) * .05); g.translate(Math.sin(t * 61) * 5, 0); }
-    g.fillStyle = 'rgba(42,27,18,.18)'; g.beginPath(); g.ellipse(0, 300, 170, 22, 0, 0, 6.3); g.fill();
+    
     if (pic.img) g.drawImage(pic.img, -212, -300, 424, 600);
     if (pic.label) { var q = 424 / 240; g.font = '400 ' + Math.round(pic.label.size * q) + 'px "Luckiest Guy", "Arial Black", sans-serif'; g.lineWidth = 5 * q; g.strokeStyle = '#2A1B12'; g.strokeText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); g.fillStyle = pic.label.fill || '#FF5A3C'; g.fillText(pic.label.text, (pic.label.x - 120) * q, (pic.label.y - 170) * q); }
     g.restore();
-    if (on) { // la bulle
-      g.save(); g.translate(545, 250); g.rotate(.12); g.fillStyle = '#fff'; g.strokeStyle = '#2A1B12'; g.lineWidth = 8; g.beginPath();
-      for (var i = 0; i < 28; i++) { var a = i / 28 * 6.2832, rr = i % 2 ? 96 : 138; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr * 1.15, Math.sin(a) * rr); }
-      g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#FF5A3C'; var lines = T('PROUT\nMAISON !').split('\n'); g.font = '400 40px "Luckiest Guy", "Arial Black", sans-serif';
-      lines.forEach(function (l, j) { g.fillText(l, 0, (j - (lines.length - 1) / 2) * 42 + 14); }); g.restore();
-    }
     // le nom du prout, son auteur, le score qui monte
     var name = r.title ? T(r.title) : T((r.stats && r.stats.species) || 'PROUT MAISON');
-    g.fillStyle = '#2A1B12'; fitText(g, name, '"Luckiest Guy", "Arial Black", sans-serif', 660, 64); g.fillText(name, W / 2, 880);
-    g.font = '400 22px "Press Start 2P", monospace'; g.fillText(T('PAR {0}', r.name || '???'), W / 2, 930);
-    g.fillStyle = '#FF5A3C'; g.font = '400 46px "Press Start 2P", monospace'; g.fillText(T('{0} PTS', pad6((r.score || 0) * (t < t0 ? 0 : 1 - Math.pow(1 - k, 3)))), W / 2, 1010);
-    if (r.title && r.stats && r.stats.species && t > t0 + .3) { g.fillStyle = '#2A1B12'; g.font = '400 18px "Press Start 2P", monospace'; g.fillText(T(r.stats.species), W / 2, 1052); }
+    g.fillStyle = '#161514'; fitText(g, name.toUpperCase(), '"Futura-CondensedExtraBold", "Futura", Impact, sans-serif', 640, 96); g.fillText(name.toUpperCase(), W / 2, 890);
+    g.font = '500 24px "Futura-Medium", "Futura", sans-serif'; if (r.name) g.fillText(T('PAR {0}', r.name), W / 2, 940);
+    g.fillStyle = '#161514'; g.font = '400 110px "Futura-CondensedExtraBold", "Futura", Impact, sans-serif'; g.fillText(Math.round((r.score || 0) * (t < t0 ? 0 : 1 - Math.pow(1 - k, 3))), W / 2, 1060);
+    
     // le bandeau
-    g.fillStyle = '#2A1B12'; g.fillRect(0, H - 170, W, 170);
-    g.fillStyle = '#FFE600'; g.font = '400 24px "Press Start 2P", monospace'; g.fillText(T('FAIS MIEUX SUR PROUT BOX'), W / 2, H - 100);
-    g.fillStyle = '#39FF14'; g.font = '400 26px "Press Start 2P", monospace'; g.fillText('proutbox.com', W / 2, H - 50);
+    g.fillStyle = '#161514'; g.fillRect(0, H - 170, W, 170);
+    g.fillStyle = '#FF4A1C'; g.font = '400 56px "Futura-CondensedExtraBold", "Futura", Impact, sans-serif'; g.fillText(T('FAIS MIEUX SUR PROUT BOX'), W / 2, H - 92);
+    g.fillStyle = '#EFEBE1'; g.font = '500 24px "Futura-Medium", "Futura", sans-serif'; g.fillText('proutbox.com', W / 2, H - 46);
   }
   function openShare(r) {
     if (!unlockAudio()) return;
@@ -1723,7 +1910,7 @@ button:active { transform: scale(.96); }
   // Un groupe s'ouvre sur son « hub » : une carte par mini-jeu. gTab = la vue affichée :
   // hub | guess (Qui a pété ?) | jour (Le prout du jour) | imit (L'imitateur) | gallery | scores (flair).
   var curGroup = null, gTab = 'hub', gSeq = 0, gMembers = [], gRows = [];
-  var GVIEWS = { guess: '🕵️ QUI A PÉTÉ ?', jour: '🌞 LE PROUT DU JOUR', imit: '🎭 L’IMITATEUR', gallery: '🎧 LA GALERIE', scores: '👃 LE FLAIR' };
+  var GVIEWS = { band: 'LA BANDE', guess: '🕵️ QUI A PÉTÉ ?', jour: '🌞 LE PROUT DU JOUR', imit: '🎭 L’IMITATEUR', gallery: '🎧 LA GALERIE', scores: '👃 LE FLAIR' };
   function sameDay(ts) { return new Date(ts).toDateString() === new Date().toDateString(); }
   function gameCard(ic, title, sub, badge, ok, fn) {
     var b = document.createElement(fn ? 'button' : 'div'); if (fn) b.type = 'button'; b.className = 'game' + (fn ? '' : ' teaser');
@@ -1732,7 +1919,7 @@ button:active { transform: scale(.96); }
     t.textContent = title; sm.textContent = sub; mid.appendChild(t); mid.appendChild(sm);
     if (badge) { var g = document.createElement('span'); g.className = 'go' + (ok ? ' ok' : ''); g.textContent = badge; mid.appendChild(g); }
     b.appendChild(i); b.appendChild(mid);
-    if (fn) { var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '▶'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar); b.addEventListener('click', fn); }
+    if (fn) { var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar); b.addEventListener('click', fn); }
     return b;
   }
   function ghead(box, text) { var h = document.createElement('p'); h.className = 'ghead'; h.textContent = text; box.appendChild(h); }
@@ -1752,7 +1939,7 @@ button:active { transform: scale(.96); }
         nm.textContent = g.name.toUpperCase();
         sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
         left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
-        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '🕵️ ' + T('{0} À DEVINER', g.to_guess); b.appendChild(bd); }
+        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); b.appendChild(bd); }
         b.addEventListener('click', function () { openGroup(g); });
         $('glist').appendChild(b);
       });
@@ -1789,8 +1976,8 @@ button:active { transform: scale(.96); }
   function openGroup(g) {
     curGroup = g; gTab = 'hub';
     if (!X.group) exploit({ group: true });
-    $('gTitle').textContent = g.name.toUpperCase();
-    $('gCode').textContent = T('CODE : {0} · PARTAGER', g.code);
+    $('gTitle').textContent = g.name.toUpperCase() + ' ›';
+    $('gCode').textContent = T('Inviter');
     closeScreens(); openScreen('groupScreen'); loadGroup();
   }
   $('gCode').addEventListener('click', function () {
@@ -1799,13 +1986,18 @@ button:active { transform: scale(.96); }
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { gStatus(T('CODE COPIÉ !')); }, function () {});
   });
   function goView(v) { gTab = v; blip(760, .05); loadGroup(); }
-  function groupBack() { if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
+  $('gTitle').addEventListener('click', function () { if (gTab !== 'band') goView('band'); });
+  $('gPlay').addEventListener('click', function () { if (hubGames[hubIdx]) goView(hubGames[hubIdx].v); });
+  function groupBack() { if (gTab === 'gallery' || gTab === 'scores') { gTab = 'band'; loadGroup(); } else if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
   // shows the containers of the current view, emptied
   function showView() {
-    var hub = gTab === 'hub', defi = gTab === 'jour' || gTab === 'imit';
-    $('gHub').hidden = !hub; $('gCode').hidden = !hub; $('gLeave').hidden = !hub;
-    $('gSub').hidden = hub; $('gSub').textContent = hub ? '' : T(GVIEWS[gTab]);
-    $('gGuess').hidden = gTab !== 'guess'; $('gDefis').hidden = !defi;
+    var hub = gTab === 'hub', band = gTab === 'band', guess = gTab === 'guess', defi = gTab === 'jour' || gTab === 'imit';
+    $('gHub').hidden = !(hub || band); $('gHub').classList.toggle('list', band);
+    $('gPlay').hidden = !hub; $('gCode').hidden = !(hub || band); $('gLeave').hidden = !band;
+    $('gNames').hidden = !guess; $('gNames').innerHTML = '';
+    $('gRow').classList.toggle('nob', !(hub || band || guess));
+    $('gSub').hidden = hub || guess; $('gSub').textContent = (hub || guess) ? '' : T(GVIEWS[gTab]);
+    $('gGuess').hidden = !guess; $('gDefis').hidden = !defi;
     $('gBoard').hidden = !(defi || gTab === 'gallery' || gTab === 'scores'); $('gBoard').classList.toggle('flow', defi);
     $('gHub').innerHTML = ''; $('gGuess').innerHTML = ''; $('gDefis').innerHTML = ''; $('gBoard').innerHTML = '';
     $('gBoardEmpty').hidden = true;
@@ -1816,35 +2008,45 @@ button:active { transform: scale(.96); }
     Promise.all([rpc('group_members', { p_device: device, p_group: curGroup.id }), rpc('group_gallery', { p_device: device, p_group: curGroup.id, p_limit: 100 })]).then(function (res) {
       if (seq !== gSeq) return;
       gMembers = res[0] || []; gRows = res[1] || []; gStatus('');
-      if (gTab === 'hub') renderHub(); else if (gTab === 'gallery') renderGallery(gRows, true); else if (gTab === 'guess') renderGuess();
+      if (gTab === 'hub') renderHub(); else if (gTab === 'band') renderBand(); else if (gTab === 'gallery') renderGallery(gRows, true); else if (gTab === 'guess') renderGuess();
       else if (gTab === 'jour') renderJour(); else if (gTab === 'imit') renderImit(); else renderScores();
     }).catch(function (e) { if (seq === gSeq) gStatus(friendly(e)); });
   }
-  // --- hub : les mini-jeux d'abord, la galerie et le flair ensuite ---
+  // --- hub : un mini-jeu par écran (on glisse), un bouton « Jouer » ; la galerie, le flair et les membres sont dans « la bande » ---
+  var hubIdx = 0, hubGames = [];
   function renderHub() {
     var box = $('gHub');
-    var me = gMembers.filter(function (m) { return m.me; })[0] || {};
     var others = gMembers.length - 1;
     var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
     var theme = themeOfDay();
     var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
     var done = todays.some(function (r) { return r.mine; });
     var best = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); })[0];
-    ghead(box, T('🎮 LES MINI-JEUX'));
-    box.appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE'),
-      others < 1 ? T('INVITE TES POTES') : pool ? P(pool, '{0} PROUT À DEVINER', '{0} PROUTS À DEVINER') : T('RIEN À RENIFLER'), others >= 1 && !pool, function () { goView('guess'); }));
-    box.appendChild(gameCard('🌞', T('LE PROUT DU JOUR'), T('THÈME : {0}', T(theme)),
-      done ? T('FAIT · {0}', P(todays.length, '{0} PARTICIPATION', '{0} PARTICIPATIONS')) : T('À TOI DE JOUER'), done, function () { goView('jour'); }));
-    box.appendChild(gameCard('🎭', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE'),
-      best ? T('RECORD : {0} %', best.similarity || 0) : T('AUCUN RECORD, FONCE'), !!best, function () { goView('imit'); }));
-    ghead(box, T('👯 LA BANDE · {0}', P(gMembers.length, '{0} MEMBRE', '{0} MEMBRES')));
-    var duo = document.createElement('div'); duo.className = 'gduo';
-    duo.appendChild(gameCard('🎧', T('GALERIE'), P(gRows.length, '{0} PROUT', '{0} PROUTS'), '', false, function () { goView('gallery'); }));
-    duo.appendChild(gameCard('👃', T('FLAIR'), T('TOI : {0} TROUVÉS', me.correct || 0), '', false, function () { goView('scores'); }));
-    box.appendChild(duo);
-    var addb = document.createElement('button'); addb.type = 'button'; addb.className = 'pub'; addb.style.margin = '2px auto 6px'; addb.textContent = T('+ ENVOYER UN DE MES PROUTS');
-    addb.addEventListener('click', function () { gTab = 'gallery'; blip(760, .05); showView(); pickMineForGroup(); });
-    box.appendChild(addb);
+    hubGames = [
+      { v: 'guess', t: T('QUI A PÉTÉ ?'), s: others < 1 ? T('Invite tes potes pour commencer.') : pool ? P(pool, '{0} prout attend son coupable.', '{0} prouts attendent leur coupable.') : T('Rien à renifler pour l’instant.') },
+      { v: 'jour', t: T('LE PROUT DU JOUR'), s: T('Thème imposé : {0}.', T(theme).toLowerCase()) + (done ? ' ' + T('Déjà fait aujourd’hui.') : '') },
+      { v: 'imit', t: T('L’IMITATEUR'), s: best ? T('Record à battre : {0} %.', best.similarity || 0) : T('Refais un grand classique.') }
+    ];
+    var car = document.createElement('div'), dots = document.createElement('div'); car.className = 'car'; dots.className = 'pgd';
+    var mark = function () { Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === hubIdx); }); };
+    hubGames.forEach(function (g, i) {
+      var sl = document.createElement('div'), t = document.createElement('div'), p = document.createElement('p');
+      sl.className = 'slide'; t.className = 'huge'; t.textContent = g.t; p.textContent = g.s; sl.appendChild(t); sl.appendChild(p); car.appendChild(sl);
+      var d = document.createElement('i'); d.addEventListener('click', function () { car.scrollTo({ left: i * car.clientWidth, behavior: 'smooth' }); }); dots.appendChild(d);
+    });
+    car.addEventListener('scroll', function () { var k = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); if (k !== hubIdx && k >= 0 && k < hubGames.length) { hubIdx = k; mark(); } });
+    box.appendChild(car); box.appendChild(dots); mark();
+    setTimeout(function () { car.scrollLeft = hubIdx * car.clientWidth; }, 0);
+  }
+  // --- la bande : le code, la galerie, le flair, les membres, envoyer un prout, quitter ---
+  function renderBand() {
+    var box = $('gHub'), me = gMembers.filter(function (m) { return m.me; })[0] || {};
+    ghead(box, T('CODE : {0}', curGroup.code));
+    box.appendChild(gameCard('', T('GALERIE'), P(gRows.length, '{0} PROUT', '{0} PROUTS'), '', false, function () { goView('gallery'); }));
+    box.appendChild(gameCard('', T('FLAIR'), T('TOI : {0} TROUVÉS', me.correct || 0), '', false, function () { goView('scores'); }));
+    box.appendChild(gameCard('', T('Envoyer un prout'), T('Un de mes prouts, pour le groupe'), '', false, function () { gTab = 'gallery'; blip(760, .05); showView(); pickMineForGroup(); }));
+    ghead(box, P(gMembers.length, '{0} MEMBRE', '{0} MEMBRES'));
+    gMembers.forEach(function (m) { box.appendChild(gameCard('', m.pseudo.toUpperCase(), m.me ? T('C’est toi') : '')); });
   }
   function tag2(li, text) { var t = document.createElement('span'); t.className = 'tag2'; t.textContent = text; var nm = li.querySelector('.nm'); nm.insertBefore(t, nm.querySelector('small')); }
   // --- gallery ---
@@ -1852,7 +2054,7 @@ button:active { transform: scale(.96); }
   function renderGallery(rows, add) {
     var ol = $('gBoard');
     rows.forEach(function (row, i) {
-      var li = rowEl(i, row.author ? row.author.toUpperCase() : '???', proutName(row.title, row.species), '💩 ' + (row.votes ? Number(row.avg).toFixed(1) : '–'), P(row.votes, '{0} VOTE', '{0} VOTES'));
+      var li = rowEl(i, row.author ? row.author.toUpperCase() : '???', proutName(row.title, row.species), (row.votes ? num(Number(row.avg).toFixed(1).replace('.', ',')) + ' / 5' : '–'), P(row.votes, '{0} VOTE', '{0} VOTES'));
       if (row.kind === 'jour') tag2(li, T(row.theme || 'DÉFI DU JOUR'));
       if (row.kind === 'imitation') tag2(li, T('IMITE {0} · {1} %', presetName(row.target), row.similarity || 0));
       var rate = null;
@@ -1876,7 +2078,7 @@ button:active { transform: scale(.96); }
               rpc('vote_group_prout', { p_device: device, p_group_prout: row.id, p_stars: k }).then(function (res) {
                 var v = res && res[0]; if (!v) return;
                 row.votes = v.votes; row.avg = v.avg; row.my_stars = k;
-                li.querySelector('.sc').childNodes[0].textContent = '💩 ' + Number(v.avg).toFixed(1);
+                li.querySelector('.sc').childNodes[0].textContent = num(Number(v.avg).toFixed(1).replace('.', ',')) + ' / 5';
                 li.querySelector('.sc small').textContent = P(v.votes, '{0} VOTE', '{0} VOTES');
                 lab.textContent = T('TA NOTE : {0}/5', k);
               }).catch(function (e) { gStatus(friendly(e)); });
@@ -1962,15 +2164,20 @@ button:active { transform: scale(.96); }
     }
     if (!pool.length) { box.innerHTML = '<p class="big">' + T('PLUS RIEN À RENIFLER !') + '</p><p>' + T('QUAND TES POTES ENVERRONT DE NOUVEAUX PROUTS, TU POURRAS DEVINER QUI A PÉTÉ.') + '</p>'; return; }
     var row = pool[Math.floor(Math.random() * pool.length)];
-    var card = document.createElement('div'); card.className = 'defi mystery';
-    var h = document.createElement('h3'); h.textContent = T('PROUT MYSTÈRE'); card.appendChild(h);
-    var title = document.createElement('p'); title.className = 'theme'; title.textContent = proutName(row.title, row.species); card.appendChild(title);
-    var play = document.createElement('button'); play.type = 'button'; play.className = 'pxbtn'; play.textContent = T('▶ Écouter'); card.appendChild(play);
-    box.appendChild(card);
-    var info = document.createElement('p'); info.className = 'ask'; info.textContent = T('À TON AVIS, C’EST QUI ?'); box.appendChild(info);
-    play.addEventListener('click', function () { if (!unlockAudio()) return; play.textContent = T('▶ Réécouter'); playRemote(row).catch(function () { gStatus(T('LECTURE IMPOSSIBLE')); }); });
-    var who = document.createElement('div'); who.className = 'who'; box.appendChild(who);
-    var result = document.createElement('p'); result.className = 'big'; box.appendChild(result);
+    var wrap = document.createElement('div'); wrap.className = 'gq';
+    wrap.innerHTML = '<svg class="gcush" viewBox="-160 -160 340 320" role="button" tabindex="0"><circle cx="8" cy="11" r="134" fill="rgba(22,21,20,.16)"/><use href="#cush"/></svg><div class="huge"></div><p></p>';
+    var cu = wrap.children[0], title = wrap.children[1], info = wrap.children[2];
+    cu.setAttribute('aria-label', T('Écouter le prout mystère'));
+    title.textContent = T('QUI A PÉTÉ ?'); info.textContent = T('Écrase le coussin pour écouter.');
+    box.appendChild(wrap);
+    var listen = function () {
+      if (!unlockAudio()) return;
+      cu.classList.add('on');
+      playRemote(row).then(function (d) { setTimeout(function () { cu.classList.remove('on'); }, d * 1000); }).catch(function () { cu.classList.remove('on'); gStatus(T('LECTURE IMPOSSIBLE')); });
+    };
+    cu.addEventListener('click', listen);
+    cu.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); listen(); } });
+    var who = $('gNames'); who.innerHTML = '';
     var done = false;
     others.forEach(function (m) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = m.pseudo.toUpperCase();
@@ -1980,11 +2187,10 @@ button:active { transform: scale(.96); }
           var v = res && res[0]; if (!v) return;
           row.author = v.author; row.author_id = v.author_id; row.guessed = m.id; row.guess_correct = v.correct;
           Array.prototype.forEach.call(who.children, function (x) { x.disabled = true; if (x.textContent === v.author.toUpperCase()) x.classList.add('hit'); });
-          if (!v.correct) b.classList.add('miss');
-          result.textContent = v.correct ? T('BIEN JOUÉ ! C’ÉTAIT {0} · +1', v.author.toUpperCase()) : T('RATÉ ! C’ÉTAIT {0}', v.author.toUpperCase());
+          title.textContent = v.correct ? T('Bien joué !') : T('Raté !');
+          info.textContent = T('C’était {0}.', v.author) + ' ' + (pool.length > 1 ? P(pool.length - 1, 'Encore {0} prout à deviner.', 'Encore {0} prouts à deviner.') : T('Plus rien à renifler.'));
           if (v.correct) { jingle(); exploit({ guesses: X.guesses + 1 }); } else blip(180, .3, .08);
-          info.textContent = pool.length > 1 ? P(pool.length - 1, 'ENCORE {0} PROUT À DEVINER', 'ENCORE {0} PROUTS À DEVINER') : T('PLUS RIEN À RENIFLER !');
-          if (pool.length > 1) { var next = document.createElement('button'); next.type = 'button'; next.className = 'pxbtn'; next.textContent = T('Suivant'); next.addEventListener('click', renderGuess); box.appendChild(next); }
+          if (pool.length > 1) { var next = document.createElement('button'); next.type = 'button'; next.className = 'next'; next.textContent = T('Suivant'); next.addEventListener('click', function () { $('gNames').innerHTML = ''; renderGuess(); }); who.appendChild(next); }
         }).catch(function (e) { done = false; gStatus(friendly(e)); });
       });
       who.appendChild(b);
@@ -2036,7 +2242,7 @@ button:active { transform: scale(.96); }
     var ol = $('gBoard');
     var rows = gMembers.slice().sort(function (a, b) { return b.correct - a.correct || a.guesses - b.guesses || b.prouts - a.prouts; });
     rows.forEach(function (m, i) {
-      ol.appendChild(rowEl(i, m.pseudo.toUpperCase() + (m.me ? T(' (TOI)') : ''), P(m.prouts, '{0} PROUT ENVOYÉ', '{0} PROUTS ENVOYÉS'), '👃 ' + m.correct, m.guesses ? T('{0} % DE FLAIR', Math.round(m.correct / m.guesses * 100)) : T('PAS ENCORE RENIFLÉ')));
+      ol.appendChild(rowEl(i, m.pseudo.toUpperCase() + (m.me ? T(' (TOI)') : ''), P(m.prouts, '{0} PROUT ENVOYÉ', '{0} PROUTS ENVOYÉS'), m.correct, m.guesses ? T('{0} % DE FLAIR', Math.round(m.correct / m.guesses * 100)) : T('PAS ENCORE RENIFLÉ')));
     });
     $('gBoardEmpty').hidden = rows.length > 0;
   }
@@ -2125,9 +2331,10 @@ button:active { transform: scale(.96); }
     if (fresh.length) {
       setTimeout(function () { jingle(); }, 300);
       var after = rank(points()).title;
-      medalTxt = '🏅 ' + (fresh.length > 1 ? T('Nouvelles médailles') : T('Nouvelle médaille')) + ' : ' + fresh.map(function (m) { return m.ic + ' ' + (m.label ? m.label(X) : T(m.name)); }).join(' · ')
+      medalTxt = (fresh.length > 1 ? T('Nouvelles médailles') : T('Nouvelle médaille')) + ' : ' + fresh.map(function (m) { return (m.label ? m.label(X) : T(m.name)); }).join(' · ')
         + (after !== before ? T(' · 👑 Nouveau titre : {0}', T(after)) : '');
       note(medalTxt); $('medalStatus').textContent = medalTxt.toUpperCase();
+      if (after !== before) { show(); applySkin(); } // un nouveau titre : un prout et un coussin de plus
     }
     return fresh;
   }
@@ -2158,7 +2365,8 @@ button:active { transform: scale(.96); }
     if (t.length >= 10) patch.flags = flag_('tourbillon');
     exploit(patch);
   }
-  var xTab = 'missions';
+  var xTab = 'home'; // home : le titre et ce qu'il débloque ; missions / medals / mystery : le détail, derrière le bandeau
+  function rankIdx() { var p = points(), k = 0; RANKS.forEach(function (x, i) { if (p >= x[0]) k = i; }); return k; }
   function bar(cur, goal) {
     var b = document.createElement('div'); b.className = 'bar'; var f = document.createElement('i'); f.style.width = Math.max(0, Math.min(100, cur / goal * 100)) + '%'; b.appendChild(f); return b;
   }
@@ -2173,9 +2381,35 @@ button:active { transform: scale(.96); }
   }
   function renderExploits() {
     var body = $('xbody'); body.innerHTML = '';
+    var home = xTab === 'home', ri = rankIdx(), pts0 = points(), rk0 = rank(pts0);
+    $('xHome').hidden = !home; $('xDetail').hidden = home; $('xRow').classList.toggle('nob', !home);
+    $('xCount').textContent = T('{0} sur {1}', Object.keys(X.medals).length, ALL.length);
+    if (home) {
+      $('xTitle').textContent = T(rk0.title);
+      $('xBar').innerHTML = ''; $('xBar').appendChild(bar(rk0.next ? pts0 - rk0.from : 1, rk0.next ? rk0.next[0] - rk0.from : 1));
+      $('xNext').textContent = rk0.next ? P(rk0.next[0] - pts0, 'Encore {0} point avant le titre suivant.', 'Encore {0} points avant le titre suivant.') : T('Tu as le plus haut titre. Respect.');
+      var nx = ri + 1, unl = $('xUnl'); unl.innerHTML = '';
+      $('xUnlLab').hidden = unl.hidden = nx >= RANKS.length;
+      if (nx < RANKS.length) {
+        var bonus = SOUNDS.filter(function (z) { return z.rank === nx; })[0];
+        unl.innerHTML = '<div>' + miniCush(nx) + '<span></span></div>' + (bonus ? '<div>' + WAVE + '<span></span></div>' : '');
+        unl.children[0].lastChild.textContent = T(SKINS[nx][0]);
+        if (bonus) unl.children[1].lastChild.textContent = T('Un nouveau prout');
+      }
+      var sk = $('xSkins'); sk.innerHTML = '';
+      $('xSkinLab').hidden = sk.hidden = ri < 1;
+      SKINS.forEach(function (c, i) {
+        if (i > ri) return;
+        var b = document.createElement('button'); b.type = 'button'; b.innerHTML = miniCush(i); b.className = i === skinIdx ? 'on' : ''; b.setAttribute('aria-label', T(c[0]));
+        b.addEventListener('click', function () { skinIdx = i; try { localStorage.setItem('proutbox.cushion', i); } catch (e) {} applySkin(); blip(600 + i * 60, .06); renderExploits(); });
+        sk.appendChild(b);
+      });
+      $('medalStatus').textContent = '';
+      return;
+    }
     Array.prototype.forEach.call($('xtabs').children, function (t) { t.classList.toggle('on', t.dataset.tab === xTab); });
     var p = points(), rk = rank(p), box = $('rankBox'); box.innerHTML = '';
-    var t1 = document.createElement('b'); t1.textContent = '👑 ' + T(rk.title); box.appendChild(t1);
+    var t1 = document.createElement('b'); t1.textContent = T(rk.title); box.appendChild(t1);
     var t2 = document.createElement('small'); t2.textContent = p + ' PP' + (rk.next ? T(' · {0} PP AVANT {1}', rk.next[0] - p, T(rk.next[1])) : T(' · TITRE MAXIMAL')); box.appendChild(t2);
     box.appendChild(bar(rk.next ? p - rk.from : 1, rk.next ? rk.next[0] - rk.from : 1));
     if (xTab === 'missions') {
@@ -2216,62 +2450,108 @@ button:active { transform: scale(.96); }
     $('medalStatus').textContent = T('{0} / {1} MÉDAILLES', won, ALL.length) + (X.streak >= 2 ? T(' · SÉRIE : {0} JOURS', X.streak) : '');
   }
   function openMedals() {
-    closeScreens(); openScreen('medalsScreen'); $('medalStatus').textContent = '';
+    closeScreens(); openScreen('medalsScreen'); $('medalStatus').textContent = ''; xTab = 'home';
     renderExploits();
     blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
   }
   Array.prototype.forEach.call($('xtabs').children, function (t) { t.addEventListener('click', function () { xTab = t.dataset.tab; blip(760, .05); renderExploits(); }); });
   $('medalsBtn').addEventListener('click', openMedals);
+  $('xMedalsBtn').addEventListener('click', function () { xTab = 'missions'; blip(760, .05); renderExploits(); });
+  applySkin();
   $('medalsClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
   X.streak = streak(); medalBadge();
   // pioneer rank: asked once, kept forever (the server remembers the order of arrival)
   if (online() && !X.pioneer) rpc('claim_pioneer', { p_device: device }).then(function (n) { if (n > 0) exploit({ pioneer: n }); }).catch(function () {});
 
-  // ================= fit the box to the room left (never under the hint, never taller than --canmax) =================
-  function fitCan() {
-    var hero = document.querySelector('.hero');
-    var avail = hero.clientHeight - $('hint').offsetHeight - $('skinBtn').offsetHeight - 24;
-    var natural = can.clientWidth * 340 / 240;
-    var cap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--canmax')) || .46;
-    can.style.height = Math.max(90, Math.min(avail, natural, window.innerHeight * cap)) + 'px';
+  // ================= le coussin de l'accueil =================
+  // On appuie et on tient : le prout sonne tant que le doigt reste et qu'il y a de l'air ; un simple toucher le laisse
+  // aller au bout. Le dessin suit le vrai niveau du son (analyser) : le coussin s'étale, les plis se creusent, l'embout
+  // bat, des bouffées en sortent, le fond vire au vert. Puis il se regonfle.
+  function fitCan() {} // l'ancienne boîte se redimensionnait en JS ; le coussin vit dans un SVG qui s'adapte seul
+  function flipBackLater() {}
+  var sq = null, air = 1, level = 0, bgK = 0, rafOn = false, lastT = 0, puffAcc = 0, wantHold = false, dent = { x: 0, y: 0 }, lastUp = 0, lvlBuf = null;
+  var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mixc(a, b, t) { return 'rgb(' + Math.round(lerp(a[0], b[0], t)) + ',' + Math.round(lerp(a[1], b[1], t)) + ',' + Math.round(lerp(a[2], b[2], t)) + ')'; }
+  function soundLevel() {
+    if (!analyser) return 0;
+    if (!lvlBuf) lvlBuf = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(lvlBuf);
+    var sum = 0; for (var i = 0; i < lvlBuf.length; i++) { var v = (lvlBuf[i] - 128) / 128; sum += v * v; }
+    return Math.min(1, Math.sqrt(sum / lvlBuf.length) * 3.2);
   }
-  window.addEventListener('resize', fitCan);
-  window.addEventListener('orientationchange', function () { setTimeout(fitCan, 100); });
-  fitCan(); setTimeout(fitCan, 300); // once fonts are in
-
-  // ================= flip the box on screen =================
-  var canBtn = $('canBtn'), drag = null, backTimer = null;
-  function setRot(deg) { can.style.transform = deg == null ? '' : 'rotate(' + deg + 'deg)'; }
-  function flipBackLater() {
-    clearTimeout(backTimer);
-    backTimer = setTimeout(function () { setRot(null); if (!phoneFlipped) can.classList.remove('flipped'); }, Math.max(900, playingUntil - Date.now() + 150));
+  function cutSound() { if (liveOut && ctx) { try { liveOut.gain.cancelScheduledValues(ctx.currentTime); liveOut.gain.setTargetAtTime(0, ctx.currentTime, .03); } catch (e) {} } liveOut = null; }
+  function squash(dur) {
+    if (air < .12) air = 1;
+    sq = { t0: performance.now(), d: Math.max(.25, dur), held: wantHold, auto: !wantHold };
+    if (!rafOn) { rafOn = true; lastT = performance.now(); can.classList.remove('idle'); requestAnimationFrame(frame); }
   }
-  canBtn.addEventListener('pointerdown', function (e) {
+  function puff(l) {
+    var c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('cx', 198); c.setAttribute('cy', (Math.random() - .5) * 20); c.setAttribute('r', 9 + l * 18 * Math.random()); c.setAttribute('fill', '#161514');
+    c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center';
+    $('cPuffs').appendChild(c);
+    var dx = 70 + Math.random() * 120 * (.5 + l), dy = (Math.random() - .5) * 110, done = function () { if (c.parentNode) c.parentNode.removeChild(c); };
+    if (!c.animate) { setTimeout(done, 400); return; }
+    c.animate([{ transform: 'translate(0,0) scale(.35)', opacity: .95 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.5)', opacity: 0 }], { duration: 650 + Math.random() * 450, easing: 'cubic-bezier(.1,.6,.3,1)' }).onfinish = done;
+  }
+  function frame(now) {
+    var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    if (sq) {
+      air = Math.max(0, 1 - (now - sq.t0) / (sq.d * 1000));
+      if (air <= 0) { sq = null; lastUp = now; }
+    } else if (now - lastUp > 260 && air < 1) air = Math.min(1, air + dt / 1.1);
+    var pr = sq ? 1 : 0, flat = 1 - air;
+    level = lerp(level, sq ? Math.max(soundLevel(), .12) : 0, sq ? .6 : .25);
+    var j = function () { return calm ? 0 : (Math.random() - .5) * 2 * level; };
+    var bounce = (!sq && air < 1) ? Math.sin(air * Math.PI) * .035 : 0;
+    can.style.transform = 'translate(' + j() * 3.2 + 'px,' + j() * 3.2 + 'px) scale(' + (1 - .035 * pr + bounce + j() * .012) + ')';
+    $('cRim').style.transform = 'scale(' + (1 + .045 * flat) + ')';
+    $('cDome').style.transform = 'scale(' + (1 + .1 * flat - .04 * pr) + ')';
+    $('cCreases').style.transform = 'scale(' + (1 + .2 * flat) + ')'; $('cCreases').style.strokeWidth = (5.5 + 4.5 * flat) + 'px';
+    $('cSkin').style.opacity = 1 - .12 * flat;
+    $('cShine').style.opacity = Math.max(0, air * 1.3 - .3) * (1 - pr);
+    $('cDent').setAttribute('cx', dent.x); $('cDent').setAttribute('cy', dent.y);
+    $('cDent').style.opacity = lerp(parseFloat($('cDent').style.opacity || 0), (sq && sq.held) ? .5 : 0, .35);
+    $('cDent').setAttribute('r', 40 + level * 10);
+    $('cNoz').style.transform = 'rotate(' + j() * 5 + 'deg) scaleY(' + (1 + level * .55) + ')';
+    $('cSlit').setAttribute('stroke-width', 5 + level * 9);
+    $('cShadow').setAttribute('cx', lerp(9, 3, Math.max(pr, flat))); $('cShadow').setAttribute('cy', lerp(13, 4, Math.max(pr, flat)));
+    bgK = lerp(bgK, level > .05 ? 1 : 0, .2); document.body.style.background = mixc([239, 235, 225], [155, 219, 90], bgK);
+    $('artPR').style.transform = 'translate(' + j() * 5 + 'px,' + j() * 4 + 'px)'; $('artUT').style.transform = 'translate(' + j() * 5 + 'px,' + j() * 4 + 'px)';
+    if (!calm) { puffAcc += dt * level * 34; while (puffAcc > 1) { puffAcc--; puff(level); } }
+    if (!sq && air >= 1 && level < .01 && bgK < .01) { // au repos : on rend la main au CSS (le coussin respire)
+      rafOn = false; level = 0; bgK = 0; document.body.style.background = '';
+      ['cush', 'cRim', 'cDome', 'cCreases', 'cNoz', 'artPR', 'artUT'].forEach(function (id) { $(id).style.transform = ''; });
+      $('cShine').style.opacity = ''; $('cSkin').style.opacity = ''; $('cDent').style.opacity = 0; $('cCreases').style.strokeWidth = '';
+      can.classList.add('idle'); return;
+    }
+    requestAnimationFrame(frame);
+  }
+  var hit = $('cHit');
+  function hitPos(e) {
+    var r = hit.getBoundingClientRect(), k = 300 / (r.width || 300), x = (e.clientX - r.left - r.width / 2) * k, y = (e.clientY - r.top - r.height / 2) * k, d = Math.sqrt(x * x + y * y);
+    if (d > 52) { x *= 52 / d; y *= 52 / d; }
+    return { x: x, y: y };
+  }
+  hit.addEventListener('pointerdown', function (e) {
     startSensor();
-    drag = { x: e.clientX, y: e.clientY, angle: 0, fired: false, moved: false };
-    can.classList.add('dragging');
-    try { canBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    if (sq || air < .12) return;
+    try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+    dent = hitPos(e); wantHold = true; note(''); unlockAudio(); fire();
+    if (!X.cushion) exploit({ cushion: true });
   });
-  canBtn.addEventListener('pointermove', function (e) {
-    if (!drag) return;
-    var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dist = Math.max(Math.abs(dx), Math.abs(dy));
-    if (dist > 8) drag.moved = true;
-    if (!drag.moved) return;
-    var dir = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 1;
-    drag.angle = Math.min(180, dist * 1.4) * (dir || 1);
-    setRot(drag.angle);
-    if (!drag.fired && Math.abs(drag.angle) >= 140) { drag.fired = true; unlockAudio(); fire(); }
-  });
-  function endDrag() {
-    if (!drag) return;
-    var d = drag; drag = null;
-    can.classList.remove('dragging');
-    if (!d.moved) { setRot(null); can.classList.add('flipped'); fire().then(flipBackLater); return; }
-    if (d.fired) { setRot(d.angle > 0 ? 180 : -180); flipBackLater(); } else { setRot(null); }
+  hit.addEventListener('pointermove', function (e) { if (sq && sq.held) dent = hitPos(e); });
+  function letGo() {
+    wantHold = false;
+    if (!sq || !sq.held) return;
+    if (performance.now() - sq.t0 < 250) { sq.held = false; sq.auto = true; return; } // un simple toucher : le prout va au bout
+    cutSound(); sq = null; lastUp = performance.now(); playingUntil = Date.now();
   }
-  canBtn.addEventListener('pointerup', endDrag);
-  canBtn.addEventListener('pointercancel', endDrag);
-  canBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); can.classList.add('flipped'); fire().then(flipBackLater); } });
+  hit.addEventListener('pointerup', letGo);
+  hit.addEventListener('pointercancel', letGo);
+  hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!sq) { dent = { x: 0, y: 0 }; unlockAudio(); fire(); } } });
+  $('hint').textContent = T('Appuie et tiens.');
 
   // ================= flip the real phone (starts on the first touch) =================
   // beta: ~0 flat face up, ~90 upright, ~-90 upside down, ~±180 face down
@@ -2291,7 +2571,7 @@ button:active { transform: scale(.96); }
     if (!DOE) return;
     var go = function () {
       window.addEventListener('deviceorientation', onOrient);
-      $('hint').textContent = T('Retourne la boîte… ou ton téléphone !');
+      $('hint').textContent = T('Appuie, ou retourne ton téléphone.');
       wantAwake = true; keepAwake();
     };
     if (typeof DOE.requestPermission === 'function') {

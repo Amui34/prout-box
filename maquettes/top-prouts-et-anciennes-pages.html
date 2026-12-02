@@ -1,0 +1,159 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Prout Box, tout en crème</title><style>
+:root{--or:#FF4A1C;--ink:#161514;--lil:#C9B6FF;--gas:#9BDB5A;--cream:#EFEBE1;
+  --lab:"Futura-Medium","Futura","Helvetica Neue",sans-serif;--mono:"SF Mono",Menlo,monospace;--xb:"Futura-CondensedExtraBold","Futura",Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#1b1a18;padding:28px 20px 40px;font-family:"Helvetica Neue",Helvetica,sans-serif;zoom:.8}
+.wall{display:flex;gap:30px 30px;justify-content:center;align-items:flex-start;flex-wrap:wrap;max-width:1700px;margin:0 auto}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px;width:390px}
+.cap{color:#E6E3DC;font-size:17px;text-align:center;line-height:1.35}
+.cap b{display:block;font-family:var(--lab);letter-spacing:3px;font-size:14px;margin-bottom:4px;color:var(--or)}
+.phone{width:390px;height:844px;border-radius:44px;border:6px solid #050505;overflow:hidden;position:relative;background:var(--bg);color:var(--fg)}
+.pad{position:absolute;inset:0;padding:64px 26px 34px;display:flex;flex-direction:column}
+.lab{font-family:var(--lab);font-size:10px;letter-spacing:2.2px;text-transform:uppercase}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.head b{font-family:var(--lab);font-size:13px;letter-spacing:4px;font-weight:500}
+.mono{font-family:var(--mono);font-size:14px}
+.xb{font-family:var(--xb);text-transform:uppercase;line-height:.9}
+svg.w{display:block;width:100%;overflow:visible}
+svg.w text{font-family:var(--xb);fill:currentColor}
+.or{color:var(--or)}
+.end{margin-top:auto}
+.btn{font-family:var(--lab);font-size:14px;letter-spacing:4px;font-weight:500;text-align:center;padding:21px 0 19px;border-radius:4px;background:var(--fg);color:var(--bg)}
+u{text-underline-offset:3px}
+
+/* enregistrement */
+.os{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
+.os i{aspect-ratio:1;border-radius:50%;border:3px solid var(--ink)}
+.os i.f{background:var(--ink)}
+.stop{width:96px;height:96px;border-radius:50%;background:var(--ink);display:grid;place-items:center;margin:0 auto 12px}
+.stop::after{content:"";width:30px;height:30px;border-radius:4px;background:var(--or)}
+
+/* verdict */
+.badge{position:absolute;right:16px;top:232px;width:92px;height:92px;border-radius:50%;background:var(--or);display:grid;place-items:center;transform:rotate(12deg);font-family:var(--xb);font-size:17px;line-height:.95;text-align:center;letter-spacing:.5px}
+.j{display:flex;gap:14px;align-items:center;border-top:1.5px solid var(--ink);padding:8px 0 7px}
+.j .n{font-family:var(--xb);font-size:50px;line-height:.85;width:58px}
+.j .n small{font-family:var(--lab);font-size:10px;letter-spacing:1px}
+.j div{font-size:15.5px;line-height:1.2}
+.kv{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--ink);padding:11px 0;font-size:15.5px}
+.kv:last-of-type{border-bottom:1.5px solid var(--ink)}
+.sw{width:42px;height:22px;border:1.5px solid var(--ink);border-radius:12px;position:relative}
+.sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.go{display:flex;align-items:center;gap:22px}.go .btn{flex:1}
+
+/* classement */
+.tabs{display:flex;gap:22px;margin:12px 0 4px}
+.tabs span{padding-bottom:5px}.tabs .on{border-bottom:3px solid var(--or)}
+.r{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--ink);padding:9px 0 8px}
+.r .k{font-family:var(--xb);line-height:.82}
+.r .who{flex:1;min-width:0}
+.r .who b{font-family:var(--xb);font-weight:400;text-transform:uppercase;display:block;line-height:.9}
+.r .who .lab{font-size:9px;letter-spacing:1.6px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .pl{border-radius:50%;background:var(--or);flex-shrink:0;display:grid;place-items:center}
+.r .pl::after{content:"";border-left:11px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.you{margin:auto -26px -34px;background:var(--ink);color:var(--cream);padding:16px 26px 30px;display:flex;align-items:center;gap:14px}
+.you b{font-family:var(--xb);font-size:46px;line-height:.85;font-weight:400;color:var(--or)}
+.you span{font-size:14.5px;line-height:1.25}
+
+/* mini-jeux */
+.g{border-top:1.5px solid currentColor;padding:11px 0 11px}
+.g .lab{display:flex;justify-content:space-between;margin-bottom:22px}
+.g p{margin:8px 0 0;font-size:15px;opacity:.7}
+
+/* exploits */
+.bar{height:16px;border:2px solid var(--ink);border-radius:9px;margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-right:2px solid var(--ink)}
+.meds{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:10px 0 18px}
+.meds i{aspect-ratio:1;border-radius:50%;border:2px solid var(--ink)}
+.meds i.f{background:var(--or)}
+.mi{border-top:1.5px solid var(--ink);padding:9px 0 10px}
+.mi div{display:flex;justify-content:space-between;align-items:baseline;font-size:15.5px}
+.mi i{display:block;height:5px;background:rgba(22,21,20,.18);margin-top:7px;border-radius:3px;overflow:hidden}
+.mi i b{display:block;height:100%;background:var(--ink)}
+
+body{zoom:.8}
+.sub{margin:18px 0 4px;display:flex;justify-content:space-between;white-space:nowrap;font-size:9px;letter-spacing:1.6px}
+.stage{position:relative;height:236px;display:grid;place-items:center;border-bottom:1.5px solid var(--ink)}
+.stage svg{width:230px;height:230px;overflow:visible}
+.wave{display:flex;align-items:center;gap:4px;height:64px;border-bottom:1.5px solid var(--ink)}
+.wave i{flex:1;background:var(--ink);border-radius:2px}
+.wave i.n{background:var(--or)}
+.wave i.z{background:rgba(22,21,20,.18);height:4px!important}
+.line{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--ink);padding:11px 0 10px;font-size:15.5px}
+.line .lab{width:86px;flex-shrink:0}
+.line .v{flex:1}
+.line .t{height:6px;flex:1;background:rgba(22,21,20,.18);border-radius:3px;overflow:hidden}
+.line .t b{display:block;height:100%;background:var(--ink)}
+.band{margin:auto -26px -34px;background:var(--ink);color:var(--cream);padding:18px 26px 32px;display:flex;align-items:center;gap:16px}
+.band .sq{width:54px;height:54px;border-radius:50%;background:var(--or);display:grid;place-items:center;flex-shrink:0}
+.band .sq::after{content:"";width:18px;height:18px;border-radius:3px;background:var(--ink)}
+.band b{font-family:var(--xb);font-size:40px;line-height:.85;font-weight:400;color:var(--or);text-transform:uppercase}
+.band span{font-size:14px;line-height:1.25}
+.band u{margin-left:auto;font-size:14px}
+.r .k small{font-family:var(--lab);font-size:10px;letter-spacing:1px}
+.r .who p{margin:3px 0 0;font-size:15px;line-height:1.2}
+
+.pl.go::after{border:0;width:12px;height:12px;border-top:3.5px solid var(--ink);border-right:3.5px solid var(--ink);transform:rotate(45deg);margin-left:-5px}
+.st{font-family:var(--lab);font-size:9px;letter-spacing:1.6px;text-transform:uppercase;display:inline-block;margin-top:6px;padding:3px 7px 2px;background:var(--or);border-radius:2px}
+.st.q{background:none;border:1.5px solid var(--ink);padding:2px 6px 1px}
+.pick{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);flex-shrink:0}
+.pick.on{background:var(--or);box-shadow:inset 0 0 0 5px var(--bg)}
+.sec{margin:16px 0 0;padding-bottom:6px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between}
+.wall{max-width:1320px}</style></head><body><div class="wall"><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)">
+  <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 390 844"><g style="font-family:var(--xb);fill:#161514"><text x="22" y="272" font-size="222">PR</text><text x="368" y="724" font-size="222" text-anchor="end">UT</text></g>
+  <g transform="translate(176 408)"><circle cx="9" cy="13" r="134" fill="rgba(22,21,20,.16)"/><g transform="rotate(-34)"><path d="M104 -14 L156 -18 L186 -38 Q200 -2 186 34 L156 16 L104 16Z" fill="#DB3A10"/><path d="M180 -24 Q188 -2 180 20" fill="none" stroke="#161514" stroke-width="5" stroke-linecap="round"/></g><circle r="132" fill="#DB3A10"/><circle r="113" fill="none" stroke="#B92D0A" stroke-width="3"/><circle r="98" fill="#FF4A1C"/><g fill="none" stroke="#DB3A10" stroke-width="5.5" stroke-linecap="round"><path d="M17 5 L67 21"/><path d="M5 17 L14 52"/><path d="M-13 12 L-55 50"/><path d="M-17 -6 L-54 -20"/><path d="M-4 -18 L-15 -70"/><path d="M13 -13 L37 -37"/></g><ellipse cx="-40" cy="-56" rx="30" ry="9" fill="#FF8A66" transform="rotate(-14 -40 -56)"/></g></svg>
+  <div class="pad"><div class="head"><b>PROUT BOX</b><span class="lab">Exploits 02</span></div>
+  <div style="position:absolute;left:26px;top:566px;font-size:17px">Appuie et tiens.</div>
+  <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px" class="mono"><span style="font-size:20px">‹</span>01 La trompette<span style="font-size:20px">›</span></div>
+  <div class="lab" style="border-top:1.5px solid currentColor;padding-top:12px;display:flex;justify-content:space-between"><span>Mini-jeux</span><span>Top prouts</span><span>Mes prouts</span></div></div>
+</div><div class="cap"><b>ACCUEIL</b>Le coussin sur fond crème.</div></div><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)"><div class="pad">
+  <div class="head"><span class="lab">‹ Annuler</span><span class="mono"><span class="or">●</span> 00:02.4</span></div>
+  <svg class="w" viewBox="0 0 338 78"><text y="76" font-size="106" textLength="338" lengthAdjust="spacingAndGlyphs">ÇA ENREGISTRE</text></svg>
+  <div class="sub lab"><span>Le coussin t'écoute</span><span>S'arrête seul au silence</span></div>
+  <div class="stage"><svg viewBox="-150 -150 300 300"><circle cx="8" cy="11" r="134" fill="rgba(22,21,20,.16)"/><g transform="rotate(-34)"><path d="M104 -14 L156 -18 L186 -38 Q200 -2 186 34 L156 16 L104 16Z" fill="#DB3A10"/><path d="M180 -24 Q188 -2 180 20" fill="none" stroke="#161514" stroke-width="5" stroke-linecap="round"/></g><circle r="132" fill="#DB3A10"/><circle r="113" fill="none" stroke="#B92D0A" stroke-width="3"/><circle r="98" fill="#FF4A1C"/><g fill="none" stroke="#DB3A10" stroke-width="5.5" stroke-linecap="round"><path d="M17 5 L67 21"/><path d="M5 17 L14 52"/><path d="M-13 12 L-55 50"/><path d="M-17 -6 L-54 -20"/><path d="M-4 -18 L-15 -70"/><path d="M13 -13 L37 -37"/></g><ellipse cx="-40" cy="-56" rx="30" ry="9" fill="#FF8A66" transform="rotate(-14 -40 -56)"/><g fill="none" stroke="#161514" stroke-width="6" stroke-linecap="round"><path d="M-150 -40 Q-166 0 -150 40"/><path d="M-172 -62 Q-196 0 -172 62"/></g></svg></div>
+  <div class="wave"><i class="" style="height:14px"></i><i class="" style="height:22px"></i><i class="" style="height:40px"></i><i class="" style="height:58px"></i><i class="" style="height:34px"></i><i class="" style="height:50px"></i><i class="" style="height:62px"></i><i class="" style="height:44px"></i><i class="" style="height:28px"></i><i class="" style="height:52px"></i><i class="" style="height:60px"></i><i class="" style="height:38px"></i><i class="" style="height:20px"></i><i class="n" style="height:46px"></i><i class="n" style="height:54px"></i><i class="n" style="height:30px"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i></div>
+  <div class="line"><span class="lab">Durée</span><span class="t"><b style="width:40%"></b></span><span class="mono">2,4 / 6 s</span></div>
+  <div class="line"><span class="lab">Volume</span><span class="v">Costaud. Les voisins commencent à se poser des questions.</span></div>
+  <div class="band"><span class="sq"></span><b>Arrêter</b><span>ou attends,<br>ça s'arrête seul.</span></div>
+</div></div><div class="cap"><b>ENREGISTRER</b>Titre sur une ligne,<br>le coussin qui écoute, l'onde, deux lignes, le bandeau noir.</div></div><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)"><div class="pad">
+  <div class="head"><span class="lab">‹ Accueil</span><span class="lab">Relevé n° 0042</span></div>
+  <svg class="w" viewBox="0 0 338 78"><text y="76" font-size="106" textLength="338" lengthAdjust="spacingAndGlyphs">LE VERDICT</text></svg>
+  <div class="sub lab"><span class="or">Monstrueux</span><span>2,4 s · 30.11 · 19 h 42</span></div>
+  <div class="r"><span class="who"><b style="font-size:96px;line-height:.82">6082</b><span class="lab">La mitraillette · sur 10 000</span></span><span class="pl" style="width:56px;height:56px"></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:74px">7<small>/10</small></span><span class="who"><span class="lab">Mamie Josette</span><p>Mon Dieu, les voisins !</p></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:74px">3<small>/10</small></span><span class="who"><span class="lab">Pr. von Pfft</span><p>Monophasique. Décevant.</p></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:74px">8<small>/10</small></span><span class="who"><span class="lab">DJ Flatule</span><p>Sub-basses de compétition.</p></span></div>
+  <div class="line"><span class="lab">Dégâts</span><span class="v">24 pigeons effrayés, 6 m de sécurité.</span></div>
+  <div class="line"><span class="lab">Nom</span><span class="v">Le solo de batterie</span><u style="font-size:13px">changer</u></div>
+  <div class="line"><span class="lab">Classement</span><span class="v">Ne pas publier</span><span class="sw"></span></div>
+  <div class="band"><b>Garder</b><span>dans mes prouts</span><u>Jeter</u></div>
+</div></div><div class="cap"><b>VERDICT</b>Le score à la place du n° 1, un rond orange pour réécouter.<br>Les trois juges comme des lignes de classement.</div></div><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)"><div class="pad">
+  <div class="head"><span class="lab">‹ Retour</span><span class="lab">Exploits 02</span></div>
+  <svg class="w" viewBox="0 0 338 78"><text y="76" font-size="106" textLength="338" lengthAdjust="spacingAndGlyphs">TOP PROUTS</text></svg>
+  <div class="tabs lab"><span class="on">France</span><span>Monde</span><span>Moi</span></div>
+  <div class="r"><span class="k" style="font-size:96px;width:54px">1</span><span class="who"><b style="font-size:50px">Noa</b><span class="lab">La mitraillette · 58 voix</span></span><span class="pl" style="width:56px;height:56px"></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:54px">2</span><span class="who"><b style="font-size:34px">Léa</b><span class="lab">Le coup de canon · 41 voix</span></span><span class="pl" style="width:42px;height:42px"></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:54px">3</span><span class="who"><b style="font-size:34px">Tom</b><span class="lab">Le pétard mouillé · 37 voix</span></span><span class="pl" style="width:42px;height:42px"></span></div>
+  <div class="r"><span class="k" style="font-size:30px;width:54px">4</span><span class="who"><b style="font-size:22px">Julie</b><span class="lab">Le coussin péteur · Loire-Atlantique</span></span><span class="mono">29</span></div>
+  <div class="r"><span class="k" style="font-size:30px;width:54px">5</span><span class="who"><b style="font-size:22px">Max</b><span class="lab">Le coup de canon · Hérault</span></span><span class="mono">22</span></div>
+  <div class="r"><span class="k" style="font-size:30px;width:54px">6</span><span class="who"><b style="font-size:22px">Inès</b><span class="lab">La trompette · Paris</span></span><span class="mono">19</span></div>
+  <div class="you"><b>23e</b><span>C'est toi. Encore trois voix<br>et tu entres dans le top 20.</span></div>
+</div></div><div class="cap"><b>TOP PROUTS</b>Les chiffres et les noms grossissent<br>en montant, un rond orange pour écouter.</div></div><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)"><div class="pad">
+  <div class="head"><span class="lab">‹ Retour</span><span class="lab">Code QMXECR · <u>partager</u></span></div>
+  <svg class="w" viewBox="0 0 338 78"><text y="76" font-size="106" textLength="338" lengthAdjust="spacingAndGlyphs">MINI-JEUX</text></svg>
+  <div class="sub lab"><span>Les Pétomanes</span><span>4 membres</span></div>
+  <div class="r"><span class="k" style="font-size:96px;width:54px">1</span><span class="who"><b style="font-size:33px;white-space:nowrap">Qui a pété ?</b><span class="lab">Écoute un prout, dénonce le coupable</span><span class="st ">6 prouts à deviner</span></span><span class="pl go" style="width:56px;height:56px"></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:54px">2</span><span class="who"><b style="font-size:30px;white-space:nowrap">Prout du jour</b><span class="lab">Thème imposé : le plus long</span><span class="st ">À toi de jouer</span></span><span class="pl go" style="width:44px;height:44px"></span></div>
+  <div class="r"><span class="k" style="font-size:62px;width:54px">3</span><span class="who"><b style="font-size:30px;white-space:nowrap">L'imitateur</b><span class="lab">Refais un grand classique</span><span class="st q">Ton record : 87 %</span></span><span class="pl go" style="width:44px;height:44px"></span></div>
+  <div class="line"><span class="lab">Galerie</span><span class="v">6 prouts à écouter</span><span class="mono">›</span></div>
+  <div class="line"><span class="lab">Flair</span><span class="v">0 coupable trouvé</span><span class="mono">›</span></div>
+  <div class="line"><span class="lab">La bande</span><span class="v">Noa, Léa, Tom, Julie</span><span class="mono">›</span></div>
+  <div class="band"><b>Envoyer</b><span>un de mes prouts<br>au groupe</span></div>
+</div></div><div class="cap"><b>MINI-JEUX</b>Les trois jeux comme un classement : celui qui t'attend en premier et en plus gros,<br>son état dans une étiquette orange.</div></div><div class="col"><div class="phone" style="--bg:var(--cream);--fg:var(--ink)"><div class="pad">
+  <div class="head"><span class="lab">‹ Mini-jeux</span><span class="lab">Prout 3 sur 6</span></div>
+  <svg class="w" viewBox="0 0 338 78"><text y="76" font-size="106" textLength="338" lengthAdjust="spacingAndGlyphs">QUI A PÉTÉ ?</text></svg>
+  <div class="sub lab"><span>Une seule tentative</span><span>+1 si tu trouves</span></div>
+  <div class="r"><span class="who"><span class="lab">Prout mystère</span><b style="font-size:38px;margin-top:6px">Le pneu qui<br>se dégonfle</b></span><span class="pl" style="width:64px;height:64px"></span></div>
+  <div class="sec lab"><span>À ton avis, c'est qui ?</span><span>3 suspects</span></div>
+  <div class="r"><span class="who"><b style="font-size:34px">Léa</b></span><span class="pick"></span></div><div class="r"><span class="who"><b style="font-size:34px">Tom</b></span><span class="pick on"></span></div><div class="r"><span class="who"><b style="font-size:34px">Julie</b></span><span class="pick"></span></div>
+  <div class="band"><b>Dénoncer</b><span>Tom,<br>sans pitié</span></div>
+</div></div><div class="cap"><b>QUI A PÉTÉ ?</b>Un écran de jeu sur le même gabarit : le prout à écouter,<br>les suspects en lignes, le bandeau pour valider.</div></div></div></body></html>

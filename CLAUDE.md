@@ -25,6 +25,18 @@ Tester sur le web : le micro et le capteur de mouvement exigent **HTTPS** sur t�
 
 Tester sur iPhone : `npm run sync:ios` puis build sur l'appareil depuis Xcode (ou `xcodebuild … -destination 'platform=iOS,id=<udid>' -allowProvisioningUpdates`), voir README.md.
 
+## Refonte « affiche » (branche `refonte-affiche`, décembre 2026, PAS ENCORE EN LIGNE)
+
+Demandée par Lucas et Noa le 30/11/2026 (« pas satisfaits du design », puis « le plus simple possible pour enregistrer un prout »). Les maquettes validées sont dans `maquettes/` (`accueil-cliquable.html`, `pages.html`). **Tant que la branche n'est pas fusionnée, les sections ci-dessous décrivent la version en ligne (1.3 / 1.4) ; ce bloc décrit ce qui change.**
+
+- **Style** : fond crème `#EFEBE1`, encre `#161514`, orange `#FF4A1C` pour ce qu'on touche, vert `#9BDB5A` tant qu'un prout sonne. Gros titres en Futura Condensed ExtraBold (`--xb`, police système d'Apple, pas embarquée : **à remplacer par une police libre embarquée avant de publier la version web**, Android et Windows ne l'ont pas), petits libellés en capitales espacées (`.lab`), bandeau noir en bas de chaque écran pour l'action principale (`.band`, ou `.row` dans les écrans `.ls`). Plus de mascotte, plus de canette, plus d'arcade, plus d'emoji (`T()` les retire à l'affichage, les clés de traduction n'ont pas changé).
+- **Accueil** : l'affiche PR, coussin, UT (`.v-app`, SVG `#cush`). On appuie sur le coussin et on tient : le prout sonne tant que le doigt reste (`squash()`, `frame()`, `letGo()` ; `liveOut` coupe le son au relâchement ; un toucher de moins de 250 ms laisse le prout aller au bout). Le dessin suit le niveau réel du son (`analyser`). Les flèches changent de prout **sans le jouer**. Retourner le téléphone joue toujours.
+- **Enregistrer** (`#recScreen`) : le coussin, le chrono, « Arrêter ». **Verdict** (`#scoreScreen`) : score, espèce, la réplique du juge le plus généreux, réécouter, « Garder » / « Jeter ». Le prout prend la première proposition de nom ; le nom du joueur n'est demandé qu'à la publication (`#pubName` dans `#pubScreen`, « On le publie ? », décision de Lucas : la question est posée après chaque « Garder »).
+- **Top prouts** : rangs et noms qui grossissent vers la première place, note en cinq ronds. **Mini-jeux** : un jeu par écran dans un groupe (`renderHub()`, on glisse), « Qui a pété ? » avec le coussin pour écouter et les prénoms dans le bandeau (`#gNames`), le nom du groupe ouvre « La bande » (`renderBand()` : code, galerie, flair, membres, quitter).
+- **Exploits** : le titre d'abord (`xTab = 'home'`), les médailles derrière le bandeau. **Chaque titre débloque une couleur de coussin (`SKINS`, choix dans `localStorage` `proutbox.cushion`) et un prout bonus (`SOUNDS` avec `rank`, `rankIdx()`).** Couleurs et sons choisis par Claude, à valider.
+- **Pas fait** : icône, splash, captures et fiche App Store (encore la canette jaune) ; site vitrine ; nettoyage des anciennes règles CSS et des clés de traduction devenues inutiles ; essai sur un vrai iPhone.
+- **Tester sans écrire dans la vraie base** : chaque ouverture de l'app par un navigateur neuf appelle `claim_pioneer` (un rang de pionnier consommé). Lancer Chrome avec `--host-resolver-rules="MAP *.supabase.co 127.0.0.1"` ; quatre rangs (autour de 21 à 24) ont été pris par erreur le 02/12/2026.
+
 ## Ce que fait l'app
 
 Un seul écran, volontairement très simple (l'utilisateur a rejeté deux versions plus chargées) :
