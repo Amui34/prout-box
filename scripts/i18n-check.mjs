@@ -24,6 +24,7 @@ for (const m of block('var TITLES = {', '};').matchAll(new RegExp(LIT, 'g'))) ad
 for (const m of block('var MEDALS = [', '  var ALL = ').matchAll(new RegExp("(?:name|how|clue|rare): " + LIT, 'g'))) add(un(m[1]));
 add('MYSTÈRE');
 for (const m of block('var RANKS = [', '];').matchAll(new RegExp(LIT, 'g'))) add(un(m[1]));
+for (const m of block('var SKINS = [', '  ];').matchAll(new RegExp("\\[" + LIT, 'g'))) add(un(m[1])); // les noms des couleurs de coussin
 // 3) messages d'erreur du serveur (supabase/schema.sql), affichés en majuscules par friendly()
 ['CODE INCONNU', 'PSEUDO DÉJÀ PRIS', 'PSEUDO REFUSÉ', 'PSEUDO VIDE', 'NOM VIDE', 'GROUPE COMPLET', 'PAS MEMBRE', "C'EST TON PROUT", 'DÉJÀ DEVINÉ', 'ON NE VOTE PAS POUR SOI', 'NOM REFUSÉ', 'NOM INVALIDE', 'PAYS INVALIDE', 'FICHIER ABSENT', 'PROUT INCONNU', 'NOTE INVALIDE'].forEach(add);
 // 4) textes écrits dans le HTML (hors SVG) et attributs
@@ -43,6 +44,7 @@ for (const [lang, d] of Object.entries(dicts)) {
   console.log(`\n[${lang}] ${list.length - miss.length} / ${list.length} traduites` + (miss.length ? '' : ' ✓'));
   miss.forEach(k => console.log('  manque  :', JSON.stringify(k)));
   args.forEach(k => console.log('  {n} différents :', JSON.stringify(k), '→', JSON.stringify(d[k])));
+  if (extra.length && process.argv.includes('--extra')) console.log(JSON.stringify(extra));
   if (extra.length) console.log('  inutiles (' + extra.length + ') :', extra.slice(0, 8).map(k => JSON.stringify(k)).join(', ') + (extra.length > 8 ? '…' : ''));
   missing += miss.length + args.length;
 }
