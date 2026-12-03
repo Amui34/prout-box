@@ -1,0 +1,62 @@
+/* Site proutbox.com, au style « affiche » de l'app (décembre 2026) : fond crème, encre, orange pour ce qu'on touche.
+   Titres en Futura Condensed ExtraBold (Mac, iPhone), Barlow Condensed 800 embarquée ailleurs. Aucune police chargée chez un tiers. */
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+:root {
+  --cream: #EFEBE1; --ink: #161514; --or: #FF4A1C; --or-d: #DB3A10; --gaz: #9BDB5A;
+  --xb: "Futura-CondensedExtraBold", "Futura Condensed ExtraBold", "Barlow Condensed", Impact, "Arial Narrow Bold", sans-serif;
+  --lab: "Futura-Medium", "Futura", system-ui, sans-serif;
+  --txt: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 17px/1.5 var(--txt); -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-underline-offset: 3px; }
+.lab { font: 500 11px/1.4 var(--lab); letter-spacing: 2.4px; text-transform: uppercase; }
+.huge { font: 400 64px/1.04 var(--xb); text-transform: uppercase; margin: 0; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+/* --- accueil --- */
+.top { display: flex; justify-content: space-between; align-items: center; padding-top: 22px; padding-bottom: 6px; }
+.top a { text-decoration: none; padding: 10px 0; }
+.hero { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: center; padding-bottom: 34px; }
+.art { width: 100%; max-width: 236px; margin: 0 auto; display: block; overflow: visible; } /* petite sur téléphone : le bouton de téléchargement doit se voir sans défiler */
+.art text { font-family: var(--xb); fill: var(--ink); }
+.art .cush { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .12s; }
+.art .cush:active { transform: scale(.93); }
+.hero h1 { font-size: clamp(60px, 18vw, 124px); margin-top: 8px; }
+.lead { font-size: 18px; line-height: 1.4; max-width: 30em; margin: 12px 0 20px; }
+.store { display: block; background: var(--ink); color: var(--cream); text-decoration: none; padding: 18px 22px 16px; max-width: 460px; }
+.store b { display: block; font: 400 44px/.95 var(--xb); text-transform: uppercase; color: var(--or); }
+.store span { display: block; margin-top: 7px; }
+.store:active b { color: var(--cream); }
+.alt { font-size: 15px; margin: 16px 0 0; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-top: 6px; padding-bottom: 46px; }
+.shots img { width: 100%; height: auto; display: block; border: 3px solid var(--ink); border-radius: 26px; background: var(--cream); }
+.what { padding-bottom: 40px; }
+.what > .lab { margin: 0 0 6px; }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.rows li { display: grid; grid-template-columns: 62px 1fr; gap: 0 8px; align-items: start; padding: 16px 0 15px; border-bottom: 2px solid var(--ink); }
+.rows i { font: 400 62px/.9 var(--xb); font-style: normal; }
+.rows b { display: block; font: 400 30px/1 var(--xb); text-transform: uppercase; margin-bottom: 5px; }
+.rows span { display: block; max-width: 40em; }
+.again { background: var(--or); color: var(--ink); padding: 44px 0 46px; }
+.again .huge { font-size: clamp(52px, 13vw, 96px); margin-bottom: 22px; }
+footer { padding-top: 28px; padding-bottom: 46px; font-size: 14px; line-height: 1.9; }
+@media (min-width: 820px) {
+  .hero { grid-template-columns: 400px 1fr; gap: 56px; padding-top: 14px; padding-bottom: 56px; }
+  .art { max-width: 400px; }
+  .shots { gap: 28px; max-width: 900px; }
+  .rows li { grid-template-columns: 96px 1fr; padding: 20px 0 18px; }
+  .rows i { font-size: 88px; } .rows b { font-size: 40px; }
+}
+@media (max-width: 520px) { .shots { gap: 9px; } .shots img { border-width: 2px; border-radius: 15px; } .store b { font-size: 38px; } }
+
+/* --- pages de texte (assistance, conditions, confidentialité, crédits) --- */
+main { max-width: 680px; margin: 0 auto; padding: 34px 22px 60px; }
+main h1 { font: 400 56px/1 var(--xb); text-transform: uppercase; margin: 0 0 6px; }
+main h2 { font: 400 28px/1.05 var(--xb); text-transform: uppercase; margin: 34px 0 8px; }
+main nav { margin: 14px 0 22px; padding: 10px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+main nav a { display: inline-block; margin: 3px 16px 3px 0; font: 500 11px/1.4 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; text-decoration: none; }
+main .btn { display: inline-block; background: var(--ink); color: var(--or); font: 400 26px/1 var(--xb); text-transform: uppercase; text-decoration: none; padding: 14px 20px 12px; margin: 10px 0 20px; }
+main details, main .box { border-bottom: 2px solid var(--ink); padding: 13px 0; margin: 0; }
+main summary { font-weight: 700; cursor: pointer; }
+main small { display: block; margin-top: 30px; font-size: 14px; }
