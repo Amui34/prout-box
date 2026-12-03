@@ -57,6 +57,7 @@
   "Arrêter": "Stop",
   "Ajouter ma ville": "Add my city",
   "Nom : {0} · touche pour changer": "Name: {0} · tap to change",
+  "PAS ENCORE ÉCOUTABLE, REVIENS DANS UN MOMENT": "NOT PLAYABLE YET, COME BACK IN A MOMENT",
   "Changer de pays": "Change country",
   "Enregistré ! Écrase le coussin pour l’entendre": "Saved! Squash the cushion to hear it",
   "Enregistrement en cours": "Recording",

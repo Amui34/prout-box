@@ -1343,6 +1343,7 @@ body.playing { background: var(--cream); }
 
   // ================= online: Supabase (see supabase/schema.sql) =================
   // No account: a secret device id (uuid in localStorage) is the token for publishing, voting, reporting, deleting.
+  // It must never appear in anything public: files are stored under folder() (a one-way hash of it), not under the id itself.
   var SB = window.PROUTBOX_SUPABASE || {};
   function online() { return !!(SB.url && SB.anonKey && /^https?:/.test(SB.url)); }
   function uuid() {
@@ -1350,7 +1351,39 @@ body.playing { background: var(--cream); }
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
   }
   var device = null;
-  try { device = localStorage.getItem('proutbox.device'); if (!device) { device = uuid(); localStorage.setItem('proutbox.device', device); } } catch (e) { device = uuid(); }
+  try {
+    device = localStorage.getItem('proutbox.device');
+    if (!device) { device = uuid(); localStorage.setItem('proutbox.device', device); localStorage.setItem('proutbox.rot', '1'); } // appareil neuf : jamais exposé
+  } catch (e) { device = uuid(); }
+  // Le dossier où cet appareil range ses enregistrements : l'empreinte SHA-256 de son identifiant, au format uuid
+  // (même calcul que _pub() dans supabase/schema.sql). Sans crypto.subtle, on retombe sur l'ancien chemin, encore accepté.
+  var folders = {};
+  function folder() {
+    var d = device; if (folders[d]) return Promise.resolve(folders[d]);
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve(d);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      return (folders[d] = h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20, 32));
+    }).catch(function () { return d; });
+  }
+  // Jusqu'à la 1.4, l'identifiant servait de nom de dossier et pouvait se lire dans un chemin : chaque appareil déjà
+  // installé en change une fois (rotate_device fusionne l'ancien dans le nouveau, et se rejoue sans dégât).
+  // `ready` retient les appels au serveur le temps de la réponse, 4 s au plus ; passé ce délai on garde l'ancien
+  // identifiant pour cette session et on recommence au prochain lancement.
+  var ready = Promise.resolve();
+  (function rotate() {
+    var next = null;
+    try { if (localStorage.getItem('proutbox.rot') === '1') return; next = localStorage.getItem('proutbox.device.next'); if (!next) { next = uuid(); localStorage.setItem('proutbox.device.next', next); } } catch (e) { return; }
+    if (!online()) return;
+    var late = false, old = device;
+    var call = fetch(SB.url + '/rest/v1/rpc/rotate_device', { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ p_old: old, p_new: next }) })
+      .then(sbCheck).then(function (ok) {
+        if (ok !== true || late) return;
+        device = next;
+        try { localStorage.setItem('proutbox.device', next); localStorage.setItem('proutbox.rot', '1'); localStorage.removeItem('proutbox.device.next'); } catch (e) {}
+      }).catch(function () {});
+    ready = Promise.race([call, new Promise(function (res) { setTimeout(function () { late = true; res(); }, 4000); })]);
+  })();
   function sbHeaders(extra) {
     var h = { apikey: SB.anonKey, Authorization: 'Bearer ' + SB.anonKey };
     for (var k in extra) h[k] = extra[k];
@@ -1364,7 +1397,10 @@ body.playing { background: var(--cream); }
     });
   }
   function rpc(fn, args) {
-    return fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(args) }).then(sbCheck);
+    return ready.then(function () {
+      if (args && args.p_device) args.p_device = device; // l'identifiant a pu changer entre la préparation de l'appel et son envoi
+      return fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(args) }).then(sbCheck);
+    });
   }
   function upload(path, blob) {
     return fetch(SB.url + '/storage/v1/object/prouts/' + path, { method: 'POST', headers: sbHeaders({ 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'false' }), body: blob }).then(sbCheck);
@@ -1375,6 +1411,7 @@ body.playing { background: var(--cream); }
     if (/titre refus|titre invalide/i.test(m)) return T('CE NOM DE PROUT EST REFUSÉ, CHOISIS-EN UN AUTRE');
     if (/nom refus|initiales refus/i.test(m)) return T('CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE');
     if (/trop de/i.test(m)) return T('DOUCEMENT ! RÉESSAIE DEMAIN');
+    if (/pas encore écoutable/i.test(m)) return T('PAS ENCORE ÉCOUTABLE, REVIENS DANS UN MOMENT');
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return T('HORS LIGNE');
     return T('OUPS : {0}', T(m.toUpperCase().slice(0, 60))); // les messages du serveur sont en français : CODE INCONNU, PSEUDO DÉJÀ PRIS…
   }
@@ -1479,8 +1516,8 @@ body.playing { background: var(--cream); }
   });
   function publish(r) {
     var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
-    var path = device + '/' + r.id + '.' + ext;
-    return upload(path, r.blob).then(function () {
+    var path;
+    return ready.then(folder).then(function (f) { path = f + '/' + r.id + '.' + ext; return upload(path, r.blob); }).then(function () {
       var args = { p_device: device, p_initials: r.name, p_country: country, p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_city: (pubCity && !pubCityOff) ? pubCity : null };
       if (r.title) args.p_title = r.title;
       return rpc('publish_prout', args);
@@ -1516,6 +1553,7 @@ body.playing { background: var(--cream); }
       s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration); return buf.duration;
     };
     if (remoteBufs[row.id]) return Promise.resolve(go(remoteBufs[row.id]));
+    if (!row.path) return Promise.reject(new Error('pas encore écoutable')); // ancien dépôt en attente du robot (voir top_prouts)
     return fetch(audioUrl(row.path)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
       .then(decodeBlob).then(function (buf) { remoteBufs[row.id] = buf; return go(buf); });
   }
@@ -2082,11 +2120,11 @@ body.playing { background: var(--cream); }
     $('gTitle').textContent = rc.group.name.toUpperCase(); $('gCode').textContent = T('CODE : {0} · PARTAGER', rc.group.code);
     showView(); gStatus(T('ENVOI DANS LE GROUPE…'));
     var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
-    var path = device + '/g' + r.id + '-' + Date.now().toString(36) + '.' + ext;
+    var path, file = 'g' + r.id + '-' + Date.now().toString(36) + '.' + ext;
     var prep = (rc.kind === 'imitation' && rc.similarity == null)
       ? renderPreset(rc.target).then(function (b) { return analyzeBlob(b, true); }).then(function (st) { rc.similarity = similarity(r.stats, st); })
       : Promise.resolve();
-    prep.then(function () { return upload(path, r.blob); }).then(function () {
+    prep.then(function () { return ready; }).then(folder).then(function (f) { path = f + '/' + file; return upload(path, r.blob); }).then(function () {
       var args = { p_device: device, p_group: rc.group.id, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_kind: rc.kind || 'libre', p_theme: rc.theme || null, p_target: rc.target || null, p_similarity: rc.similarity == null ? null : rc.similarity };
       if (r.title) args.p_title = r.title;
       return rpc('publish_group_prout', args);

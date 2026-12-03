@@ -57,6 +57,7 @@
   "Arrêter": "Parar",
   "Ajouter ma ville": "Añadir mi ciudad",
   "Nom : {0} · touche pour changer": "Nombre: {0} · toca para cambiar",
+  "PAS ENCORE ÉCOUTABLE, REVIENS DANS UN MOMENT": "AÚN NO SE PUEDE ESCUCHAR, VUELVE EN UN MOMENTO",
   "Changer de pays": "Cambiar de país",
   "Enregistré ! Écrase le coussin pour l’entendre": "¡Guardado! Aplasta el cojín para oírlo",
   "Enregistrement en cours": "Grabando",
