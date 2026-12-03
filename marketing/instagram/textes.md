@@ -8,7 +8,8 @@ Images fabriquées par `node marketing/instagram/render.mjs` (même coussin et m
 - **Nom d'utilisateur** (à vérifier à la création, je ne peux pas savoir s'il est libre) : `proutbox`, sinon `proutbox.app`, sinon `proutboxapp`.
 - **Nom affiché** : Prout Box · le party game
 - **Catégorie** : Jeu vidéo (ou Application)
-- **Lien** : https://proutbox.com
+- **Lien principal** (le premier, celui qui s'affiche sous la bio) : https://apps.apple.com/app/id6827309393 , titre « Télécharger sur l'App Store ». Ce lien sans pays ouvre la boutique de chaque visiteur (France, Espagne, États-Unis…).
+- **Second lien** (Instagram en accepte jusqu'à cinq) : https://proutbox.com , titre « Le site ».
 
 ## Bio (116 caractères, 150 au plus)
 
@@ -18,24 +19,56 @@ Enregistre le tien, un jury le note, tes potes devinent qui a pété.
 Gratuit sur iPhone ⬇️
 ```
 
-## Premier post
+## Les trois premiers posts
 
-- **Image** : `post-1.png` (1080 × 1350, format portrait 4:5).
-- À publier **quand la version 1.4 est sur l'App Store** : l'image montre le nouveau design, que les gens ne trouveraient pas encore en téléchargeant l'app aujourd'hui.
+Trois images au même gabarit (1080 × 1350, portrait 4:5), une couleur chacune : crème, orange, vert. Aperçu des trois : `apercu-3-posts.jpg`.
+Les répliques du jury et les noms d'espèces sont ceux de l'app. Tant que la 1.4 n'est pas approuvée, l'app téléchargée a encore l'ancien design.
 
-**Légende**
+### Post 1 : `post-1.png` (l'affiche)
 
 ```
 Appuie. Ça prout. 💨
 
-Prout Box, c'est le party game des prouts :
+Prout Box, c'est le jeu de soirée où tout le monde est suspect :
 → tu enregistres ton prout
 → un jury impitoyable lui donne un score sur 10 000
 → tes potes écoutent et doivent deviner qui a pété
 
 Gratuit sur iPhone, sans compte et sans pub. Lien en bio.
 
-Tague le pote qui va perdre 👇
-
 #proutbox #partygame #jeuentreamis #soiree #humour #blague #coussinpeteur #quiapete
+```
+
+### Post 2 : `post-2.png` (quel prout es-tu ?)
+
+```
+Quel prout es-tu ? Sois honnête. 👀
+
+1. La Mitraillette
+2. La Trompette de Jéricho
+3. Le Pneu qui se dégonfle
+4. La Souris timide
+5. Le Serpent sournois
+6. Le Coup de canon
+
+Donne ton numéro en commentaire et tague le pote qui est un 5 depuis toujours.
+(Prout Box te le dit de toute façon dès que tu enregistres.)
+
+#proutbox #quelproutestu #jeuentreamis #soiree #humour #potes #quiapete
+```
+
+### Post 3 : `post-3.png` (le jury a parlé)
+
+```
+Le jury a parlé. Et il ne t'a pas raté. 🎤
+
+Mamie Josette a lâché son tricot.
+Le Pr. Von Pfft a entendu une mobylette.
+DJ Flatule dit qu'Ibiza vient d'appeler.
+
+Enregistre ton prout, récupère ton score sur 10 000 et viens nous dire combien tu vaux. On ne juge pas. Eux, si.
+
+Gratuit sur iPhone. Lien en bio.
+
+#proutbox #jury #partygame #jeuentreamis #soiree #humour #blague
 ```
