@@ -5,7 +5,7 @@
   "main": "www/index.html",
   "scripts": {
     "render": "node assets/render.mjs",
-    "assets": "capacitor-assets generate --ios --iconBackgroundColor '#FFD23F' --splashBackgroundColor '#FFD23F'",
+    "assets": "capacitor-assets generate --ios --iconBackgroundColor '#EFEBE1' --splashBackgroundColor '#EFEBE1'",
     "sync:ios": "cap copy ios",
     "open:ios": "cap open ios",
     "serve": "python3 -m http.server 4817 --directory www",
