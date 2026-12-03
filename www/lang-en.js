@@ -55,6 +55,8 @@
   "Appuie et tiens.": "Press and hold.",
   "Appuie, ou retourne ton téléphone.": "Press, or flip your phone.",
   "Arrêter": "Stop",
+  "Ajouter ma ville": "Add my city",
+  "Nom : {0} · touche pour changer": "Name: {0} · tap to change",
   "Changer de pays": "Change country",
   "Enregistré ! Écrase le coussin pour l’entendre": "Saved! Squash the cushion to hear it",
   "Enregistrement en cours": "Recording",
