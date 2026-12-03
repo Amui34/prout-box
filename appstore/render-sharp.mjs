@@ -1,5 +1,6 @@
-// Habille les captures brutes (appstore/raw/<nom>.png, 1320 × 2868) en posters App Store avec sharp
-// (pas de navigateur nécessaire) : fond jaune à pois, gros titre, sous-titre, capture dans un cadre à contour épais.
+// Habille les captures brutes (appstore/raw/<langue>/<nom>.png, 1320 × 2868) en posters App Store avec sharp
+// (pas de navigateur nécessaire). Style « affiche » de la refonte (décembre 2026) : fond orange, gros titre en
+// Futura Condensed ExtraBold (la police des titres de l'app sur iPhone), sous-titre fin, capture dans un cadre à l'encre.
 // Usage : node appstore/render-sharp.mjs <langue>   → appstore/screenshots/<langue>/proutbox-<nom>.png
 import sharp from 'sharp';
 import fs from 'node:fs';
@@ -12,27 +13,27 @@ const W = 1320, H = 2868;
 const TITLES = {
   fr: {
     '1-groupes':  { title: ['3 MINI-JEUX', 'ENTRE POTES'],   sub: 'Un groupe privé, un code à 6 lettres' },
-    '2-jury':     { title: ['UN JURY', 'IMPITOYABLE'],      sub: 'Mamie Josette, le Pr. Von Pfft et DJ Flatule' },
-    '3-missions': { title: ['39 MÉDAILLES', 'À DÉCROCHER'], sub: 'Missions, médailles mystères et titres' },
+    '2-jury':     { title: ['UN JURY', 'IMPITOYABLE'],      sub: 'Un score sur 10 000, une espèce, un verdict' },
+    '3-missions': { title: ['39 MÉDAILLES', 'À DÉCROCHER'], sub: 'Des titres, des coussins et des prouts à débloquer' },
     '4-top':      { title: ['LE CLASSEMENT', 'MONDIAL'],    sub: 'Par pays, noté de 1 à 5 par tout le monde' },
     '5-defis':    { title: ['QUI A', 'PÉTÉ ?'],             sub: 'Écoute le prout, devine le coupable' },
-    '6-boite':    { title: ['RETOURNE,', 'ÇA PROUT !'],     sub: 'Et pour s’échauffer : la boîte' }
+    '6-boite':    { title: ['APPUIE,', 'ÇA PROUT !'],       sub: 'Et pour s’échauffer : le coussin péteur' }
   },
   en: {
     '1-groupes':  { title: ['3 MINI-GAMES', 'WITH FRIENDS'], sub: 'A private group with a 6-letter code' },
-    '2-jury':     { title: ['A MERCILESS', 'JURY'],           sub: 'Granny Josette, Prof. Von Pfft and DJ Flatule' },
-    '3-missions': { title: ['39 MEDALS', 'TO EARN'],          sub: 'Missions, secret medals and titles' },
+    '2-jury':     { title: ['A MERCILESS', 'JURY'],           sub: 'A score out of 10,000, a species, a verdict' },
+    '3-missions': { title: ['39 MEDALS', 'TO EARN'],          sub: 'Titles, cushions and toots to unlock' },
     '4-top':      { title: ['THE WORLD', 'RANKING'],          sub: 'By country, rated from 1 to 5 by everyone' },
     '5-defis':    { title: ['WHO', 'TOOTED?'],               sub: 'Listen to the toot, guess the culprit' },
-    '6-boite':    { title: ['FLIP IT,', 'IT TOOTS!'],         sub: 'And to warm up: the box' }
+    '6-boite':    { title: ['PRESS IT,', 'IT TOOTS!'],        sub: 'And to warm up: the whoopee cushion' }
   },
   es: {
     '1-groupes':  { title: ['3 MINIJUEGOS', 'ENTRE AMIGOS'], sub: 'Un grupo privado con un código de 6 letras' },
-    '2-jury':     { title: ['UN JURADO', 'IMPLACABLE'],       sub: 'La Abuela Josefina, el Prof. Von Pfft y DJ Flatule' },
-    '3-missions': { title: ['39 MEDALLAS', 'POR GANAR'],      sub: 'Misiones, medallas secretas y títulos' },
+    '2-jury':     { title: ['UN JURADO', 'IMPLACABLE'],       sub: 'Una puntuación sobre 10 000, una especie, un veredicto' },
+    '3-missions': { title: ['39 MEDALLAS', 'POR GANAR'],      sub: 'Títulos, cojines y pedos por desbloquear' },
     '4-top':      { title: ['CLASIFICACIÓN', 'MUNDIAL'],      sub: 'Por país, puntuada del 1 al 5 por todos' },
     '5-defis':    { title: ['¿QUIÉN', 'HA SIDO?'],           sub: 'Escucha el pedo, adivina al culpable' },
-    '6-boite':    { title: ['DALE LA VUELTA', 'Y SUENA'],     sub: 'Y para calentar: la caja' }
+    '6-boite':    { title: ['PÚLSALO', 'Y SUENA'],            sub: 'Y para calentar: el cojín de broma' }
   }
 };
 // Usage : node appstore/render-sharp.mjs <langue> [langue des captures]   (ex. « es en » : titres espagnols sur captures anglaises)
@@ -44,23 +45,22 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '�
 // Cadre : largeur 1040 → hauteur 2260 (ratio 1320/2868), coin 150, bordure 14
 const FW = 1040, FH = Math.round(FW * H / W), R = 150, B = 14, FX = (W - FW) / 2, FY = H - FH + 60;
 
+const ORANGE = '#FF4A1C', INK = '#161514', MX = 140; // couleurs de l'app, marge gauche du texte (celle du cadre)
 function background(cfg) {
-  const dots = [];
-  for (let y = 60; y < H; y += 160) for (let x = 40; x < W; x += 160) dots.push(`<circle cx="${x}" cy="${y}" r="18" fill="#F2B705" opacity=".55"/>`);
   const t1 = esc(cfg.title[0]), t2 = esc(cfg.title[1] || '');
-  const FS = Math.min(150, Math.floor(1180 / (Math.max(cfg.title[0].length, (cfg.title[1] || '').length) * .56)));
+  // Futura Condensed ExtraBold : environ 0,47 em par capitale. Deux lignes calées à gauche, sur la largeur du cadre.
+  const FS = Math.min(215, Math.floor(FW / (Math.max(cfg.title[0].length, (cfg.title[1] || '').length) * .47)));
+  const y1 = 128 + Math.round(FS * .82), y2 = y1 + Math.round(FS * .97), ys = y2 + 96;
+  const SS = Math.min(54, Math.floor(FW / (cfg.sub.length * .5)));
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <rect width="${W}" height="${H}" fill="#FFD23F"/>
-    ${dots.join('')}
-    <g font-family="Impact, 'Arial Black', Helvetica, sans-serif" font-weight="900" text-anchor="middle">
-      <text x="${W / 2 + 10}" y="${310}" font-size="${FS}" fill="#2A1B12">${t1}</text>
-      <text x="${W / 2}" y="${300}" font-size="${FS}" fill="#FF5A3C" stroke="#2A1B12" stroke-width="8" paint-order="stroke">${t1}</text>
-      <text x="${W / 2 + 10}" y="${470}" font-size="${FS}" fill="#2A1B12">${t2}</text>
-      <text x="${W / 2}" y="${460}" font-size="${FS}" fill="#FF5A3C" stroke="#2A1B12" stroke-width="8" paint-order="stroke">${t2}</text>
+    <rect width="${W}" height="${H}" fill="${ORANGE}"/>
+    <g font-family="Futura" font-stretch="condensed" font-weight="800" font-size="${FS}" fill="${INK}">
+      <text x="${MX - 6}" y="${y1}">${t1}</text>
+      <text x="${MX - 6}" y="${y2}">${t2}</text>
     </g>
-    <text x="${W / 2}" y="${560}" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="54" text-anchor="middle" fill="#2A1B12">${esc(cfg.sub)}</text>
-    <rect x="${FX}" y="${FY + 50}" width="${FW}" height="${FH}" rx="${R}" fill="#2A1B12" opacity=".18"/>
-    <rect x="${FX - B}" y="${FY - B}" width="${FW + 2 * B}" height="${FH + 2 * B}" rx="${R + B}" fill="#2A1B12"/>
+    <text x="${MX}" y="${ys}" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="500" font-size="${SS}" fill="${INK}">${esc(cfg.sub)}</text>
+    <rect x="${FX + 26}" y="${FY + 40}" width="${FW}" height="${FH}" rx="${R}" fill="${INK}" opacity=".22"/>
+    <rect x="${FX - B}" y="${FY - B}" width="${FW + 2 * B}" height="${FH + 2 * B}" rx="${R + B}" fill="${INK}"/>
   </svg>`);
 }
 function mask() {

@@ -223,7 +223,7 @@ body.playing { background: var(--cream); }
 .lnk { font: 400 14px var(--txt); text-decoration: underline; text-underline-offset: 3px; color: inherit; background: none; border: 0; padding: 10px 0; cursor: pointer; }
 
 /* --- l'accueil --- */
-.v-app { height: 100%; display: flex; flex-direction: column; padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+.v-app { position: fixed; inset: 0; display: flex; flex-direction: column; padding-top: max(14px, env(safe-area-inset-top, 0px)); } /* fixe, comme les écrans : dans le flux, la marge de sécurité de :root s'ajoutait à celle-ci (62 pt de vide en haut sur iPhone, bandeau poussé hors de l'écran) */
 /* La colonne a la largeur exacte de l'affiche (limitée par la hauteur libre), pour que le titre, les lettres, le
    sélecteur et le menu partagent les mêmes marges. Le bandeau, lui, va d'un bord à l'autre de l'écran. */
 :root { --colw: min(460px, calc((100vh - 285px) * .609)); }
@@ -240,7 +240,7 @@ body.playing { background: var(--cream); }
 .v-medal.todo::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--or); margin-left: 7px; vertical-align: 1px; }
 .v-art { flex: 1; min-height: 0; position: relative; }
 .v-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.v-art .big { font-family: var(--xb); fill: var(--ink2); }
+.v-art .big { font-family: var(--xb); fill: var(--ink2); pointer-events: none; } /* décor : sans cela la boîte du « PR » recouvre le titre sur téléphone et avale les 5 touches du mode démo */
 #cHit { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 #cush, #cDome, #cCreases, #cRim, #cNoz { transform-box: fill-box; transform-origin: 50% 50%; }
 #cNoz { transform-origin: 0% 50%; }
@@ -445,7 +445,7 @@ body.playing { background: var(--cream); }
 .ls .pgd i.on { background: var(--or); border-color: var(--or); }
 .ls .guess { flex: 1; min-height: 0; justify-content: center; }
 .ls .gq { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.ls .gq .huge { font-size: min(14.5vw, 64px); margin-top: 18px; white-space: nowrap; }
+.ls .gq .huge { font-size: min(14.5vw, 64px); margin-top: 18px; max-width: 100%; text-wrap: balance; } /* plus de nowrap : « ¿QUIÉN HA SIDO? » sortait de l'écran des deux côtés, il passe sur deux lignes */
 .ls .gcush { width: min(64vw, 250px); height: min(60vw, 236px); overflow: visible; cursor: pointer; transition: transform .12s; outline: none; -webkit-tap-highlight-color: transparent; }
 .ls .gcush.on { transform: scale(.92); animation: gshake .09s linear infinite; }
 @keyframes gshake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
