@@ -77,8 +77,8 @@ alter table banned_initials enable row level security;
 -- ─────────────────────────────────────────────────────────────────────────
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('prouts', 'prouts', true, 400000, array['audio/mp4','audio/webm','audio/ogg','audio/wav','audio/mpeg','audio/aac','audio/x-m4a'])
-on conflict (id) do update set public = true, file_size_limit = 400000, allowed_mime_types = excluded.allowed_mime_types;
+values ('prouts', 'prouts', true, 300000, array['audio/mp4','audio/webm','audio/ogg','audio/wav','audio/mpeg','audio/aac','audio/x-m4a'])
+on conflict (id) do update set public = true, file_size_limit = 300000, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "prouts: lecture publique" on storage.objects;
 create policy "prouts: lecture publique" on storage.objects
@@ -911,3 +911,335 @@ end $$;
 --  Masquer un prout :        update prouts set hidden = true where id = '<uuid>';
 --  Réhabiliter :             update prouts set hidden = false, reports_count = 0 where id = '<uuid>'; delete from reports where prout_id = '<uuid>';
 --  Bannir des initiales :    insert into banned_initials values ('XXX');
+
+-- ═════════════════════════════════════════════════════════════════════════
+--  SÉCURITÉ (03/12/2026, audit) : quatre défauts corrigés ici, sans rien casser pour les apps 1.0 à 1.4.
+--
+--  A. L'identifiant d'appareil (le « mot de passe » d'un joueur) était lisible par tout le monde : il servait de
+--     nom de dossier, et top_prouts renvoyait le chemin. Désormais les apps rangent leurs fichiers dans un dossier
+--     dérivé (_pub = empreinte SHA-256 de l'identifiant, au format uuid, impossible à inverser). Les anciens chemins
+--     restent acceptés ; top_prouts ne les montre plus qu'à leur auteur tant que le robot ne les a pas déplacés
+--     (admin_legacy / admin_repath). rotate_device donne un identifiant neuf à un téléphone déjà exposé.
+--  B. La règle « suppression des orphelins » laissait n'importe qui effacer n'importe quel fichier : dans une policy,
+--     la sous-requête sur `prouts` passe par la RLS de `prouts`, qui ne montre rien à la clé publique, donc tout
+--     fichier paraissait orphelin. Le test passe maintenant par _file_used (security definer). Même cause pour la
+--     liste du bucket, qui était ouverte : on ne peut plus lister que les fichiers orphelins.
+--  C. Votes et signalements ne comptent que pour un appareil connu depuis un moment (`devices`) ; on ne vote plus
+--     pour son propre prout ; trois signalements doivent venir de trois adresses différentes.
+--  D. Quotas par adresse internet (empreinte salée, gardée deux jours : ip_log).
+-- ═════════════════════════════════════════════════════════════════════════
+
+-- ---------- A. dossiers neutres ----------
+create or replace function _pub(p_device uuid) returns text
+language sql immutable set search_path = public as $$
+  select regexp_replace(encode(sha256(convert_to(p_device::text, 'UTF8')), 'hex'), '^(.{8})(.{4})(.{4})(.{4})(.{12}).*$', '\1-\2-\3-\4-\5');
+$$;
+revoke execute on function _pub(uuid) from public, anon, authenticated;
+
+-- le chemin d'un dépôt : "<dossier neutre>/<nom>" (apps à jour) ou "<identifiant>/<nom>" (apps 1.0 à 1.4)
+create or replace function _path_ok(p_device uuid, p_path text) returns boolean
+language sql immutable set search_path = public as $$
+  select p_path ~ ('^(' || _pub(p_device) || '|' || p_device::text || ')/[A-Za-z0-9._-]+$');
+$$;
+revoke execute on function _path_ok(uuid, text) from public, anon, authenticated;
+
+-- ---------- B. stockage : plus de liste, suppression des seuls orphelins, 300 Ko par fichier ----------
+-- 300 Ko (au lieu de 400) : un prout de 6 s pèse au plus 265 Ko (WAV mono 22 kHz, le plus gros format produit par l'app).
+update storage.buckets set file_size_limit = 300000 where id = 'prouts';
+-- second contrôle, au moment de publier : le fichier existe, c'est de l'audio, et il ne dépasse pas la limite
+create or replace function _file_ok(p_path text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from storage.objects o where o.bucket_id = 'prouts' and o.name = p_path
+                 and coalesce((o.metadata->>'size')::bigint, 0) <= 300000
+                 and coalesce(o.metadata->>'mimetype', 'audio/') like 'audio/%');
+$$;
+revoke execute on function _file_ok(text) from public, anon, authenticated;
+create or replace function _file_used(p_name text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from prouts p where p.path = p_name) or exists (select 1 from group_prouts g where g.path = p_name);
+$$;
+revoke execute on function _file_used(text) from public;
+grant execute on function _file_used(text) to anon, authenticated; -- appelée par les policies ci-dessous, donc par la clé publique
+
+drop policy if exists "prouts: lecture publique" on storage.objects;       -- le bucket est public : les fichiers se lisent par leur URL sans cette règle
+drop policy if exists "prouts: lecture des orphelins" on storage.objects;
+create policy "prouts: lecture des orphelins" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'prouts' and not public._file_used(name));              -- l'API Storage en a besoin pour effacer un fichier
+drop policy if exists "prouts: suppression des orphelins" on storage.objects;
+create policy "prouts: suppression des orphelins" on storage.objects
+  for delete to anon, authenticated
+  using (bucket_id = 'prouts' and not public._file_used(name));
+
+-- ---------- D. quotas par adresse (empreinte salée, jamais l'adresse elle-même) ----------
+create table if not exists app_secrets (k text primary key, v text not null);
+alter table app_secrets enable row level security;
+insert into app_secrets (k, v) values ('ip_salt', gen_random_uuid()::text || gen_random_uuid()::text) on conflict do nothing;
+
+create table if not exists ip_log (ip text not null, kind text not null, created_at timestamptz not null default now());
+create index if not exists ip_log_idx on ip_log (ip, kind, created_at);
+alter table ip_log enable row level security;
+
+create or replace function _ip() returns text
+language plpgsql stable security definer set search_path = public as $$
+declare h json; a text;
+begin
+  begin h := nullif(current_setting('request.headers', true), '')::json; exception when others then return null; end;
+  if h is null then return null; end if;
+  a := coalesce(nullif(h->>'cf-connecting-ip', ''), nullif(trim(split_part(coalesce(h->>'x-forwarded-for', ''), ',', 1)), ''));
+  if a is null then return null; end if;
+  return encode(sha256(convert_to(a || (select s.v from app_secrets s where s.k = 'ip_salt'), 'UTF8')), 'hex');
+end $$;
+revoke execute on function _ip() from public, anon, authenticated;
+
+-- compte une action pour l'adresse appelante ; false si elle a dépassé p_max sur 24 h (adresse inconnue : jamais bloquée)
+create or replace function _ip_hit(p_kind text, p_max int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare a text := _ip();
+begin
+  if a is null then return true; end if;
+  if (select count(*) from ip_log l where l.ip = a and l.kind = p_kind and l.created_at > now() - interval '1 day') >= p_max then return false; end if;
+  insert into ip_log (ip, kind) values (a, p_kind);
+  return true;
+end $$;
+revoke execute on function _ip_hit(text, int) from public, anon, authenticated;
+
+-- ---------- C. appareils connus ----------
+create table if not exists devices (
+  device_id  uuid primary key,
+  created_at timestamptz not null default now(),
+  slow       boolean not null default false   -- inscrit alors que son adresse avait déjà créé 20 appareils dans la journée : confiance après 7 jours
+);
+alter table devices enable row level security;
+-- les appareils d'avant ce correctif sont connus depuis leur première trace
+insert into devices (device_id, created_at)
+select d, min(t) from (
+  select device_id d, created_at t from pioneers
+  union all select device_id, created_at from prouts
+  union all select device_id, created_at from votes
+  union all select device_id, created_at from reports
+  union all select device_id, joined_at from members
+  union all select created_by, created_at from groups
+) x group by d
+on conflict do nothing;
+
+create or replace function _seen(p_device uuid) returns devices
+language plpgsql security definer set search_path = public as $$
+declare d devices;
+begin
+  select * into d from devices where device_id = p_device;
+  if d.device_id is null then
+    insert into devices (device_id, slow) values (p_device, not _ip_hit('device', 20)) on conflict do nothing;
+    select * into d from devices where device_id = p_device;
+  end if;
+  return d;
+end $$;
+revoke execute on function _seen(uuid) from public, anon, authenticated;
+
+create or replace function _trusted(p_device uuid, p_after interval) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from devices d where d.device_id = p_device
+                 and d.created_at < now() - (case when d.slow then interval '7 days' else p_after end));
+$$;
+revoke execute on function _trusted(uuid, interval) from public, anon, authenticated;
+
+-- recompte un prout : seuls les votes d'appareils connus depuis une heure entrent dans la moyenne ;
+-- il est masqué à partir de 3 signalements d'appareils connus depuis un jour ET venus de 3 adresses différentes.
+alter table reports add column if not exists ip text; -- empreinte de l'adresse, effacée après deux jours (admin_mature)
+create or replace function _recount(p_prout uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update prouts p set votes_count = s.c, votes_sum = s.s
+  from (select count(*)::int c, coalesce(sum(v.stars), 0)::int s from votes v where v.prout_id = p_prout and _trusted(v.device_id, interval '1 hour')) s
+  where p.id = p_prout;
+  update prouts p set reports_count = r.c, hidden = p.hidden or r.t >= 3
+  from (select count(*)::int c,
+               count(distinct coalesce(x.ip, x.device_id::text)) filter (where _trusted(x.device_id, interval '1 day'))::int t
+        from reports x where x.prout_id = p_prout) r
+  where p.id = p_prout;
+end $$;
+revoke execute on function _recount(uuid) from public, anon, authenticated;
+
+create or replace function vote_prout(p_device uuid, p_prout uuid, p_stars int)
+returns table (votes int, avg numeric)
+language plpgsql security definer set search_path = public as $$
+declare v_today int;
+begin
+  if p_stars not between 1 and 5 then raise exception 'note invalide'; end if;
+  if exists (select 1 from prouts p where p.id = p_prout and p.device_id = p_device) then raise exception 'on ne vote pas pour soi'; end if;
+  perform _seen(p_device);
+  select count(*) into v_today from votes v where v.device_id = p_device and v.created_at > now() - interval '1 day';
+  if v_today >= 300 then raise exception 'trop de votes aujourd''hui'; end if;
+  if not _ip_hit('vote', 1500) then raise exception 'trop de votes aujourd''hui'; end if;
+  insert into votes (prout_id, device_id, stars) values (p_prout, p_device, p_stars)
+  on conflict (prout_id, device_id) do update set stars = excluded.stars, created_at = now();
+  perform _recount(p_prout);
+  -- ce que voit celui qui vient de noter : la moyenne comptée, plus sa propre note même si son appareil est trop récent
+  return query select count(*)::int, case when count(*) = 0 then 0 else round(sum(v.stars)::numeric / count(*), 1) end
+               from votes v where v.prout_id = p_prout and (v.device_id = p_device or _trusted(v.device_id, interval '1 hour'));
+end $$;
+
+create or replace function report_prout(p_device uuid, p_prout uuid, p_reason text default '')
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform _seen(p_device);
+  if not _ip_hit('report', 20) then return; end if; -- au-delà, on ne dit rien et on ne compte rien
+  insert into reports (prout_id, device_id, reason, ip) values (p_prout, p_device, left(coalesce(p_reason, ''), 200), _ip())
+  on conflict do nothing;
+  perform _recount(p_prout);
+end $$;
+
+-- Pionnier : un appareil créé au-delà du quota de son adresse n'entre pas dans les 1000.
+create or replace function claim_pioneer(p_device uuid) returns int
+language plpgsql security definer set search_path = public as $$
+declare v_rank int; d devices;
+begin
+  d := _seen(p_device);
+  if d.slow and not exists (select 1 from pioneers where device_id = p_device) then return 100000; end if;
+  insert into pioneers (device_id) values (p_device) on conflict do nothing;
+  select count(*) into v_rank from pioneers where created_at <= (select created_at from pioneers where device_id = p_device);
+  return v_rank;
+end $$;
+
+-- Publier : mêmes règles qu'avant, plus le dossier neutre et un quota par adresse.
+create or replace function publish_prout(
+  p_device uuid, p_initials text, p_country text, p_species text, p_jury int, p_path text, p_mime text, p_city text default null, p_title text default null
+) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_today int; v_name text := upper(regexp_replace(trim(coalesce(p_initials, '')), '\s+', ' ', 'g')); v_title text := _title_clean(p_title);
+begin
+  if v_name !~ '^[[:alnum:] ._-]{2,12}$' or v_name !~ '[[:alnum:]]' then raise exception 'nom invalide'; end if;
+  if _name_refused(v_name) then raise exception 'nom refusé'; end if;
+  if p_country !~ '^[A-Z]{2}$' then raise exception 'pays invalide'; end if;
+  if not _path_ok(p_device, p_path) then raise exception 'chemin invalide'; end if;
+  if not _file_ok(p_path) then raise exception 'fichier absent'; end if;
+  perform _seen(p_device);
+  select count(*) into v_today from prouts where device_id = p_device and created_at > now() - interval '1 day';
+  if v_today >= 20 then raise exception 'trop de prouts aujourd''hui'; end if;
+  if not _ip_hit('publish', 60) then raise exception 'trop de prouts aujourd''hui'; end if;
+  insert into prouts (device_id, initials, country, species, jury, path, mime, city, title)
+  values (p_device, v_name, p_country, left(coalesce(p_species, ''), 40), greatest(0, least(10000, coalesce(p_jury, 0))), p_path, left(coalesce(p_mime, 'audio/mp4'), 40), nullif(left(trim(coalesce(p_city, '')), 40), ''), v_title)
+  returning id into v_id;
+  return v_id;
+end $$;
+
+create or replace function publish_group_prout(
+  p_device uuid, p_group uuid, p_path text, p_mime text, p_species text, p_jury int,
+  p_kind text default 'libre', p_theme text default null, p_target text default null, p_similarity int default null, p_title text default null
+) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare me members; v_id uuid; v_title text := _title_clean(p_title);
+begin
+  me := _member(p_device, p_group); if me.id is null then raise exception 'pas membre'; end if;
+  if not _path_ok(p_device, p_path) then raise exception 'chemin invalide'; end if;
+  if not _file_ok(p_path) then raise exception 'fichier absent'; end if;
+  if (select count(*) from group_prouts p where p.member_id = me.id and p.created_at > now() - interval '1 day') >= 30 then raise exception 'trop de prouts aujourd''hui'; end if;
+  insert into group_prouts (group_id, member_id, path, mime, species, jury, kind, theme, target, similarity, title)
+  values (p_group, me.id, p_path, left(coalesce(p_mime, 'audio/mp4'), 40), left(coalesce(p_species, ''), 40), greatest(0, least(10000, coalesce(p_jury, 0))),
+          coalesce(p_kind, 'libre'), left(p_theme, 60), left(p_target, 20), case when p_similarity is null then null else greatest(0, least(100, p_similarity)) end, v_title)
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Le classement : le chemin d'un ancien dépôt (qui commence par l'identifiant de son auteur) n'est donné qu'à l'auteur.
+-- Pour les autres il vaut null jusqu'au passage du robot (le prout est listé mais pas encore écoutable).
+create or replace function top_prouts(p_device uuid, p_country text default null, p_limit int default 50)
+returns table (
+  id uuid, initials text, country text, species text, city text, jury int, path text, mime text,
+  votes int, avg numeric, my_stars int, mine boolean, created_at timestamptz, title text
+)
+language sql security definer set search_path = public stable as $$
+  select p.id, p.initials, p.country, p.species, p.city, p.jury,
+         case when p.device_id = p_device or p.path not like p.device_id::text || '/%' then p.path end,
+         p.mime,
+         p.votes_count,
+         case when p.votes_count = 0 then 0 else round(p.votes_sum::numeric / p.votes_count, 1) end,
+         (select v.stars from votes v where v.prout_id = p.id and v.device_id = p_device),
+         p.device_id = p_device,
+         p.created_at, p.title
+  from prouts p
+  where p.approved and not p.hidden and (p_country is null or p.country = p_country)
+  order by p.rank_score desc, p.votes_count desc, p.created_at desc
+  limit greatest(1, least(100, p_limit));
+$$;
+
+-- Pour le robot et le script de déplacement : les fichiers encore rangés sous l'identifiant de leur auteur.
+create or replace function admin_legacy(p_token uuid, p_limit int default 50)
+returns table (kind text, id uuid, path text, mime text, folder text)
+language sql stable security definer set search_path = public as $$
+  select x.kind, x.id, x.path, x.mime, x.folder from (
+    select 'prout'::text as kind, p.id, p.path, p.mime, _pub(p.device_id) as folder, p.created_at from prouts p where p.path like p.device_id::text || '/%'
+    union all
+    select 'group', g.id, g.path, g.mime, _pub(m.device_id), g.created_at from group_prouts g join members m on m.id = g.member_id where g.path like m.device_id::text || '/%'
+  ) x
+  where exists (select 1 from admins a where a.token = p_token)
+  order by x.created_at
+  limit greatest(1, least(500, p_limit));
+$$;
+-- Le fichier a été recopié dans le dossier neutre : on change le chemin et on renvoie l'ancien (à effacer ensuite).
+create or replace function admin_repath(p_token uuid, p_kind text, p_id uuid, p_path text) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_old text; v_dev uuid;
+begin
+  if not exists (select 1 from admins a where a.token = p_token) then raise exception 'jeton invalide'; end if;
+  if p_kind = 'prout' then select p.path, p.device_id into v_old, v_dev from prouts p where p.id = p_id;
+  elsif p_kind = 'group' then select g.path, m.device_id into v_old, v_dev from group_prouts g join members m on m.id = g.member_id where g.id = p_id;
+  else raise exception 'genre inconnu'; end if;
+  if v_old is null then raise exception 'prout inconnu'; end if;
+  if p_path !~ ('^' || _pub(v_dev) || '/[A-Za-z0-9._-]+$') then raise exception 'chemin invalide'; end if;
+  if not _file_ok(p_path) then raise exception 'fichier absent'; end if;
+  if p_kind = 'prout' then update prouts set path = p_path where id = p_id; else update group_prouts set path = p_path where id = p_id; end if;
+  return v_old;
+end $$;
+-- Ménage du robot : votes et signalements d'appareils devenus « connus », empreintes d'adresses de plus de deux jours.
+create or replace function admin_mature(p_token uuid) returns int
+language plpgsql security definer set search_path = public as $$
+declare r record; n int := 0;
+begin
+  if not exists (select 1 from admins a where a.token = p_token) then raise exception 'jeton invalide'; end if;
+  for r in select distinct prout_id from votes where created_at > now() - interval '8 days'
+           union select distinct prout_id from reports where created_at > now() - interval '8 days' loop
+    perform _recount(r.prout_id); n := n + 1;
+  end loop;
+  delete from ip_log where created_at < now() - interval '2 days';
+  update reports set ip = null where ip is not null and created_at < now() - interval '2 days';
+  return n;
+end $$;
+
+-- Un téléphone change d'identifiant (l'ancien a pu être lu dans un chemin) : tout ce qu'il possède suit.
+-- C'est une fusion de p_old vers p_new, rejouable sans dégât : si la réponse s'est perdue, l'app rappelle au lancement
+-- suivant avec les deux mêmes identifiants et récupère aussi ce qu'elle aurait fait entre-temps sous l'ancien.
+create or replace function rotate_device(p_old uuid, p_new uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_old is null or p_new is null or p_old = p_new then return false; end if;
+  insert into devices (device_id, created_at, slow)
+    select p_new, d.created_at, d.slow from devices d where d.device_id = p_old
+    on conflict (device_id) do update set created_at = least(devices.created_at, excluded.created_at);
+  if not exists (select 1 from devices where device_id = p_new) then perform _seen(p_new); end if; -- l'ancien était inconnu du serveur
+  update prouts set device_id = p_new where device_id = p_old;
+  update votes v set device_id = p_new where v.device_id = p_old
+    and not exists (select 1 from votes w where w.prout_id = v.prout_id and w.device_id = p_new);
+  delete from votes where device_id = p_old;
+  update reports r set device_id = p_new where r.device_id = p_old
+    and not exists (select 1 from reports w where w.prout_id = r.prout_id and w.device_id = p_new);
+  delete from reports where device_id = p_old;
+  -- groupes : s'il est déjà membre sous le nouvel identifiant, ses prouts du groupe passent à cette inscription
+  update group_prouts gp set member_id = n.id
+    from members o join members n on n.group_id = o.group_id and n.device_id = p_new
+    where o.device_id = p_old and gp.member_id = o.id;
+  update members m set device_id = p_new where m.device_id = p_old
+    and not exists (select 1 from members w where w.group_id = m.group_id and w.device_id = p_new);
+  delete from members where device_id = p_old;
+  update pioneers set device_id = p_new where device_id = p_old and not exists (select 1 from pioneers where device_id = p_new);
+  delete from pioneers where device_id = p_old;
+  update groups set created_by = p_new where created_by = p_old;
+  delete from devices where device_id = p_old;
+  return true;
+end $$;
+
+grant execute on function admin_legacy(uuid, int) to anon, authenticated;
+grant execute on function admin_repath(uuid, text, uuid, text) to anon, authenticated;
+grant execute on function admin_mature(uuid) to anon, authenticated;
+grant execute on function rotate_device(uuid, uuid) to anon, authenticated;

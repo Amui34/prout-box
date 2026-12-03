@@ -53,6 +53,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!token) try { token = fs.readFileSync(path.join(os.homedir(), '.proutbox/admin-token.txt'), 'utf8').trim(); } catch { console.log('jeton admin absent'); process.exit(1); }
   const H = { apikey: key, Authorization: 'Bearer ' + key };
   const rpc = async (fn, args) => { const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); if (!r.ok) throw new Error(fn + ' HTTP ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; };
+  const del = async name => { const r = await fetch(`${url}/storage/v1/object/prouts/${name}`, { method: 'DELETE', headers: H }); return r.ok; };
+  // --- sécurité : les apps 1.0 à 1.4 rangent leurs fichiers sous l'identifiant secret de l'appareil. On les recopie dans
+  //     un dossier neutre (fourni par admin_legacy), on change le chemin (admin_repath) et on efface l'ancien fichier.
+  //     Tant que ce n'est pas fait, top_prouts ne donne pas le chemin aux autres joueurs. Rien n'est affiché des chemins.
+  if (!DRY) try {
+    let moved = 0;
+    for (const f of (await rpc('admin_legacy', { p_token: token, p_limit: 200 })) || []) {
+      const r = await fetch(`${url}/storage/v1/object/public/prouts/${f.path}`); if (!r.ok) continue;
+      const to = `${f.folder}/${f.path.split('/').pop()}`, type = (r.headers.get('content-type') || f.mime || 'audio/mp4').split(';')[0];
+      const up = await fetch(`${url}/storage/v1/object/prouts/${to}`, { method: 'POST', headers: { ...H, 'Content-Type': type, 'x-upsert': 'false' }, body: Buffer.from(await r.arrayBuffer()) });
+      if (!up.ok && !/duplicate|already exists/i.test(await up.text())) continue;  // déjà recopié lors d'un passage interrompu : on poursuit
+      const old = await rpc('admin_repath', { p_token: token, p_kind: f.kind, p_id: f.id, p_path: to });
+      if (old) { await del(old); moved++; }
+    }
+    if (moved) console.log(`${moved} fichier(s) déplacé(s) vers un dossier neutre`);
+    await rpc('admin_mature', { p_token: token }); // votes et signalements des appareils devenus « connus », empreintes d'adresses périmées
+  } catch (e) { console.log('déplacement impossible :', String(e.message).slice(0, 80)); }
   const all = (await rpc('admin_queue', { p_token: token })) || [];
   const legacy = all.filter(p => !p.approved && !p.hidden).map(p => ({ ...p, legacy: true }));        // jamais validés (avant le 28/11)
   const fresh = ((await rpc('admin_unchecked', { p_token: token, p_limit: 100 })) || []).filter(p => !legacy.some(l => l.id === p.id));
@@ -77,7 +94,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // --- ménage : prouts masqués depuis plus de 30 jours, fichiers déposés mais jamais publiés ---
   const reported = all.filter(p => p.reports > 0 && !p.hidden).length; let purged = 0, orphans = 0;
   if (!DRY) try {
-    const del = async name => { const r = await fetch(`${url}/storage/v1/object/prouts/${name}`, { method: 'DELETE', headers: H }); return r.ok; };
     for (const name of (await rpc('admin_purge', { p_token: token })) || []) { await del(name); purged++; }
     for (const name of (await rpc('admin_orphans', { p_token: token, p_limit: 200 })) || []) if (await del(name)) orphans++;
     if (purged || orphans) console.log(`ménage : ${purged} prout(s) masqué(s) depuis 30 jours supprimé(s), ${orphans} fichier(s) orphelin(s) effacé(s)`);
