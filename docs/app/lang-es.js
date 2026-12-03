@@ -55,6 +55,8 @@
   "Appuie et tiens.": "Pulsa y mantén.",
   "Appuie, ou retourne ton téléphone.": "Pulsa, o dale la vuelta al móvil.",
   "Arrêter": "Parar",
+  "Ajouter ma ville": "Añadir mi ciudad",
+  "Nom : {0} · touche pour changer": "Nombre: {0} · toca para cambiar",
   "Changer de pays": "Cambiar de país",
   "Enregistré ! Écrase le coussin pour l’entendre": "¡Guardado! Aplasta el cojín para oírlo",
   "Enregistrement en cours": "Grabando",
