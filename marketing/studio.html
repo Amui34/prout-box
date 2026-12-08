@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <title>Prout Box – studio vidéo</title>
 <style>
-@font-face{font-family:"Luckiest Guy";src:url(/fonts/luckiest-guy-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Nunito";font-weight:900;src:url(/fonts/nunito-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
 body{margin:0;background:#222;color:#eee;font:14px system-ui;display:flex;gap:16px;padding:16px}
 canvas{height:90vh;aspect-ratio:9/16;background:#000}
 button{font:14px system-ui;padding:8px 12px;margin:0 6px 6px 0}
@@ -16,44 +14,38 @@ button{font:14px system-ui;padding:8px 12px;margin:0 6px 6px 0}
 <canvas id="cv" width="1080" height="1920"></canvas>
 <div>
   <h3>Studio vidéo Prout Box</h3>
-  <p>Vidéos verticales 1080 × 1920 fabriquées avec les visuels et les sons de l'app (www/index.html).<br>Chaque bouton calcule la vidéo image par image (et sa bande-son) dans marketing/videos/raw/&lt;nom&gt;/ ; l'assemblage en MP4 se fait avec marketing/assemble.swift.</p>
+  <p>Vidéos verticales 1080 × 1920 (Reels, TikTok, Shorts) au style « affiche » de l'app, avec les sons de l'app (www/index.html).<br>Chaque bouton calcule la vidéo image par image (et sa bande-son) dans marketing/videos/raw/&lt;nom&gt;/ ; l'assemblage en MP4 se fait avec marketing/assemble.swift.</p>
   <div id="btns"></div>
   <pre id="log"></pre>
 </div>
 <script>
-/* Studio vidéo : motion design aux couleurs de Prout Box pour TikTok / Reels / Shorts.
+/* Studio vidéo, style « affiche » (décembre 2026) : fond crème, encre, orange, vert pendant qu'un prout sonne.
    - Les sons sont ceux de l'app : PRESETS et voice() sont extraits de www/index.html (une seule source de vérité).
-   - La canette est le SVG de l'app, rastérisé ; l'étiquette « PROUT » est redessinée (police absente d'une image SVG).
-   - Zones sûres TikTok : rien d'important dans les 300 px du bas ni les 140 px de droite.
-   Usage : ouvrir http://localhost:4821/ (configuration « studio » de .claude/launch.json), cliquer une vidéo. */
+   - Le coussin est celui de l'app (mêmes cotes que le SVG #cush), dessiné directement sur le canvas.
+   - Zones sûres des Reels : rien d'important dans les 300 px du bas ni les 140 px de droite.
+   Usage : ouvrir http://localhost:4821/ (configuration « studio » de .claude/launch.json), cliquer une vidéo.
+   L'ancien studio (canette jaune, écrans rétro) est dans l'historique git. */
 var W = 1080, H = 1920, cv = document.getElementById('cv'), g = cv.getContext('2d');
-var INK = '#2A1B12', SUN = '#FFD23F', GAS = '#8BD450', RED = '#FF5A3C', CRT = '#0A0A1F', PHOS = '#39FF14', NEON = '#FF2EA6', GOLD = '#FFE600';
-var DISPLAY = '"Luckiest Guy", "Arial Black", sans-serif', PIXEL = '"Press Start 2P", monospace', BODY = 'Nunito, system-ui, sans-serif';
+var CREAM = '#EFEBE1', INK = '#161514', OR = '#FF4A1C', ORD = '#DB3A10', ORDD = '#B92D0A', GAZ = '#9BDB5A';
+var XB = '"Futura-CondensedExtraBold", "Futura Condensed ExtraBold", "Barlow Condensed", Impact, sans-serif', LAB = '"Futura-Medium", Futura, system-ui, sans-serif', TXT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 var log = function (t) { document.getElementById('log').textContent += t + '\n'; };
-var ease = function (k) { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); };
-var back = function (k) { k = Math.max(0, Math.min(1, k)); var c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }; // dépasse un peu puis revient
+var clamp = function (k) { return Math.max(0, Math.min(1, k)); };
+var ease = function (k) { k = clamp(k); return 1 - Math.pow(1 - k, 3); };
+var back = function (k) { k = clamp(k); var c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }; // dépasse un peu puis revient
 var seg = function (t, a, b) { return (t - a) / (b - a); };
-var flat = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, ''); }; // la police pixel dessine mal les capitales accentuées
 
 // ---------- ce qu'on reprend de l'app ----------
-var A = {}, pics = {};
+var A = {};
 function loadApp() {
   return fetch('/index.html').then(function (r) { return r.text(); }).then(function (html) {
     var i = html.indexOf('var PRESETS = {'), j = html.indexOf('\n  };', i) + 5;
     var a = html.indexOf('function voice(p, start, c, out, nb) {'), b = html.indexOf('\n  }\n', a) + 4;
     var rnd = 'function rnd(a, b) { return a + Math.random() * (b - a); }\n';
     A = new Function(rnd + html.slice(i, j) + '\n' + html.slice(a, b) + '\nreturn { PRESETS: PRESETS, voice: voice };')();
-    var raster = function (id) {
-      var s = html.indexOf('<svg class="skin" id="' + id + '"'), e = html.indexOf('</svg>', s) + 6;
-      var doc = new DOMParser().parseFromString(html.slice(s, e), 'image/svg+xml'), svg = doc.documentElement, t = svg.querySelector('text'), label = null;
-      if (t) { label = { x: +t.getAttribute('x'), y: +t.getAttribute('y'), size: +t.getAttribute('font-size'), fill: t.getAttribute('fill') }; t.remove(); }
-      svg.removeAttribute('style'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '960'); svg.setAttribute('height', '1360');
-      return new Promise(function (res) { var img = new Image(); img.onload = function () { res({ img: img, label: label }); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
-    };
-    var icon = new Promise(function (res) { var img = new Image(); img.onload = function () { res(img); }; img.src = '/icon.png'; });
-    return Promise.all([raster('skinCan'), raster('skinCushion'), icon, document.fonts.load('40px "Luckiest Guy"'), document.fonts.load('20px "Press Start 2P"'), document.fonts.load('900 20px Nunito')]);
-  }).then(function (r) { pics.can = r[0]; pics.cushion = r[1]; pics.icon = r[2]; });
+    return Promise.all([document.fonts.load('800 40px "Barlow Condensed"')]);
+  });
 }
+function soundLen(id) { return Math.max.apply(null, A.PRESETS[id].map(function (v) { return v.at + v.dur; })); }
 
 // ---------- son : la bande-son d'une vidéo est calculée hors temps réel (OfflineAudioContext), au échantillon près ----------
 var ctx, master, noise, SR = 48000;
@@ -77,115 +69,131 @@ function jingle(at) { [523, 659, 784, 1047].forEach(function (f, i) { blip(f, .2
 function whoosh(at) { var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), gg = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.setValueAtTime(300, at); f.frequency.exponentialRampToValueAtTime(2400, at + .25); gg.gain.setValueAtTime(.0001, at); gg.gain.linearRampToValueAtTime(.12, at + .1); gg.gain.linearRampToValueAtTime(.0001, at + .3); s.connect(f); f.connect(gg); gg.connect(master); s.start(at); s.stop(at + .32); }
 
 // ---------- dessin ----------
-function dots(color) { g.fillStyle = color; for (var y = 80; y < H; y += 170) for (var x = (Math.round(y / 170) % 2) * 85 + 45; x < W; x += 170) { g.beginPath(); g.arc(x, y, 13, 0, 6.3); g.fill(); } }
-function bgSun(green) { g.fillStyle = green ? GAS : SUN; g.fillRect(0, 0, W, H); dots('rgba(42,27,18,.07)'); }
-function bgCrt() {
-  g.fillStyle = CRT; g.fillRect(0, 0, W, H);
-  g.fillStyle = 'rgba(0,0,0,.25)'; for (var y = 0; y < H; y += 8) g.fillRect(0, y, W, 4);
-  var v = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+function bg(color) { g.fillStyle = color; g.fillRect(0, 0, W, H); }
+function txt(s, x, y, size, o) {
+  o = o || {}; g.font = (o.weight || 400) + ' ' + size + 'px ' + (o.font || XB); g.textAlign = o.align || 'left'; g.textBaseline = 'alphabetic';
+  g.letterSpacing = (o.spacing || 0) + 'px'; g.fillStyle = o.color || INK; g.globalAlpha = o.alpha == null ? 1 : o.alpha; g.fillText(s, x, y); g.globalAlpha = 1; g.letterSpacing = '0px';
 }
-// gros titre façon sous-titre TikTok : lettres pleines, contour épais, petite ombre portée
-function title(lines, y, size, fill, k, rot) {
-  if (k <= 0) return; var s = back(Math.min(1, k * 1.2));
-  g.save(); g.translate(W / 2, y); g.rotate(rot || 0); g.scale(s, s); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  lines.forEach(function (l, i) {
-    var yy = (i - (lines.length - 1) / 2) * size * 1.08, sz = size; g.font = '400 ' + sz + 'px ' + DISPLAY;
-    while (g.measureText(l).width > 900 && sz > 40) { sz -= 4; g.font = '400 ' + sz + 'px ' + DISPLAY; }
-    g.fillStyle = INK; g.fillText(l, 8, yy + 10); g.lineWidth = sz * .22; g.strokeStyle = INK; g.strokeText(l, 0, yy); g.fillStyle = fill || '#fff'; g.fillText(l, 0, yy);
-  });
+function fit(s, max, size, font) { g.font = '400 ' + size + 'px ' + (font || XB); while (g.measureText(s).width > max && size > 30) { size -= 2; g.font = '400 ' + size + 'px ' + (font || XB); } return size; }
+// Le coussin de l'app, centré en (x, y) ; u = taille (1 = 132 px de rayon) ; press de 0 à 1 l'écrase ; t fait vibrer.
+function cushion(x, y, u, press, t, pop) {
+  var s = u * (pop == null ? 1 : pop); if (s <= 0) return;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (press) g.translate(Math.sin(t * 61) * 3 * press, Math.sin(t * 47) * 2 * press);
+  g.fillStyle = 'rgba(22,21,20,.16)'; g.beginPath(); g.arc(9, 13, 134, 0, 6.3); g.fill();
+  g.save(); g.rotate(-34 * Math.PI / 180);                                  // l'embout, et le gaz qui en sort
+  if (press) for (var i = 0; i < 6; i++) { var k = (t * 1.6 + i / 6) % 1, d = 210 + k * 260; g.fillStyle = 'rgba(22,21,20,' + (.5 * (1 - k) * press).toFixed(3) + ')'; g.beginPath(); g.arc(d, Math.sin(i * 2.4 + t * 3) * (20 + k * 50), 14 + k * 34, 0, 6.3); g.fill(); }
+  g.fillStyle = ORD; g.beginPath(); g.moveTo(104, -14); g.lineTo(156, -18); g.lineTo(186, -38); g.quadraticCurveTo(200, -2, 186, 34); g.lineTo(156, 16); g.lineTo(104, 16); g.closePath(); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(180, -24); g.quadraticCurveTo(188, -2, 180, 20); g.stroke();
+  g.restore();
+  var sq = 1 + .05 * press * (1 + Math.sin(t * 38) * .5);
+  g.scale(sq, 1 / sq);
+  g.fillStyle = ORD; g.beginPath(); g.arc(0, 0, 132, 0, 6.3); g.fill();
+  g.strokeStyle = ORDD; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 113, 0, 6.3); g.stroke();
+  g.fillStyle = OR; g.beginPath(); g.arc(0, 0, 98 - 6 * press, 0, 6.3); g.fill();
+  g.strokeStyle = ORD; g.lineWidth = 5.5 + 2 * press; g.lineCap = 'round';
+  [[17, 5, 67, 21], [5, 17, 14, 52], [-13, 12, -55, 50], [-17, -6, -54, -20], [-4, -18, -15, -70], [13, -13, 37, -37]].forEach(function (c) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[2], c[3]); g.stroke(); });
+  if (!press) { g.save(); g.translate(-40, -56); g.rotate(-14 * Math.PI / 180); g.fillStyle = '#FF8A66'; g.beginPath(); g.ellipse(0, 0, 30, 9, 0, 0, 6.3); g.fill(); g.restore(); }
   g.restore();
 }
-function box(pic, x, y, h, rot, shake, t) {
-  var w = h * 240 / 340;
-  g.save(); g.translate(x, y); g.fillStyle = 'rgba(42,27,18,.18)'; g.beginPath(); g.ellipse(0, h * .52, w * .42, h * .04, 0, 0, 6.3); g.fill();
-  if (shake) { g.rotate(Math.sin(t * 46) * .05); g.translate(Math.sin(t * 61) * 8, 0); }
-  g.rotate(rot || 0); g.drawImage(pic.img, -w / 2, -h / 2, w, h);
-  if (pic.label) { var q = w / 240; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.font = '400 ' + Math.round(pic.label.size * q) + 'px ' + DISPLAY; g.lineWidth = 5 * q; g.strokeStyle = INK; var lx = (pic.label.x - 120) * q, ly = (pic.label.y - 170) * q; g.strokeText('PROUT', lx, ly); g.fillStyle = pic.label.fill || RED; g.fillText('PROUT', lx, ly); }
+// en-tête discret, comme en haut de l'app
+function header(right) { txt('PROUT BOX', 70, 150, 34, { font: LAB, weight: 500, spacing: 10 }); if (right) txt(right, W - 150, 150, 30, { font: LAB, weight: 500, spacing: 6, align: 'right' }); }
+// le bandeau noir du bas : la phrase qui claque (orange) et une ligne en dessous. k de 0 à 1 le fait monter.
+function band(punch, sub, k) {
+  var y = 1440 + (1 - ease(k == null ? 1 : k)) * 500; g.fillStyle = INK; g.fillRect(0, y, W, H - y + 500);
+  if (punch) txt(punch, 70, y + 150, fit(punch, 860, 128), { color: OR });
+  if (sub) txt(sub, 72, y + 216, fit(sub, 860, 44, TXT), { font: TXT, color: CREAM });
+}
+// L'affiche de l'accueil : PR, le coussin à la place du O, UT (mêmes cotes que le SVG de l'app, 390 × 640).
+function poster(t, press, k) {
+  var S = 1.92, ox = (W - 390 * S) / 2, oy = 190, j = function (n) { return press ? Math.sin(t * (50 + n * 13)) * 5 * press : 0; };
+  var a = ease(seg(k, 0, .5)), b = ease(seg(k, .15, .65)), c = back(seg(k, .3, .9));
+  g.save(); g.translate(ox, oy); g.scale(S, S); g.translate(0, -96);
+  txt('PR', 22 - (1 - a) * 420 + j(1), 272 + j(2), 222);
+  g.restore();
+  cushion(ox + 176 * S, oy + (408 - 96) * S, S, press, t, c);
+  g.save(); g.translate(ox, oy); g.scale(S, S); g.translate(0, -96);
+  txt('UT', 368 + (1 - b) * 420 + j(3), 724 + j(4), 222, { align: 'right' });
   g.restore();
 }
-function burst(x, y, r, lines, k) {
-  if (k <= 0) return; var s = back(k);
-  g.save(); g.translate(x, y); g.rotate(.14); g.scale(s, s); g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 12; g.lineJoin = 'round'; g.beginPath();
-  for (var i = 0; i < 28; i++) { var a = i / 28 * 6.2832, rr = i % 2 ? r * .7 : r; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr * 1.15, Math.sin(a) * rr); }
-  g.closePath(); g.fill(); g.stroke(); g.fillStyle = RED; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 ' + Math.round(r * .34) + 'px ' + DISPLAY;
-  lines.forEach(function (l, j) { g.fillText(l, 0, (j - (lines.length - 1) / 2) * r * .36); }); g.restore();
+function endCard(k, t) { // la dernière scène de chaque vidéo : le coussin, le nom, le bouton
+  bg(CREAM); header('GRATUIT SUR IPHONE');
+  var press = t != null && k > .42 && k < .62 ? 1 : 0; if (press) bg(GAZ), header('GRATUIT SUR IPHONE');
+  cushion(W / 2 - 20, 640, 2.35, press, t || 0, back(seg(k, 0, .22)));
+  var a = ease(seg(k, .1, .3)); txt('PROUT BOX', W / 2, 1180 + (1 - a) * 60, fit('PROUT BOX', 900, 230), { align: 'center', alpha: a });
+  txt('LE PARTY GAME DES PROUTS', W / 2, 1262, 36, { font: LAB, weight: 500, spacing: 9, align: 'center', alpha: ease(seg(k, .2, .4)) });
+  var y = 1440 + (1 - ease(seg(k, .28, .5))) * 500; g.fillStyle = INK; g.fillRect(0, y, W, H);
+  txt('GRATUIT SUR L’APP STORE', W / 2, y + 150, fit('GRATUIT SUR L’APP STORE', 900, 118), { color: OR, align: 'center' });
+  txt('PROUTBOX.COM', W / 2, y + 222, 34, { font: LAB, weight: 500, spacing: 9, color: CREAM, align: 'center' });
 }
-function px(text, x, y, size, color, align, glow) { g.font = '400 ' + size + 'px ' + PIXEL; g.textAlign = align || 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = glow === false ? 'transparent' : color; g.shadowBlur = glow === false ? 0 : size * .5; g.fillStyle = color; g.fillText(flat(text), x, y); g.shadowBlur = 0; }
-function pxTitle(text, y, size) { g.font = '400 ' + size + 'px ' + PIXEL; g.textAlign = 'center'; g.fillStyle = NEON; g.fillText(flat(text), W / 2 + 7, y + 7); g.fillStyle = GOLD; g.fillText(flat(text), W / 2, y); }
-function frame(x, y, w, h, color, fill) { g.fillStyle = NEON; g.fillRect(x + 12, y + 12, w, h); g.fillStyle = CRT; g.fillRect(x, y, w, h); if (fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); } g.strokeStyle = color; g.lineWidth = 8; g.strokeRect(x + 4, y + 4, w - 8, h - 8); }
-function endCard(k) { // la dernière scène de chaque vidéo
-  bgSun(false); var s = back(seg(k, 0, .25));
-  g.save(); g.translate(W / 2, 640); g.scale(s, s); g.fillStyle = INK; roundRect(-218, -206, 460, 460, 104); g.fill(); g.save(); roundRect(-230, -230, 460, 460, 104); g.clip(); g.drawImage(pics.icon, -230, -230, 460, 460); g.restore(); g.strokeStyle = INK; g.lineWidth = 12; roundRect(-230, -230, 460, 460, 104); g.stroke(); g.restore();
-  title(['PROUT BOX'], 1010, 150, '#fff', seg(k, .12, .4));
-  if (k > .25) { g.fillStyle = INK; g.font = '900 54px ' + BODY; g.textAlign = 'center'; g.globalAlpha = ease(seg(k, .25, .45)); g.fillText('Le party game des prouts', W / 2, 1130); g.globalAlpha = 1; }
-  var b = back(seg(k, .35, .6)); if (b > 0) { g.save(); g.translate(W / 2, 1300); g.scale(b, b); g.fillStyle = NEON; roundRect(-398, -62, 820, 150, 36); g.fill(); g.fillStyle = INK; roundRect(-410, -75, 820, 150, 36); g.fill(); g.fillStyle = GOLD; g.font = '400 58px ' + DISPLAY; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GRATUIT SUR L’APP STORE', 0, 4); g.restore(); }
-  if (k > .5) { g.globalAlpha = ease(seg(k, .5, .7)); g.fillStyle = INK; g.font = '900 46px ' + BODY; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('proutbox.com', W / 2, 1480); g.globalAlpha = 1; }
-}
-function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 // ---------- les vidéos : { dur, cues(t0), draw(t) } ----------
 var VIDEOS = {
-  // 1. La boîte : l'idée en 3 secondes, trois prouts, la fiche
-  'boite': {
-    dur: 12.5,
-    flips: [{ at: 2.6, id: 'trompette', name: 'LA TROMPETTE', bang: ['PRRRT', 'RRT !'], len: 1.5 }, { at: 5.0, id: 'mouille', name: 'LE MOUILLÉ', bang: ['BLRRPF !'], len: 1.1 }, { at: 7.0, id: 'rafale', name: 'LA RAFALE', bang: ['PA-PA', 'PRRT !'], len: 1.4 }],
-    cues: function (t0) { var v = this; whoosh(t0 + .1); whoosh(t0 + 1.2); v.flips.forEach(function (f) { whoosh(t0 + f.at - .3); prout(f.id, t0 + f.at); }); jingle(t0 + 9.3); },
+  // 1. « Appuie. Ça prout. » : l'affiche, trois appuis, trois prouts
+  'appuie': {
+    dur: 10.2,
+    hits: [{ at: 1.5, id: 'trompette', name: 'LA TROMPETTE' }, { at: 3.3, id: 'mouille', name: 'LE MOUILLÉ' }, { at: 4.7, id: 'rafale', name: 'LA RAFALE' }],
+    cues: function (t0) { whoosh(t0 + .05); whoosh(t0 + .35); this.hits.forEach(function (h) { prout(h.id, t0 + h.at); }); jingle(t0 + 7.25); prout('discret', t0 + 8.55); },
     draw: function (t) {
-      if (t >= 9.2) { endCard(seg(t, 9.2, 12.5)); return; }
-      var cur = this.flips.filter(function (f) { return t >= f.at - .3 && t < f.at + f.len + .35; })[0], on = cur && t >= cur.at && t < cur.at + cur.len;
-      bgSun(on);
-      var rot = 0; if (cur) { var inn = ease(seg(t, cur.at - .3, cur.at)), out = ease(seg(t, cur.at + cur.len, cur.at + cur.len + .35)); rot = (inn - out) * 2.45; }
-      box(pics.can, W / 2, 1010 + Math.sin(t * 2.2) * 10, 900, rot, on, t);
-      if (t < 2.5) { title(['LA BOÎTE À MEUH…'], 300, 118, '#fff', seg(t, .1, .45), -.03); title(['VERSION PROUT'], 450, 150, GOLD, seg(t, 1.2, 1.55), .03); }
-      if (cur) { burst(790, 560, 230, cur.bang, on ? seg(t, cur.at, cur.at + .18) : 0); title([cur.name], 1590, 130, '#fff', seg(t, cur.at, cur.at + .25)); }
-      else if (t >= 2.5) title(['RETOURNE,', 'ÇA PROUT'], 330, 130, '#fff', 1, -.02);
+      if (t >= 7.2) { endCard(seg(t, 7.2, 10.2), t); return; }
+      var cur = this.hits.filter(function (h) { return t >= h.at && t < h.at + soundLen(h.id); })[0], last = this.hits.filter(function (h) { return t >= h.at; }).pop();
+      bg(cur ? GAZ : CREAM); header('LE PARTY GAME');
+      poster(t, cur ? 1 : 0, seg(t, 0, 1.1));
+      if (t < 1.5) band('APPUIE.', 'Sur le coussin. Et tiens.', seg(t, .7, 1.1));
+      else if (t >= 6.3) band('ÇA PROUT.', 'Six prouts classiques, et le tien.');
+      else band(last.name, cur ? 'Tant que tu appuies, ça prout.' : 'Encore ?');
     }
   },
-  // 2. Le jury : le score qui monte, les trois juges, la question
-  'jury': {
-    dur: 15.5,
-    judges: [{ at: 5.2, ic: '👵', who: 'MAMIE JOSETTE', note: '9/10', say: 'Mon Dieu, les voisins !' }, { at: 6.9, ic: '🧪', who: 'PR. VON PFFT', note: '4/10', say: 'Monophasique. Décevant.' }, { at: 8.6, ic: '🎧', who: 'DJ FLATULE', note: '8/10', say: 'Sub-basses de compétition.' }],
-    cues: function (t0) { whoosh(t0 + .1); prout('trompette', t0 + 1.1); for (var i = 0; i < 16; i++) blip(260 + i * 50, .05, .04, t0 + 3.0 + i * .09); this.judges.forEach(function (j, i) { blip(660, .08, .06, t0 + j.at); blip(j.note < '5' ? 220 : 990, .16, .06, t0 + j.at + .5); }); jingle(t0 + 10.4); jingle(t0 + 12.3); },
+  // 2. « Quel prout es-tu ? » : les espèces de l'app, chacune avec un son
+  'especes': {
+    dur: 13.4,
+    rows: [{ at: 1.6, id: 'rafale', name: 'LA MITRAILLETTE', say: 'Rapide. Nombreux. Sans pitié.' }, { at: 3.5, id: 'trompette', name: 'LA TROMPETTE DE JÉRICHO', say: 'Les murs s’en souviennent.' },
+           { at: 5.2, id: 'grincant', name: 'LE PNEU QUI SE DÉGONFLE', say: 'Long. Triste. Interminable.' }, { at: 6.7, id: 'discret', name: 'LA SOURIS TIMIDE', say: 'Personne n’a rien entendu. Sauf toi.' },
+           { at: 7.7, id: 'coussin', name: 'LE COUP DE CANON', say: 'Les voisins ont appelé.' }],
+    cues: function (t0) { whoosh(t0 + .05); this.rows.forEach(function (r) { blip(660, .06, .04, t0 + r.at - .12); prout(r.id, t0 + r.at); }); blip(880, .1, .06, t0 + 9.1); jingle(t0 + 10.45); prout('discret', t0 + 11.75); },
     draw: function (t) {
-      if (t >= 12.2) { endCard(seg(t, 12.2, 15.5)); return; }
-      if (t < 2.8) { var on = t >= 1.1 && t < 2.5; bgSun(on); box(pics.can, W / 2, 1120, 820, on ? 2.45 * ease(seg(t, 1.0, 1.2)) : 0, on, t); title(['J’AI FAIT NOTER', 'MON PROUT'], 330, 124, '#fff', seg(t, .1, .45), -.02); title(['PAR UN JURY'], 560, 136, GOLD, seg(t, .7, 1.0), .02); return; }
-      bgCrt(); pxTitle('NOUVEAU PROUT !', 330, 58);
-      px('SCORE', W / 2, 450, 34, PHOS); var k = ease(seg(t, 3.0, 4.5)); px(('000000' + Math.round(7412 * k)).slice(-6), W / 2, 590, 110, '#fff');
-      if (t > 4.6) px('ESPECE : LA TROMPETTE DE JERICHO', W / 2, 680, 26, NEON);
-      this.judges.forEach(function (j, i) {
-        if (t < j.at) return; var y = 800 + i * 210, a = ease(seg(t, j.at, j.at + .25));
-        g.globalAlpha = a; g.font = '90px serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(j.ic, 150, y + 100);
-        px(j.who, 240, y + 50, 34, GOLD, 'left'); g.font = '900 44px ' + BODY; g.textAlign = 'left'; g.fillStyle = PHOS; g.fillText('« ' + j.say + ' »', 240, y + 118);
-        if (t > j.at + .5) { var s = back(seg(t, j.at + .5, j.at + .75)); g.save(); g.translate(900, y + 70); g.scale(s, s); px(j.note, 0, 18, 50, '#fff'); g.restore(); }
+      if (t >= 10.4) { endCard(seg(t, 10.4, 13.4), t); return; }
+      bg(OR); header('LES ESPÈCES');
+      var a = ease(seg(t, .05, .5)), b = ease(seg(t, .3, .75));
+      var ts = fit('QUEL PROUT', 950, 196); txt('QUEL PROUT', 64 - (1 - a) * 900, 360, ts); txt('ES-TU ?', 64 - (1 - b) * 900, 360 + ts * .98, ts);
+      var cur = this.rows.filter(function (r) { return t >= r.at && t < r.at + soundLen(r.id); })[0];
+      var pk = back(seg(t, .6, 1.0)); if (pk > 0) { g.fillStyle = CREAM; g.beginPath(); g.arc(850, 360 + ts * .62, 104 * pk, 0, 6.3); g.fill(); } // pastille crème : le coussin orange ne se détachait pas du fond orange
+      cushion(850, 360 + ts * .62, .6, cur ? 1 : 0, t, pk); // à droite de « ES-TU ? », la ligne courte
+      this.rows.forEach(function (r, i) {
+        if (t < r.at - .15) return; var y = 660 + i * 150, k = ease(seg(t, r.at - .15, r.at + .15)), on = cur === r;
+        g.globalAlpha = k; g.fillStyle = INK; g.fillRect(64, y, 952 * k, 4);
+        if (on) { g.fillStyle = 'rgba(22,21,20,.12)'; g.fillRect(64, y + 4, 952, 146); }
         g.globalAlpha = 1;
+        txt(String(i + 1), 64 + (on ? 14 : 0), y + 116, 118, { color: CREAM, alpha: k });
+        txt(r.name, 172 + (on ? 14 : 0), y + 84, fit(r.name, 820, 70), { alpha: k });
+        txt(r.say, 174 + (on ? 14 : 0), y + 128, 36, { font: TXT, alpha: k });
       });
-      if (t > 10.3) { frame(90, 1450, 900, 190, GOLD); px('JURY : 21/30', W / 2, 1530, 46, GOLD); px('PIGEONS EFFRAYES : 24', W / 2, 1596, 26, '#9FF'); }
+      if (t >= 9.0) band('TAGUE LE COUPABLE.', 'On sait tous lequel de tes potes est le numéro 3.', seg(t, 9.0, 9.4));
     }
   },
-  // 3. Qui a pété ? : le mini-jeu entre potes
-  'quiapete': {
-    dur: 15,
-    names: ['LÉA', 'TOM', 'JULIE', 'MAX'],
-    cues: function (t0) { whoosh(t0 + .1); whoosh(t0 + 1.0); blip(660, .08, .06, t0 + 2.6); prout('rafale', t0 + 3.6); prout('mouille', t0 + 5.2); [6.9, 7.2, 7.5, 7.8].forEach(function (x, i) { blip(500 + i * 90, .06, .05, t0 + x); }); blip(880, .1, .07, t0 + 8.4); blip(180, .45, .09, t0 + 9.3); blip(140, .5, .08, t0 + 9.45); jingle(t0 + 11.9); },
+  // 3. « Le jury a parlé » : un prout, le score qui monte, les trois juges
+  'jury': {
+    dur: 13.6,
+    judges: [{ at: 5.2, say: '« J’AI LÂCHÉ MON TRICOT. »', who: 'MAMIE JOSETTE · 8/10' }, { at: 6.6, say: '« RAFALE DIGNE D’UNE MOBYLETTE. »', who: 'PR. VON PFFT · 7/10' }, { at: 8.0, say: '« IBIZA VIENT D’APPELER. »', who: 'DJ FLATULE · 10/10' }],
+    cues: function (t0) { whoosh(t0 + .05); prout('rafale', t0 + .9); for (var i = 0; i < 16; i++) blip(260 + i * 50, .05, .04, t0 + 3.0 + i * .085); this.judges.forEach(function (j, i) { blip(520 + i * 130, .09, .06, t0 + j.at); blip(780 + i * 130, .16, .06, t0 + j.at + .12); }); blip(880, .1, .06, t0 + 9.5); jingle(t0 + 10.65); prout('discret', t0 + 11.95); },
     draw: function (t) {
-      if (t >= 11.8) { endCard(seg(t, 11.8, 15)); return; }
-      if (t < 2.5) { bgSun(false); box(pics.cushion, W / 2, 1180, 760, Math.sin(t * 3) * .05, false, t); title(['LE JEU QUI VA', 'DÉTRUIRE'], 320, 124, '#fff', seg(t, .1, .45), -.02); title(['TON GROUPE', 'DE POTES'], 590, 124, GOLD, seg(t, 1.0, 1.3), .02); return; }
-      bgCrt(); pxTitle('QUI A PETE ?', 300, 70);
-      var playing = (t >= 3.6 && t < 5.0) || (t >= 5.2 && t < 6.2);
-      frame(110, 400, 860, 430, PHOS, 'rgba(57,255,20,.08)'); px('PROUT MYSTERE', W / 2, 490, 40, GOLD);
-      for (var i = 0; i < 17; i++) { var hh = playing ? 30 + Math.abs(Math.sin(t * 19 + i * 1.7)) * 190 : 14; g.fillStyle = playing ? PHOS : 'rgba(57,255,20,.4)'; g.fillRect(190 + i * 42, 720 - hh / 2 - 40, 26, hh); }
-      px(playing ? 'ECOUTE BIEN...' : t < 3.6 ? 'PRET ?' : 'ALORS ?', W / 2, 800, 26, '#9FF');
-      if (t > 6.6) {
-        px('A TON AVIS, C’EST QUI ?', W / 2, 940, 32, '#9FF');
-        var pick = t < 8.4 ? Math.floor((t - 6.9) / .3) : 1, reveal = t >= 9.3;
-        this.names.forEach(function (n, i) {
-          var x = 110 + (i % 2) * 450, y = 1000 + Math.floor(i / 2) * 200, a = ease(seg(t, 6.6 + i * .08, 6.9 + i * .08)); g.globalAlpha = a;
-          var hot = !reveal && t >= 6.9 && i === Math.max(0, Math.min(3, pick)) && (t < 8.4 || i === 1), miss = reveal && i === 1, hit = reveal && i === 2;
-          g.fillStyle = hit ? 'rgba(255,230,0,.18)' : miss ? 'rgba(255,90,60,.2)' : hot ? 'rgba(57,255,20,.2)' : 'transparent'; g.fillRect(x, y, 410, 160);
-          g.strokeStyle = hit ? GOLD : miss ? '#FF7A7A' : PHOS; g.lineWidth = hot || hit || miss ? 10 : 6; g.strokeRect(x, y, 410, 160); px(n, x + 205, y + 100, 44, hit ? GOLD : miss ? '#FF7A7A' : PHOS); g.globalAlpha = 1;
-        });
-        if (reveal) { var s = back(seg(t, 9.3, 9.6)); g.save(); g.translate(W / 2, 1500); g.scale(s, s); px('RATE !', 0, 0, 70, '#FF7A7A'); px('C’ETAIT JULIE', 0, 80, 44, GOLD); g.restore(); }
+      if (t >= 10.6) { endCard(seg(t, 10.6, 13.6), t); return; }
+      if (t < 2.75) { // l'enregistrement, comme dans l'app : le coussin et le chrono
+        var on = t >= .9 && t < .9 + soundLen('rafale'); bg(on ? GAZ : CREAM); header('ENREGISTREMENT');
+        cushion(W / 2 - 20, 690, 2.5, on ? 1 : 0, t, back(seg(t, 0, .4)));
+        var sec = clamp(seg(t, .9, 2.42)) * 1.5; txt(sec.toFixed(1).replace('.', ',') + ' S', W / 2, 1290, 250, { align: 'center' });
+        band('J’ENREGISTRE MON PROUT.', 'Six secondes. Donne tout.', seg(t, .1, .5)); return;
       }
+      bg(CREAM); header('LE VERDICT');
+      var k = ease(seg(t, 3.0, 4.4)); txt(String(Math.round(6038 * k)), W / 2, 500, 330, { align: 'center' });
+      if (t > 4.5) txt('LA MITRAILLETTE', W / 2, 610 + (1 - ease(seg(t, 4.5, 4.8))) * 30, 104, { align: 'center', alpha: ease(seg(t, 4.5, 4.8)) });
+      this.judges.forEach(function (j, i) {
+        if (t < j.at) return; var y = 740 + i * 232, a = ease(seg(t, j.at, j.at + .25)), s = back(seg(t, j.at, j.at + .3));
+        g.globalAlpha = a; g.fillStyle = INK; g.fillRect(70, y, 940, 4); g.globalAlpha = 1;
+        g.save(); g.translate(70, y + 118); g.scale(.86 + .14 * s, .86 + .14 * s); txt(j.say, 0, 0, fit(j.say, 930, 92), { alpha: a }); g.restore();
+        txt(j.who, 72, y + 176, 32, { font: LAB, weight: 500, spacing: 7, alpha: a });
+      });
+      if (t >= 9.4) band('ET TOI, TU VAUX COMBIEN ?', 'Enregistre ton prout. Le jury n’attend que ça.', seg(t, 9.4, 9.8));
     }
   }
 };
@@ -207,8 +215,8 @@ async function shoot(name) {
 }
 window.STATE = { status: 'chargement' };
 loadApp().then(function () {
-  Object.keys(VIDEOS).forEach(function (n) { var b = document.createElement('button'); b.textContent = '🎬 ' + n + ' (' + VIDEOS[n].dur + ' s)'; b.onclick = function () { shoot(n); }; document.getElementById('btns').appendChild(b); });
-  VIDEOS.boite.draw(1.8); window.STATE = { status: 'prêt' }; window.still = function (n, t) { VIDEOS[n].draw(t); };
+  Object.keys(VIDEOS).forEach(function (n) { var b = document.createElement('button'); b.textContent = n + ' (' + VIDEOS[n].dur + ' s)'; b.onclick = function () { shoot(n); }; document.getElementById('btns').appendChild(b); });
+  VIDEOS.appuie.draw(1.9); window.STATE = { status: 'prêt' }; window.still = function (n, t) { VIDEOS[n].draw(t); };
 }).catch(function (e) { window.STATE = { status: 'erreur', message: String(e) }; log(String(e)); });
 </script>
 </body>

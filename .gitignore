@@ -18,3 +18,6 @@ out/
 
 # vidéos du studio (marketing/studio.html) : fichiers lourds, refabriqués à la demande
 marketing/videos/
+
+# vidéos Instagram (copies des MP4 du studio) : fichiers lourds, refabriqués à la demande
+marketing/instagram/videos/

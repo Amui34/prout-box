@@ -72,3 +72,43 @@ Gratuit sur iPhone. Lien en bio.
 
 #proutbox #jury #partygame #jeuentreamis #soiree #humour #blague
 ```
+
+## Les trois vidéos (Reels)
+
+Trois vidéos verticales 1080 × 1920, avec les sons de l'app, fabriquées par le studio (`marketing/studio.html`, voir CLAUDE.md). Elles sont dans `marketing/instagram/videos/` (non versionné) ; `apercu.jpg` montre quelques images. Chacune finit sur « Gratuit sur l'App Store · proutbox.com ».
+
+### Vidéo 1 : `prout-box-appuie.mp4` (10 s) : l'affiche, trois appuis, trois prouts
+
+```
+Appuie. Ça prout. 💨
+Trois prouts classiques, et le tien quand tu veux.
+
+Prout Box, gratuit sur iPhone. Lien en bio.
+
+#proutbox #partygame #coussinpeteur #humour #blague #soiree
+```
+
+### Vidéo 2 : `prout-box-especes.mp4` (13 s) : quel prout es-tu ?
+
+```
+Quel prout es-tu ? Mets le son. 🔊
+
+La Mitraillette, la Trompette de Jéricho, le Pneu qui se dégonfle, la Souris timide ou le Coup de canon ?
+Donne ton numéro en commentaire et tague le coupable.
+
+#proutbox #quelproutestu #jeuentreamis #potes #humour #quiapete
+```
+
+### Vidéo 3 : `prout-box-jury.mp4` (14 s) : le jury a parlé
+
+```
+J'ai fait noter mon prout par un jury. Je n'étais pas prêt. 🎤
+
+6038 points. Mamie Josette a lâché son tricot. DJ Flatule dit qu'Ibiza vient d'appeler.
+Et toi, tu vaux combien ?
+
+Prout Box, gratuit sur iPhone. Lien en bio.
+
+#proutbox #jury #partygame #jeuentreamis #soiree #humour
+```
+

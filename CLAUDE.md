@@ -175,6 +175,8 @@ Six agents dans `.claude/agents/` (frontmatter `name`, `description`, `tools`, `
 
 ## Vidéos pour les réseaux (30/11/2026)
 
+**Studio refait au style « affiche » le 08/12/2026 (demande de Noa : « des vidéos pour l'insta »)** : `marketing/studio.html` dessine maintenant le coussin de l'app sur le canvas (`cushion()`), l'affiche PR / coussin / UT (`poster()`), le bandeau noir (`band()`) et une carte de fin commune (`endCard()`). Trois vidéos qui reprennent les trois posts : `appuie` (10,2 s), `especes` (13,4 s), `jury` (13,6 s). Rendu et assemblage inchangés (`shoot()`, `assemble.swift`) ; copies et légendes dans `marketing/instagram/videos/` (non versionné) et `marketing/instagram/textes.md`. Les anciennes vidéos jaunes (`boite`, `quiapete`) restent dans `marketing/videos/` mais ne correspondent plus à l'app. Ce qui suit décrit l'ancien studio.
+
 Noa a demandé « les premières vidéos ». Sans ffmpeg ni tournage, elles sont fabriquées par un **studio maison** :
 
 - `marketing/studio.html` (configuration « studio » de `.claude/launch.json`, port 4821, serveur `marketing/server.mjs`) : motion design 1080 × 1920 aux couleurs de l'app. Les sons sont ceux de l'app (`PRESETS` et `voice()` extraits de `www/index.html`), la canette et le coussin sont les SVG de l'app. Une vidéo = une entrée de `VIDEOS` : `dur`, `cues(t0)` (sons planifiés) et `draw(t)` (image à l'instant t). Trois vidéos : `boite` (12,5 s), `jury` (15,5 s), `quiapete` (15 s), chacune finit sur la carte « Gratuit sur l'App Store · proutbox.com ».
