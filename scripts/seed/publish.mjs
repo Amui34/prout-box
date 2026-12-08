@@ -3,7 +3,8 @@
 //   ex. : node scripts/seed/publish.mjs /tmp/seed/analysis.json /tmp/seed yle FR "Archives Yle" 12,24,10
 // Le « device » maison (~/.proutbox/house-device.txt) et le jeton admin (~/.proutbox/admin-token.txt) restent hors dépôt.
 // Variante « plan » (décembre 2026) : node scripts/seed/publish.mjs --plan <plan.json> <analysis.json> <dossier des clips> [set] [crédit]
-//   le plan est une liste { clip, country, title } : un pays et un nom de prout (une clé de TITLES, donc traduite par l'app) par extrait.
+//   le plan est une liste { clip, country, title, name } : un pays, un nom de prout (une clé de TITLES, donc traduite par l'app)
+//   et un pseudo (un nom de vent, à la demande de Noa : pas tous sous « PBX ») par extrait. La source reste affichée (« Archives Yle »).
 //   Les extraits déjà dans manifest.json sont sautés et le script s'arrête proprement à la limite de 20 publications par jour.
 // Les fichiers sont déposés dans le dossier neutre de l'appareil (empreinte SHA-256, voir _pub dans supabase/schema.sql), plus sous son identifiant.
 // L'ordre compte : à égalité de votes le classement montre le plus récent d'abord, donc le dernier publié arrive en tête.
@@ -38,13 +39,13 @@ for (const n of list.split(',')) {
   const up = await fetch(`${url}/storage/v1/object/prouts/${p}`, { method: 'POST', headers: { ...H, 'Content-Type': 'audio/mp4', 'x-upsert': 'false' }, body: buf });
   if (!up.ok) { console.log('dépôt refusé', name, up.status, (await up.text()).slice(0, 150)); continue; }
   let id;
-  try { id = await rpc('publish_prout', { p_device: device, p_initials: 'PBX', p_country: cc, p_species: st.species, p_jury: st.score, p_path: p, p_mime: 'audio/mp4', p_city: credit, ...(plan && plan.title ? { p_title: plan.title } : {}) }); }
+  try { id = await rpc('publish_prout', { p_device: device, p_initials: (plan && plan.name) || 'PBX', p_country: cc, p_species: st.species, p_jury: st.score, p_path: p, p_mime: 'audio/mp4', p_city: credit, ...(plan && plan.title ? { p_title: plan.title } : {}) }); }
   catch (e) { // limite du jour atteinte (20 par appareil) : on retire le fichier déposé et on s'arrête, la suite demain
     await fetch(`${url}/storage/v1/object/prouts/${p}`, { method: 'DELETE', headers: H });
     console.log(/trop de prouts/.test(e.message) ? 'limite du jour atteinte, la suite demain' : 'refusé : ' + e.message.slice(0, 120)); break;
   }
   await rpc('admin_decide', { p_token: token, p_prout: id, p_action: 'ok' });
-  done.push({ id, clip: `${set}/${file}`, file: name, country: cc, title: plan ? plan.title : undefined, credit, species: st.species, score: st.score, seconds: st.len, voice: st.voice, bytes: buf.length });
+  done.push({ id, clip: `${set}/${file}`, file: name, name: (plan && plan.name) || 'PBX', country: cc, title: plan ? plan.title : undefined, credit, species: st.species, score: st.score, seconds: st.len, voice: st.voice, bytes: buf.length });
   console.log('✓', name, `${Math.round(buf.length / 1024)} Ko`, st.species, st.score);
 }
 fs.writeFileSync(man, JSON.stringify(prev.concat(done), null, 1) + '\n');

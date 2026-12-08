@@ -144,9 +144,10 @@
   "bytes": 50831
  },
  {
-  "id": "91bad8bd-fbb6-494c-b602-5d10f8d0e17b",
+  "id": "d186c373-8381-491c-b8d8-deff1c595715",
   "clip": "yle/06.wav",
   "file": "pbx-yle-06.m4a",
+  "name": "BLIZZARD",
   "country": "FI",
   "title": "LE FURTIF",
   "credit": "Archives Yle",
@@ -157,9 +158,10 @@
   "bytes": 8516
  },
  {
-  "id": "9404318b-3389-405c-adbd-ab59cbc489c4",
+  "id": "9784d39c-ba9f-423b-9768-144ac04f461a",
   "clip": "yle/21.wav",
   "file": "pbx-yle-21.m4a",
+  "name": "LEVANTE",
   "country": "ES",
   "title": "LE CHEF-D’ŒUVRE",
   "credit": "Archives Yle",
@@ -170,9 +172,10 @@
   "bytes": 14067
  },
  {
-  "id": "be7d521a-cfac-4ace-ae62-ece6d85c2e68",
+  "id": "3b50bc47-9acd-4875-8b15-d13f03b33f18",
   "clip": "yle/22.wav",
   "file": "pbx-yle-22.m4a",
+  "name": "CHINOOK",
   "country": "US",
   "title": "LE PETIT SOUPIR",
   "credit": "Archives Yle",
@@ -183,9 +186,10 @@
   "bytes": 11106
  },
  {
-  "id": "ca002fe8-aa08-4700-8ee6-6d521ba8dc0b",
+  "id": "aef74999-61e9-4102-a191-c8c5f464f9a5",
   "clip": "yle/17.wav",
   "file": "pbx-yle-17.m4a",
+  "name": "ZEPHYR",
   "country": "GB",
   "title": "L’INTERMINABLE",
   "credit": "Archives Yle",
@@ -196,9 +200,10 @@
   "bytes": 21073
  },
  {
-  "id": "26d1c3b1-870f-4c8c-a67c-cd8a3ebf9e72",
+  "id": "68c90213-8747-4623-9890-05bffb824b68",
   "clip": "yle/26.wav",
   "file": "pbx-yle-26.m4a",
+  "name": "NOROIT",
   "country": "BE",
   "title": "LA LONGUE PLAINTE",
   "credit": "Archives Yle",
@@ -209,9 +214,10 @@
   "bytes": 18552
  },
  {
-  "id": "f63dc056-f9ea-4be8-b8cb-c881ee965282",
+  "id": "25c0090e-70f7-44c6-b0a7-5f89c7233583",
   "clip": "yle/16.wav",
   "file": "pbx-yle-16.m4a",
+  "name": "FOEHN",
   "country": "CH",
   "title": "LA SIGNATURE",
   "credit": "Archives Yle",
@@ -222,9 +228,10 @@
   "bytes": 9905
  },
  {
-  "id": "1e3d893a-58bd-4697-910a-619ee5e5d99a",
+  "id": "58dafb1e-1fcb-4a3b-a815-997cd966abe8",
   "clip": "yle/44.wav",
   "file": "pbx-yle-44.m4a",
+  "name": "NORDET",
   "country": "CA",
   "title": "OUPS",
   "credit": "Archives Yle",
@@ -235,9 +242,10 @@
   "bytes": 9284
  },
  {
-  "id": "6669d28a-49d2-4745-b25b-6c9fdf8852d1",
+  "id": "6ae182ef-5700-429f-9f61-ed4a7c62c1b7",
   "clip": "yle/07.wav",
   "file": "pbx-yle-07.m4a",
+  "name": "NORTE",
   "country": "MX",
   "title": "LE MARATHON",
   "credit": "Archives Yle",
@@ -248,9 +256,10 @@
   "bytes": 21986
  },
  {
-  "id": "8932a1c1-844d-454a-b326-a46c94ba7997",
+  "id": "d1d96cf1-5f32-4e8d-b7d5-31d98093ad93",
   "clip": "yle/43.wav",
   "file": "pbx-yle-43.m4a",
+  "name": "STURM",
   "country": "DE",
   "title": "LE VENT DU NORD",
   "credit": "Archives Yle",
@@ -261,9 +270,10 @@
   "bytes": 16921
  },
  {
-  "id": "0c7b38a2-3729-4f88-b694-f38696757167",
+  "id": "bc6a595a-868a-4d87-b512-2d1f048e6922",
   "clip": "yle/37.wav",
   "file": "pbx-yle-37.m4a",
+  "name": "BORA",
   "country": "IT",
   "title": "SOUVENIR DE CANTINE",
   "credit": "Archives Yle",
@@ -274,9 +284,10 @@
   "bytes": 18356
  },
  {
-  "id": "d02ccf3f-0446-4827-892e-23db680ce0cc",
+  "id": "389bf63a-a86d-4036-b4d4-86c7afea7094",
   "clip": "yle/20.wav",
   "file": "pbx-yle-20.m4a",
+  "name": "AQUILON",
   "country": "FI",
   "title": "LE DIMANCHE SOIR",
   "credit": "Archives Yle",
@@ -287,9 +298,10 @@
   "bytes": 13526
  },
  {
-  "id": "0cd3f2af-b9df-4652-8acb-a35d43ced1f3",
+  "id": "caa1b796-662a-4a74-bfab-1ef6d935f5d7",
   "clip": "yle/45.wav",
   "file": "pbx-yle-45.m4a",
+  "name": "PONIENTE",
   "country": "ES",
   "title": "LE TGV PARIS-MARSEILLE",
   "credit": "Archives Yle",
@@ -300,9 +312,10 @@
   "bytes": 24345
  },
  {
-  "id": "c901f393-6f28-40e2-b801-a4e9b01a4037",
+  "id": "2682b59b-ea7f-4090-9f2f-f9ae3c1be658",
   "clip": "yle/03.wav",
   "file": "pbx-yle-03.m4a",
+  "name": "TORNADO",
   "country": "US",
   "title": "LA RAFALE DU SIÈCLE",
   "credit": "Archives Yle",
@@ -313,9 +326,10 @@
   "bytes": 22697
  },
  {
-  "id": "d67044dc-bd39-47fa-b20d-240390e1671e",
+  "id": "235f8100-7b06-4f68-b99e-461fe0694476",
   "clip": "yle/33.wav",
   "file": "pbx-yle-33.m4a",
+  "name": "GALE",
   "country": "GB",
   "title": "L’INVITÉ SURPRISE",
   "credit": "Archives Yle",
@@ -326,9 +340,10 @@
   "bytes": 14323
  },
  {
-  "id": "05598a7d-0053-4a3e-b2e5-eb0d6a0d6cf7",
+  "id": "8222e73c-ea67-4b82-bbe1-4b15c44900c0",
   "clip": "yle/11.wav",
   "file": "pbx-yle-11.m4a",
+  "name": "BRISE",
   "country": "BE",
   "title": "SPÉCIAL CASSOULET",
   "credit": "Archives Yle",
@@ -339,9 +354,10 @@
   "bytes": 16660
  },
  {
-  "id": "ae8d1ddf-f99f-4edd-a675-04e62e161670",
+  "id": "26762e82-65bd-4851-98c5-c9d0eff56535",
   "clip": "yle/23.wav",
   "file": "pbx-yle-23.m4a",
+  "name": "BISE",
   "country": "CH",
   "title": "LE SOLO DE BATTERIE",
   "credit": "Archives Yle",
@@ -352,9 +368,10 @@
   "bytes": 15873
  },
  {
-  "id": "1a135833-c80c-43d6-b92b-f9312cae9a3f",
+  "id": "8d460d76-4b67-4f10-8640-eae30bbe4da4",
   "clip": "yle/38.wav",
   "file": "pbx-yle-38.m4a",
+  "name": "SUROIT",
   "country": "CA",
   "title": "LE RÉVEIL DES VOISINS",
   "credit": "Archives Yle",
@@ -365,9 +382,10 @@
   "bytes": 13752
  },
  {
-  "id": "b04df8ed-75d9-4791-a9de-f0a3c18cb9c0",
+  "id": "61f19ccb-fd92-4fdb-a95d-2e78048e73ec",
   "clip": "yle/32.wav",
   "file": "pbx-yle-32.m4a",
+  "name": "HURACAN",
   "country": "MX",
   "title": "POP-CORN",
   "credit": "Archives Yle",
@@ -378,9 +396,10 @@
   "bytes": 18263
  },
  {
-  "id": "77eca132-19f3-48fa-8ce5-567852d6f8a7",
+  "id": "3dfd2f0a-5199-4e40-8499-ae050a05749b",
   "clip": "yle/04.wav",
   "file": "pbx-yle-04.m4a",
+  "name": "ORKAN",
   "country": "DE",
   "title": "LE DÉCOLLAGE",
   "credit": "Archives Yle",
@@ -391,9 +410,10 @@
   "bytes": 12845
  },
  {
-  "id": "67343dc0-5ccb-4f63-b761-b9adf44971f6",
+  "id": "111bb55f-b6fd-426c-a635-9b2b92b322a3",
   "clip": "yle/30.wav",
   "file": "pbx-yle-30.m4a",
+  "name": "SCIROCCO",
   "country": "IT",
   "title": "LE FEU D’ARTIFICE",
   "credit": "Archives Yle",
