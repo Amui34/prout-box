@@ -25,7 +25,9 @@ Tester sur le web : le micro et le capteur de mouvement exigent **HTTPS** sur t�
 
 Tester sur iPhone : `npm run sync:ios` puis build sur l'appareil depuis Xcode (ou `xcodebuild … -destination 'platform=iOS,id=<udid>' -allowProvisioningUpdates`), voir README.md.
 
-## Refonte « affiche » (Lucas, décembre 2026 ; fusionnée dans `main` le 03/12/2026, version 1.4 build 17 soumise à Apple le même jour)
+## Refonte « affiche » (Lucas, décembre 2026 ; fusionnée dans `main` le 03/12/2026, version 1.4 build 17 soumise le même jour, APPROUVÉE et en ligne : 1.4 vue sur les boutiques FR et US le 05/12/2026)
+
+**Suite prévue : une 1.4.1 (build 18)** avec ce qui est dans `www/` mais pas dans le build 17 : les cinq corrections d'utilisation et le côté app du correctif de sécurité (dossier neutre, changement d'identifiant). Tant qu'elle n'est pas sortie, un prout publié depuis l'iPhone n'est écoutable par les autres qu'après le passage du robot. Attendre le feu vert de Noa pour la créer et la soumettre.
 
 Demandée par Lucas et Noa le 30/11/2026 (« pas satisfaits du design », puis « le plus simple possible pour enregistrer un prout »). Les maquettes validées sont dans `maquettes/` (`accueil-cliquable.html`, `pages.html`). **Les sections plus bas décrivent encore la version en ligne sur l'App Store (1.3) et l'ancien style ; ce bloc décrit ce que la refonte change, et c'est lui qui fait foi pour `www/` depuis la fusion.**
 
