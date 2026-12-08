@@ -1194,6 +1194,16 @@ body.playing { background: var(--cream); }
   // ================= retro screens =================
   var screenOpen = false;
   function openScreen(id) { screenOpen = true; $(id).hidden = false; }
+  // Demande de note App Store : la fenêtre native d'iOS (module Review de ios/App/App/SceneDelegate.swift), seulement dans l'app iPhone.
+  // À un bon moment (un prout publié, ou un bon score gardé par quelqu'un qui en a déjà enregistré trois), jamais au premier lancement,
+  // et pas deux fois en 60 jours de notre côté ; iOS limite en plus à trois affichages par an et peut ne rien montrer.
+  function askReview() {
+    var m = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Review; if (!m || !m.request) return;
+    var last = 0; try { last = +localStorage.getItem('proutbox.review') || 0; } catch (e) { return; }
+    if (Date.now() - last < 60 * 86400000) return;
+    try { localStorage.setItem('proutbox.review', String(Date.now())); } catch (e) {}
+    setTimeout(function () { try { m.request().catch(function () {}); } catch (e) {} }, 3200); // après la fin du prout qui se rejoue
+  }
   // Clavier ouvert : iOS ne réduit pas la page, il la fait glisser. On cale les écrans sur la zone réellement visible.
   if (window.visualViewport) (function () {
     var vv = window.visualViewport, root = document.documentElement;
@@ -1534,10 +1544,12 @@ body.playing { background: var(--cream); }
       exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
       note(withMedal(T('En ligne ! Ton prout est dans le TOP PROUTS {0}', flag(country))));
       boardTab = 'mine'; openBoard();
+      askReview();
     }).catch(function (e) { $('pubOk').disabled = false; $('pubStatus').textContent = friendly(e); });
   });
   $('pubLater').addEventListener('click', function () {
     if (pubFrom === 'board') { pubRec = null; pubFrom = null; closeScreens(); boardTab = 'mine'; openBoard(); return; }
+    if (pubRec && (pubRec.score || 0) >= 5000 && (X.count || 0) >= 3) askReview();
     pubRec = null; closeScreens();
     note(withMedal(T('Enregistré ! Tu pourras le publier depuis TOP PROUTS › MOI')));
     can.classList.add('flipped'); fire().then(flipBackLater);
