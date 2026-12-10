@@ -87,7 +87,7 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; 
 #shareCanvas { width: min(56vw, 30vh); aspect-ratio: 9 / 16; border: 3px solid var(--phosphor); box-shadow: 4px 4px 0 var(--neon); background: #FFD23F; margin: 6px 0 4px; }
 /* le nom du prout : trois propositions à toucher, ou ce qu'on veut dans le champ */
 .lab { font-size: 10px; color: var(--gold); margin-top: 14px !important; }
-#titleIn { text-align: center; margin: 10px 0 14px; max-width: 372px; padding-inline: 2px; letter-spacing: -1.5px; } /* 24 caractères doivent tenir : champ plus large, lettres resserrées (16 px obligatoires) */
+
 
 .board { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; flex: 1; min-height: 0; overflow-y: auto; }
 .board li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 10px 6px; border-bottom: 2px dashed rgba(57,255,20,.25); cursor: pointer; }
@@ -304,7 +304,18 @@ body.playing { background: var(--cream); }
 .pg .species { font-size: min(9vw, 38px); margin-top: 8px; }
 .pg .mid .quote { font-size: 17px; line-height: 1.3; margin-top: 16px; transition: opacity .35s; }
 .pg .mid .who { margin-top: 8px; transition: opacity .35s; color: var(--ink2); }
-.pg .mid #scoreName { margin-top: 10px; padding: 12px 8px; }
+/* le nom du prout : proposé d'office dans un champ, un toucher ouvre le clavier pour écrire le sien */
+.pg .mid .pname { display: block; width: 100%; max-width: 340px; margin-top: 22px; cursor: text; }
+.pg .pname .lab { display: block; margin: 0 !important; color: var(--ink2); }
+.pg .pname .pfield { display: flex; align-items: center; gap: 8px; height: 56px; margin: 8px 0; padding: 0 12px 0 38px; border: 1.5px solid var(--ink2); border-radius: 14px; }
+.pg .pname:focus-within .pfield { border-color: var(--or); box-shadow: 0 0 0 1.5px var(--or); }
+.pg #titleIn { flex: 1; min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; color: var(--ink2); font: 400 24px/1.2 var(--xb); letter-spacing: 0; text-transform: uppercase; text-align: center; -webkit-appearance: none; appearance: none; } /* jamais sous 16 px : iOS zoomerait sur le champ */
+.pg .pname svg { flex-shrink: 0; }
+/* clavier ouvert : il ne reste que l'espèce et le champ, le reste revient à la fermeture */
+/* petit écran (iPhone SE) : on resserre pour que le bouton d'écoute ne s'écrase pas */
+@media (max-height: 620px) { #scoreScreen .score { font-size: min(30vw, 120px); } #scoreScreen .quote { margin-top: 10px; } .pg .mid .pname { margin-top: 12px; } .pg .pname .pfield { height: 48px; margin: 6px 0; } #scoreScreen .play { margin-top: 10px; width: 52px; height: 52px; } #scoreScreen .status { margin-top: 4px; } }
+#scoreScreen .play { flex-shrink: 0; }
+#scoreScreen.typing #bigScore, #scoreScreen.typing #jury, #scoreScreen.typing #juryTotal, #scoreScreen.typing #scoreReplay, #scoreScreen.typing .pname .hint { display: none; }
 .pg .ask { font-size: min(21vw, 92px); max-width: 320px; }
 .pg .mid .note2 { font-size: 16px; line-height: 1.35; margin-top: 16px; max-width: 320px; }
 .pg .mid .status { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--or-dd); min-height: 1.5em; margin-top: 12px; text-shadow: none; }
@@ -561,13 +572,17 @@ body.playing { background: var(--cream); }
     <div class="huge species" id="verdict"></div>
     <p class="quote" id="jury" aria-live="polite"></p>
     <p class="lab who" id="juryTotal"></p>
-    <button class="lnk" id="scoreName" type="button" hidden></button>
+    <label class="pname" id="scoreName" hidden>
+      <span class="lab">Nom de ton prout</span>
+      <span class="pfield"><input id="titleIn" type="text" maxlength="24" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#161514" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
+      <span class="lab hint">Touche pour écrire le tien</span>
+    </label>
     <button class="play" id="scoreReplay" type="button" aria-label="Réécouter"></button>
     <p class="status" id="scoreStatus"></p>
   </div>
   <div class="band two"><button id="scoreOk" type="button"><b>Garder</b></button><button class="lnk" id="scoreTrash" type="button">Jeter</button></div>
-  <!-- le nom du prout (première proposition) et celui du joueur ne se saisissent plus ici ; les champs restent pour le code existant -->
-  <div hidden><div id="fun"></div><div id="titleIdeas"></div><input id="titleIn" maxlength="24"><input id="nameIn" maxlength="12"></div>
+  <!-- le nom du joueur ne se saisit plus ici (il est demandé à la publication) ; les éléments restent pour le code existant -->
+  <div hidden><div id="fun"></div><div id="titleIdeas"></div><input id="nameIn" maxlength="12"></div>
 </div>
 
 <!-- Retro screen 2: the leaderboard (online by country / world, plus my local prouts) -->
@@ -1322,8 +1337,9 @@ body.playing { background: var(--cream); }
     pending = r; shown = r;
     var st = r.stats;
     $('bigScore').textContent = '0'; $('verdict').textContent = ''; $('scoreStatus').textContent = ''; $('scoreOk').disabled = false;
-    renderJury(st); showIdeas(st, r.title); scoreNameRefresh();
-    openScreen('scoreScreen');
+    renderJury(st); showIdeas(st, r.title);
+    $('scoreScreen').classList.remove('typing');
+    openScreen('scoreScreen'); scoreNameRefresh();
     var t0 = performance.now(), D = 1400, last = -1;
     (function step(now) {
       var k = Math.min(1, (now - t0) / D); k = 1 - Math.pow(1 - k, 3);
@@ -1333,27 +1349,50 @@ body.playing { background: var(--cream); }
       if (k < 1) requestAnimationFrame(step); else { $('verdict').textContent = st.recale ? T('Recalé') : T(st.species); revealJury(st); }
     })(t0);
   }
-  // Le nom du prout : la première proposition, visible dès le verdict ; un toucher passe à la suivante.
-  function scoreNameRefresh() {
-    var b = $('scoreName'), v = $('titleIn').value, r = pending;
-    b.hidden = !r || !v || mine.indexOf(r) >= 0 || !!(r.stats && r.stats.recale);
-    b.textContent = T('Nom : {0} · touche pour changer', v);
+  // Le nom du prout : la première proposition est déjà dans le champ ; un toucher ouvre le clavier (tout est sélectionné,
+  // ce qu'on tape la remplace). Champ vidé ou nom trop court : la proposition revient.
+  var titleAuto = '';
+  function fitTitle() { // 24 caractères ne tiennent pas en 24 px sur un petit écran : on réduit, jamais sous 16 px
+    var i = $('titleIn'), s = 24; i.style.fontSize = s + 'px';
+    while (s > 16 && i.scrollWidth > i.clientWidth + 1) { s -= 1; i.style.fontSize = s + 'px'; }
   }
-  $('scoreName').addEventListener('click', function () {
-    if (!pending) return;
-    var bs = $('titleIdeas').querySelectorAll('button:not(.dice)'), cur = cleanTitle($('titleIn').value), i = -1;
-    Array.prototype.forEach.call(bs, function (b, k) { if (cleanTitle(b.dataset.t) === cur) i = k; });
-    if (i + 1 < bs.length) bs[i + 1].click();
-    else { showIdeas(pending.stats, ' '); var f = $('titleIdeas').querySelector('button:not(.dice)'); if (f) f.click(); }
-    scoreNameRefresh();
+  function scoreNameRefresh() {
+    var r = pending; titleAuto = $('titleIn').value;
+    $('scoreName').hidden = !r || !titleAuto || mine.indexOf(r) >= 0 || !!(r.stats && r.stats.recale);
+    fitTitle();
+  }
+  $('titleIn').addEventListener('focus', function () {
+    var i = this; $('scoreScreen').classList.add('typing'); $('scoreStatus').textContent = '';
+    setTimeout(function () { try { i.setSelectionRange(0, i.value.length); } catch (e) {} }, 0);
   });
+  $('titleIn').addEventListener('input', function (e) {
+    if (e.isComposing) return;
+    var v = this.value, c = v; try { c = v.replace(new RegExp('[^\\p{L}\\p{N} .,!?\'’:_-]', 'gu'), ''); } catch (err) {}
+    if (c !== v) this.value = c;
+    fitTitle();
+  });
+  $('titleIn').addEventListener('blur', function () {
+    var v = cleanTitle(this.value); this.value = validTitle(v) ? v : titleAuto;
+    $('scoreScreen').classList.remove('typing'); fitTitle();
+  });
+  $('titleIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
   $('scoreReplay').addEventListener('click', function () { if (shown && unlockAudio()) playRecording(shown).catch(function () {}); });
   // « Garder » : le prout prend la première proposition de nom ; le nom du joueur n'est demandé qu'à la publication.
   $('scoreOk').addEventListener('click', function () {
     if (!pending) { closeScreens(); return; }
     var nm = cleanName($('nameIn').value); if (!validName(nm)) nm = '';
     var ti = cleanTitle($('titleIn').value); if (ti && !validTitle(ti)) ti = '';
-    acceptScore(nm, titleKey(ti));
+    var r = pending;
+    if (!ti || ti === titleAuto || !online()) { acceptScore(nm, titleKey(ti)); return; }
+    // un nom écrit par le joueur : le serveur dit s'il passe (mots interdits) avant qu'on le garde ; sans réponse, on garde
+    var done = false, go = function (ok) {
+      if (done || pending !== r) return; done = true; $('scoreOk').disabled = false;
+      if (!ok) { $('scoreStatus').textContent = T('CE NOM DE PROUT EST REFUSÉ, CHOISIS-EN UN AUTRE'); return; }
+      acceptScore(nm, titleKey(ti));
+    };
+    $('scoreOk').disabled = true;
+    rpc('title_ok', { p_title: ti }).then(function (ok) { go(ok !== false); }, function () { go(true); });
+    setTimeout(function () { go(true); }, 4000);
   });
   function acceptScore(nm, ti) {
     var r = pending; pending = null;
@@ -1573,7 +1612,7 @@ body.playing { background: var(--cream); }
     if (pubFrom === 'board') { pubRec = null; pubFrom = null; closeScreens(); boardTab = 'mine'; openBoard(); return; }
     if (pubRec && (pubRec.score || 0) >= 5000 && (X.count || 0) >= 3) askReview();
     pubRec = null; closeScreens();
-    note(withMedal(T('Enregistré ! Tu pourras le publier depuis TOP PROUTS › MOI')));
+    note(withMedal(T('Enregistré ! Tu pourras le publier depuis Menu › Mes prouts')));
     can.classList.add('flipped'); fire().then(flipBackLater);
   });
   $('pubName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pubName').blur(); } });
