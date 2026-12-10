@@ -5,6 +5,7 @@
 // le jury et le classement d'abord, la boîte à bruits en dernier.
 // 1.4 (décembre 2026) : refonte « affiche » de Lucas : plus de canette ni d'arcade, un coussin péteur à écraser ;
 // le verdict n'affiche plus que la réplique du juge le plus généreux, et plus les statistiques (Richter, pigeons).
+// 1.4.1 (10/12/2026) : accueil avec un bouton « Menu », nom du prout à écrire, cinq corrections d'utilisation.
 
 const fr = {
   name: 'Prout Box : le party game',
@@ -32,11 +33,11 @@ LE COUSSIN
 Et pour s'échauffer : appuie sur le coussin péteur et tiens, ou retourne ton téléphone. Ça prout tant que tu appuies. Six prouts classiques synthétisés en direct.
 
 En français, en anglais et en espagnol. Aucun compte, aucune pub, 100 % gratuit. Bon prout !`,
-  whatsNew: `• Nouveau look : Prout Box devient une affiche, avec un gros coussin péteur à écraser. Appuie et tiens : ça prout tant que tu appuies.
-• Enregistrer est plus simple : un bouton, un verdict, tu gardes ou tu jettes.
-• Chaque titre gagné débloque une couleur de coussin et un prout bonus.
-• Partage ton prout : une petite vidéo avec son nom et ton score, prête à envoyer à tes potes.
-• Ton prout est en ligne tout de suite dans le TOP PROUTS, sans attendre.`
+  whatsNew: `• Accueil plus clair : un seul bouton « Menu » pour les mini-jeux, le Top prouts, tes prouts, tes exploits et la langue.
+• Donne à ton prout le nom que tu veux : touche le nom proposé et écris le tien.
+• Partager et supprimer se trouvent maintenant dans « Mes prouts ».
+• Publier est plus simple : la ville n'est ajoutée que si tu le demandes, et le clavier ne cache plus les boutons.
+• Corrections d'affichage sur les petits écrans.`
 };
 
 const en = {
@@ -65,11 +66,11 @@ THE CUSHION
 And to warm up: press the whoopee cushion and hold, or flip your phone. It toots for as long as you press. Six classic toots synthesized live.
 
 In English, French and Spanish. No account, no ads, 100% free. Happy tooting!`,
-  whatsNew: `• A whole new look: Prout Box is now a poster, with a big whoopee cushion to squash. Press and hold: it toots for as long as you press.
-• Recording is simpler: one button, one verdict, keep it or discard it.
-• Every title you earn unlocks a cushion colour and a bonus toot.
-• Share your toot: a short video with its name and your score, ready to send to your friends.
-• Your toot is online in the TOP TOOTS right away, no more waiting.`
+  whatsNew: `• A cleaner home screen: a single Menu button for the mini-games, the Top toots, your toots, your feats and the language.
+• Name your toot whatever you like: tap the suggested name and type your own.
+• Share and Delete now live in "My toots".
+• Publishing is simpler: your city is only added if you ask for it, and the keyboard no longer hides the buttons.
+• Display fixes on small screens.`
 };
 
 const es = {
@@ -98,11 +99,11 @@ EL COJÍN
 Y para calentar: pulsa el cojín de broma y mantén, o dale la vuelta al teléfono. Suena mientras pulsas. Seis pedos clásicos sintetizados en directo.
 
 En español, inglés y francés. Sin cuenta, sin publicidad, 100 % gratis. ¡Buen provecho!`,
-  whatsNew: `• Nuevo aspecto: Prout Box se convierte en un cartel, con un gran cojín de broma que aplastar. Pulsa y mantén: suena mientras pulsas.
-• Grabar es más fácil: un botón, un veredicto, lo guardas o lo borras.
-• Cada título que ganas desbloquea un color de cojín y un pedo extra.
-• Comparte tu pedo: un vídeo corto con su nombre y tu puntuación, listo para enviar a tus amigos.
-• Tu pedo aparece enseguida en el TOP PEDOS, sin esperar.`
+  whatsNew: `• Una pantalla de inicio más clara: un solo botón «Menú» para los minijuegos, el Top pedos, tus pedos, tus hazañas y el idioma.
+• Ponle a tu pedo el nombre que quieras: toca el nombre propuesto y escribe el tuyo.
+• Compartir y eliminar están ahora en «Mis pedos».
+• Publicar es más fácil: la ciudad solo se añade si lo pides, y el teclado ya no tapa los botones.
+• Correcciones de visualización en pantallas pequeñas.`
 };
 
 // Langues de la fiche. en-US sert aussi aux boutiques anglophones sans traduction propre ; es-MX couvre l'Amérique latine.
@@ -111,8 +112,8 @@ export const LISTING = { 'fr-FR': fr, 'en-US': en, 'es-ES': es, 'es-MX': es };
 // Notes pour l'équipe de vérification (champ « Remarques », en anglais).
 export const REVIEW_NOTES = `Prout Box is a party game built around user recordings. A three-judge comic jury scores each recording; friends play "Who tooted?" in private groups (6-letter code); there are daily and imitation challenges, missions, 39 medals and titles; and a world ranking by country.
 
-What is new in 1.4: a full visual redesign (same features, new poster-style look). The main screen is now a whoopee cushion: press and hold it to play a sound, or flip the phone. Recording is one button, followed by a verdict screen (score, species, one judge's line) with Keep / Discard. The player name (2 to 12 characters) is asked when publishing. Titles earned with medals unlock cushion colours and bonus sounds. A recording can be shared as a short video through the system share sheet. The app is localized in English, French and Spanish (round language button at the top left of the main screen).
+What is new in 1.4.1: a cleaner main screen and small fixes on top of the 1.4 redesign. The main screen now shows the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind a single "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish). Share and Delete for a recording moved to "My toots" (tap a recording to see them). On the verdict screen after a recording, the suggested name of the recording is now an editable field: the player can type their own name (2 to 24 characters), which is checked against the server-side blocklist before it is kept. The city is only added to a publication when the player taps "Add my city". After a successful publication or a good score, the app may show the standard system rating prompt (SKStoreReviewController), at most once every 60 days.
 
-User-generated content safeguards (unchanged): player names and group names go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
+User-generated content safeguards (unchanged): player names, recording names and group names go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
 
-Demo without an account or a microphone: on the main screen, tap the small title "PROUT BOX" at the top (next to the language button) five times, about one tap per second. Four sample recordings are generated and the verdict screen opens. Then open TOP PROUTS / TOP TOOTS and MINI-JEUX / MINI-GAMES (the three group games: Who tooted?, Toot of the day, The copycat). No login is required anywhere in the app.`;
+Demo without an account or a microphone: on the main screen, tap the small title "PROUT BOX" at the top left five times, about one tap per second. Four sample recordings are generated and the verdict screen opens. Then tap "Menu" at the top right and open TOP PROUTS / TOP TOOTS and MINI-JEUX / MINI-GAMES (the three group games: Who tooted?, Toot of the day, The copycat). No login is required anywhere in the app.`;
