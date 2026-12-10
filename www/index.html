@@ -236,10 +236,8 @@ body.playing { background: var(--cream); }
 .v-app button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; border-radius: 0; }
 .v-top { display: flex; align-items: center; gap: 12px; padding: 6px 22px 0; min-height: 44px; flex-shrink: 0; }
 .v-top h1 { flex: 1; margin: 0; font: 500 13px/1 var(--lab); letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
-.v-app .v-lang { width: 30px; height: 30px; border: 1.5px solid var(--ink2); border-radius: 50%; font: 500 10px/1 var(--lab); letter-spacing: 1px; }
-.v-app .v-medal { font: 500 10px/1 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; padding: 14px 0; }
-.v-medal b { font-weight: 500; margin-left: 6px; }
-.v-medal.todo::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--or); margin-left: 7px; vertical-align: 1px; }
+.v-app .v-pill, .ls .v-pill { display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border: 1.5px solid var(--ink2); border-radius: 99px; background: none; color: var(--ink2); font: 500 12px/1 var(--lab); letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; text-shadow: none; box-shadow: none; cursor: pointer; } /* le seul bouton du haut : « Menu », et « Fermer » au même endroit dans le menu */
+.v-pill.todo::after, .mlist .todo i::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--or); margin-left: 8px; vertical-align: 1px; }
 .v-art { flex: 1; min-height: 0; position: relative; }
 .v-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .v-art .big { font-family: var(--xb); fill: var(--ink2); pointer-events: none; } /* décor : sans cela la boîte du « PR » recouvre le titre sur téléphone et avale les 5 touches du mode démo */
@@ -252,16 +250,33 @@ body.playing { background: var(--cream); }
 .v-note { color: var(--or-dd); }
 .v-note:empty { display: none; }
 .v-note:not(:empty) + .v-hint { display: none; }
-.v-pick { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
-.v-app .v-pick > button { width: 48px; height: 44px; font: 400 22px/1 var(--mono); }
+.v-pick { display: flex; align-items: center; gap: 10px; padding: 8px 18px 20px; flex-shrink: 0; }
+.v-app .v-pick > button { width: 50px; height: 50px; border-radius: 50%; background: var(--ink2); color: var(--cream); display: grid; place-items: center; flex-shrink: 0; } /* de vraies cibles : 50 pt, crème sur encre */
+.v-pick > button svg { width: 22px; height: 22px; display: block; }
 .v-name { flex: 1; min-width: 0; text-align: center; }
-.v-name b { display: block; font: 400 14px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.v-name .lab, #tag { display: block; font-size: 9px; letter-spacing: 1.6px; margin-top: 3px; opacity: .7; color: var(--ink2); background: none; border: 0; padding: 0; text-shadow: none; }
+.v-name b { display: block; font: 400 24px/1.16 var(--xb); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-name .lab, #tag { display: block; font-size: 12px; letter-spacing: 1.4px; margin-top: 3px; color: var(--ink2); background: none; border: 0; padding: 0; text-shadow: none; }
 #tag[hidden] { display: none; }
-.v-acts { display: flex; justify-content: center; gap: 18px; }
-.v-app .v-acts button { font: 400 13px var(--txt); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 2px; }
-.v-menu { display: flex; justify-content: space-between; margin: 6px 22px 0; border-top: 1.5px solid var(--ink2); flex-shrink: 0; }
-.v-app .v-menu button { font: 500 10px/1 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; padding: 16px 0 14px; white-space: nowrap; }
+/* --- le menu : tout ce qui n'est ni le coussin ni « Enregistrer » --- */
+#menuScreen > div { max-width: calc(var(--colw) - 44px); } /* même colonne que l'accueil : « Fermer » tombe où était « Menu » */
+.mtop { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-top: 6px; flex-shrink: 0; }
+.mtop span { font: 500 13px/1 var(--lab); letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
+.mlist { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 16px; }
+.ls .mlist button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 0 8px; border: 0; border-bottom: 1.5px solid var(--ink2); border-radius: 0; background: none; color: var(--ink2); text-align: left; text-shadow: none; cursor: pointer; }
+.mlist b { font: 400 min(14vw, 58px)/1.12 var(--xb); text-transform: uppercase; white-space: nowrap; min-width: 0; }
+.mlist i { flex-shrink: 0; font: 500 12px/1 var(--lab); font-style: normal; letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; }
+.mlang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; padding: 14px 0 16px; flex-shrink: 0; font-size: 15px; } /* sur un écran étroit les trois langues passent sous le mot « Langue » */
+.mlang[hidden] { display: none; }
+.mlang div { display: flex; gap: 6px; }
+.ls .mlang button { height: 40px; padding: 0 13px; border: 1.5px solid var(--ink2); border-radius: 99px; background: none; color: var(--ink2); font: 500 12px/1 var(--lab); letter-spacing: 1px; text-shadow: none; cursor: pointer; }
+.ls .mlang button.on { background: var(--ink2); color: var(--cream); }
+#menuScreen .band { margin: 0 -22px; width: calc(100% + 44px); max-width: none; justify-content: center; }
+#menuScreen .mtop { box-sizing: content-box; } /* même hauteur que le haut de l'accueil */
+#menuScreen .band b { font-size: min(40px, 10.6vw); white-space: nowrap; }
+/* MES PROUTS : partager et supprimer se font ici, sous le prout touché */
+.ls .board .macts { grid-column: 1 / -1; display: flex; gap: 8px; padding: 10px 0 4px; }
+.ls .board .macts button { height: 40px; padding: 0 16px; border: 1.5px solid var(--ink2); border-radius: 99px; background: none; color: var(--ink2); font: 500 12px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; text-shadow: none; white-space: nowrap; cursor: pointer; }
+.ls .board .macts button.danger { border-color: var(--or-dd); color: var(--or-dd); }
 
 /* --- le bandeau noir du bas : l'action principale de chaque écran --- */
 .band { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; flex-shrink: 0; background: var(--ink2); color: var(--cream); text-align: left;
@@ -468,9 +483,8 @@ body.playing { background: var(--cream); }
 <div class="v-app">
  <div class="v-col">
   <div class="v-top">
-    <button class="v-lang" id="langBtn" type="button" aria-label="Changer de langue" hidden>FR</button>
     <h1 id="title">Prout Box</h1>
-    <button class="v-medal" id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour">Exploits<b id="medalCount" hidden></b></button>
+    <button class="v-pill" id="menuBtn" type="button">Menu</button>
   </div>
 
   <!-- L'affiche : PR, le coussin à la place du O, UT. On appuie sur le coussin et on tient. -->
@@ -507,24 +521,31 @@ body.playing { background: var(--cream); }
   <p class="v-note" id="note" aria-live="polite"></p>
   <p class="v-hint" id="hint"></p>
   <div class="v-pick">
-    <button id="prev" type="button" aria-label="Prout précédent">‹</button>
+    <button id="prev" type="button" aria-label="Prout précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="v-name">
       <b id="soundName">La Trompette</b>
       <span class="lab" id="tag" hidden></span>
-      <span class="v-acts"><button id="shareBtn" type="button" hidden>Partager</button><button id="delBtn" type="button" hidden>Supprimer</button></span>
     </div>
-    <button id="next" type="button" aria-label="Prout suivant">›</button>
-  </div>
-  <div class="v-menu">
-    <button id="groupsBtn" type="button">Mini-jeux</button>
-    <button id="boardBtn" type="button">Top prouts</button>
-    <button id="mineBtn" type="button">Mes prouts</button>
+    <button id="next" type="button" aria-label="Prout suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
  </div>
   <button class="band" id="recBtn" type="button"><span class="band-in"><span class="sq dot"></span><b id="recLabel">Enregistrer</b></span></button>
 </div>
 
 <!-- Pendant l'enregistrement : le coussin, le chrono, un bouton -->
+<!-- Le menu : les quatre rubriques en très gros, la langue, et « Enregistrer » comme sur l'accueil -->
+<div class="screen ls" id="menuScreen" hidden role="dialog" aria-label="Menu">
+  <div class="mtop"><span>Prout Box</span><button class="v-pill" id="menuClose" type="button">Fermer</button></div>
+  <div class="mlist" id="menuList">
+    <button id="groupsBtn" type="button"><b>Mini-jeux</b></button>
+    <button id="boardBtn" type="button"><b>Top prouts</b></button>
+    <button id="mineBtn" type="button"><b>Mes prouts</b><i id="menuMine"></i></button>
+    <button id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour"><b>Exploits</b><i id="medalCount"></i></button>
+  </div>
+  <div class="mlang" id="menuLang" hidden><span>Langue</span><div id="langChips"></div></div>
+  <button class="band" id="menuRec" type="button"><span class="band-in"><span class="sq dot"></span><b>Enregistrer</b></span></button>
+</div>
+
 <div class="screen pg" id="recScreen" hidden role="dialog" aria-label="Enregistrement en cours">
   <div class="mid">
     <svg class="rec-art" viewBox="-160 -160 340 320" aria-hidden="true"><circle cx="8" cy="11" r="134" fill="rgba(22,21,20,.16)"/><use href="#cush"/></svg>
@@ -704,10 +725,15 @@ body.playing { background: var(--cream); }
     nodes.forEach(function (n) { var p = n.parentNode && n.parentNode.nodeName; if (p === 'SCRIPT' || p === 'STYLE' || p === 'text') return; var t = n.nodeValue.trim(); if (t && DICT[t] != null) n.nodeValue = n.nodeValue.replace(t, DICT[t]); });
     ['aria-label', 'placeholder'].forEach(function (a) { Array.prototype.forEach.call(document.querySelectorAll('[' + a + ']'), function (el) { var v = el.getAttribute(a); if (DICT[v] != null) el.setAttribute(a, DICT[v]); }); });
   })();
-  (function () { // bouton de langue en haut à gauche : passe à la langue suivante et recharge
-    var b = document.getElementById('langBtn'); if (LANGS.length < 2) return;
-    b.hidden = false; b.textContent = LANG.toUpperCase();
-    b.addEventListener('click', function () { try { localStorage.setItem('proutbox.lang', LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]); } catch (e) {} location.reload(); });
+  (function () { // la langue se choisit en bas du menu : un bouton par langue, celui de la langue en cours est plein
+    if (LANGS.length < 2) return;
+    var names = { fr: 'Français', en: 'English', es: 'Español' }, box = document.getElementById('langChips');
+    LANGS.forEach(function (l) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = names[l] || l.toUpperCase(); b.lang = l; if (l === LANG) { b.className = 'on'; b.setAttribute('aria-pressed', 'true'); }
+      b.addEventListener('click', function () { if (l === LANG) return; try { localStorage.setItem('proutbox.lang', l); } catch (e) {} location.reload(); });
+      box.appendChild(b);
+    });
+    document.getElementById('menuLang').hidden = false;
   })();
   var SOUNDS = [
     { id: 'trompette', name: 'La Trompette', bang: 'PRRRT\nRRT !' },
@@ -921,13 +947,12 @@ body.playing { background: var(--cream); }
   function current() { var l = list(); index = (index + l.length) % l.length; return l[index]; }
   function show() {
     var c = current();
-    $('soundName').textContent = ('0' + (index + 1)).slice(-2) + ' ' + (c.kind === 'preset' ? T(c.name) : c.name);
-    $('delBtn').hidden = c.kind !== 'rec'; $('shareBtn').hidden = c.kind !== 'rec';
+    var sn = $('soundName'); sn.textContent = c.kind === 'preset' ? T(c.name) : c.name;
+    sn.style.fontSize = ''; for (var fs = 24; sn.scrollWidth > sn.clientWidth + 1 && fs > 16; ) sn.style.fontSize = (fs -= 1) + 'px'; // un nom long rétrécit avant d'être coupé
     var hasScore = c.kind === 'rec' && c.rec.score != null;
     $('tag').hidden = !hasScore;
     if (hasScore) { var by = c.rec.title ? c.rec.name : T((c.rec.stats && c.rec.stats.species) || '???'); $('tag').textContent = Math.round(c.rec.score) + ' PTS' + (by ? ' · ' + by : ''); } // prout baptisé : le nom en gros, l'auteur ici
     if (typeof fitCan === 'function') setTimeout(fitCan, 0); // the picker height changes with the tag
-    resetDel();
     try { localStorage.setItem('proutbox.pick', c.kind + ':' + c.id); } catch (e) {}
   }
   $('prev').addEventListener('click', function () { index--; show(); });
@@ -982,18 +1007,6 @@ body.playing { background: var(--cream); }
   function deleteRec(id) { return store('readwrite', function (os) { return os.delete(id); }).catch(function () {}); }
   function loadRecs() { return store('readonly', function (os) { return os.getAll(); }).catch(function () { return []; }); }
 
-  var delTimer = null;
-  function resetDel() { clearTimeout(delTimer); $('delBtn').textContent = T('Supprimer'); $('delBtn').dataset.armed = ''; }
-  $('delBtn').addEventListener('click', function () {
-    var c = current(); if (c.kind !== 'rec') return;
-    if (this.dataset.armed !== '1') {
-      this.dataset.armed = '1'; this.textContent = T('Sûr ? Touche encore');
-      delTimer = setTimeout(resetDel, 3000); return;
-    }
-    mine = mine.filter(function (r) { return r.id !== c.id; });
-    deleteRec(c.id);
-    index = 0; show(); note(T('Prout supprimé'));
-  });
 
   // ================= record =================
   var mediaRec = null, recStream = null, chunks = [], recStart = 0, tick = null, stopT = null;
@@ -1214,7 +1227,7 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen'].forEach(function (id) { $(id).hidden = true; }); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
@@ -1231,7 +1244,16 @@ body.playing { background: var(--cream); }
     b.addEventListener('click', function () { blip(440, .06); BACK[id](); });
     $(id).insertBefore(b, $(id).firstChild);
   });
-  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !screenOpen) return; var open = Object.keys(BACK).filter(function (id) { return !$(id).hidden; })[0]; if (open) BACK[open](); });
+  // Le menu : ouvert par « Menu » sur l'accueil. Une rubrique touchée le referme avant d'ouvrir son écran (le retour ramène à l'accueil).
+  function openMenu() {
+    $('menuMine').textContent = mine.length ? mine.length : '';
+    openScreen('menuScreen'); blip(660, .06);
+  }
+  $('menuBtn').addEventListener('click', openMenu);
+  $('menuClose').addEventListener('click', function () { closeScreens(); blip(440, .06); });
+  $('menuList').addEventListener('click', function (e) { if (e.target.closest('button')) $('menuScreen').hidden = true; }, true);
+  $('menuRec').addEventListener('click', function () { closeScreens(); $('recBtn').click(); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !screenOpen) return; if (!$('menuScreen').hidden) { closeScreens(); return; } var open = Object.keys(BACK).filter(function (id) { return !$(id).hidden; })[0]; if (open) BACK[open](); });
 
   // --- score screen + the player's name ---
   // Depuis la 1.3 le joueur choisit son nom (2 à 12 caractères, affiché en majuscules) au lieu de 3 initiales de borne
@@ -1675,7 +1697,22 @@ body.playing { background: var(--cream); }
         pb.addEventListener('click', function (e) { e.stopPropagation(); openPublish(r, false, 'board'); });
         li.querySelector('.sc').appendChild(pb);
       }
-      li.addEventListener('click', function () { playRow(li, function () { return playRecording(r); }); });
+      li.addEventListener('click', function (e) { // on l'écoute, et ses deux actions apparaissent dessous
+        var acts = li.querySelector('.macts'); if (acts && acts.contains(e.target)) return;
+        if (!acts) {
+          Array.prototype.forEach.call(ol.children, function (x) { var a = x.querySelector('.macts'); if (a) a.remove(); });
+          acts = document.createElement('div'); acts.className = 'macts';
+          var sh = document.createElement('button'); sh.type = 'button'; sh.textContent = T('Partager');
+          sh.addEventListener('click', function () { shareFrom = 'mine'; openShare(r); });
+          var del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = T('Supprimer');
+          del.addEventListener('click', function () { armed(del, T('SÛR ? RETOUCHE'), function () {
+            mine = mine.filter(function (x) { return x.id !== r.id; }); deleteRec(r.id);
+            index = 0; show(); renderMine(true); $('boardStatus').textContent = T('Prout supprimé');
+          }); });
+          acts.appendChild(sh); acts.appendChild(del); li.appendChild(acts);
+        }
+        playRow(li, function () { return playRecording(r); });
+      });
       ol.appendChild(li);
     });
     $('boardEmpty').hidden = rows.length > 0;
@@ -1694,7 +1731,7 @@ body.playing { background: var(--cream); }
     var seq = ++boardSeq;
     $('board').innerHTML = ''; $('boardEmpty').hidden = true; $('boardStatus').textContent = '';
     Array.prototype.forEach.call($('tabs').children, function (t) { t.classList.toggle('on', t.dataset.tab === boardTab); });
-    $('boardHint').textContent = boardTab === 'mine' ? T('TES PROUTS SUR CE TÉLÉPHONE') : T('TOUCHE UN PROUT POUR L’ÉCOUTER ET LE NOTER');
+    $('boardHint').textContent = boardTab === 'mine' ? T('ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS') : T('TOUCHE UN PROUT POUR L’ÉCOUTER ET LE NOTER');
     if (boardTab === 'mine') { renderMine(); return; }
     if (!online()) { $('boardEmpty').hidden = false; $('boardEmpty').innerHTML = T('CLASSEMENT EN LIGNE') + '<br>' + T('BIENTÔT DISPONIBLE'); return; }
     $('boardStatus').textContent = T('CHARGEMENT…');
@@ -1885,8 +1922,8 @@ body.playing { background: var(--cream); }
       })(start);
     }).catch(function () { if (seq === shareSeq) audioOnly(); });
   }
-  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); }
-  $('shareBtn').addEventListener('click', function () { var c = current(); if (c.kind === 'rec') openShare(c.rec); });
+  var shareFrom = null; // 'mine' : le partage a été lancé depuis MES PROUTS, on y revient
+  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); if (shareFrom === 'mine') { shareFrom = null; boardTab = 'mine'; openBoard(); } }
   $('shareClose').addEventListener('click', closeShare);
   $('shareGo').addEventListener('click', function () {
     var data = { text: shareMsg };
@@ -2314,8 +2351,9 @@ body.playing { background: var(--cream); }
   function saveX() { try { localStorage.setItem('proutbox.exploits', JSON.stringify(X)); } catch (e) {} medalBadge(); }
   function medalBadge() {
     var n = Object.keys(X.medals).length;
-    $('medalCount').hidden = n === 0; $('medalCount').textContent = n;
-    $('medalsBtn').classList.toggle('todo', X.daily !== today());
+    var todo = X.daily !== today(); // défi du jour pas encore fait : un point orange sur « Menu » et sur la ligne Exploits
+    $('medalCount').textContent = n ? P(n, '{0} médaille', '{0} médailles') : '';
+    $('medalsBtn').classList.toggle('todo', todo); $('menuBtn').classList.toggle('todo', todo);
   }
   // apply a patch to the stats, unlock what is new, tell the player
   function exploit(patch) {

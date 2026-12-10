@@ -158,7 +158,6 @@
   "CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE": "THAT NAME IS NOT ALLOWED, PICK ANOTHER ONE",
   "CHACUN ENREGISTRE SON PROUT SUR LE THÈME, LE GROUPE NOTE.": "EVERYONE RECORDS A TOOT ON THE THEME, THE GROUP RATES.",
   "Change de boîte": "Switch the box",
-  "Changer de langue": "Change language",
   "CHARGEMENT…": "LOADING…",
   "CHAT NOIR": "BLACK CAT",
   "CHEF DE BANDE": "GANG LEADER",
@@ -442,12 +441,10 @@
   "SUPPRIMER": "DELETE",
   "Sûr ?": "Sure?",
   "SÛR ? RETOUCHE": "SURE? TAP AGAIN",
-  "Sûr ? Touche encore": "Sure? Tap again",
   "TA NOTE : {0}/5": "YOUR RATING: {0}/5",
   "TA NOTE : {0}/5 · CHANGE-LA ?": "YOUR RATING: {0}/5 · CHANGE IT?",
   "TA VIDÉO EST PRÊTE !": "YOUR VIDEO IS READY!",
   "TES GROUPES · TOUCHE POUR JOUER": "YOUR GROUPS · TAP TO PLAY",
-  "TES PROUTS SUR CE TÉLÉPHONE": "YOUR TOOTS ON THIS PHONE",
   "THÈME : {0}": "THEME: {0}",
   "TITRE DE L'ÉTÉ.": "SONG OF THE SUMMER.",
   "TOI : {0} TROUVÉS": "YOU: {0} FOUND",
@@ -487,5 +484,11 @@
   "Valider": "Confirm",
   "VIDÉO ENREGISTRÉE DANS TES TÉLÉCHARGEMENTS": "VIDEO SAVED TO YOUR DOWNLOADS",
   "VILLE INTROUVABLE, LE PAYS SUFFIT": "CITY NOT FOUND, THE COUNTRY WILL DO",
-  "Y'a du bounce, manque le drop.": "Got bounce, missing the drop."
+  "Y'a du bounce, manque le drop.": "Got bounce, missing the drop.",
+  "{0} médaille": "{0} medal",
+  "{0} médailles": "{0} medals",
+  "Fermer": "Close",
+  "Langue": "Language",
+  "Menu": "Menu",
+  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "PLAY, SHARE OR DELETE YOUR TOOTS"
 };

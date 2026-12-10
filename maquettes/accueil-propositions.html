@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prout Box : accueil, propositions</title>
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url(../www/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+:root {
+  --cream: #EFEBE1; --ink2: #161514; --or: #FF4A1C; --or-d: #DB3A10; --or-dd: #B92D0A;
+  --xb: "Futura-CondensedExtraBold", "Futura Condensed ExtraBold", "Barlow Condensed", Impact, "Arial Narrow Bold", sans-serif;
+  --lab: "Futura-Medium", "Futura", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --txt: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #2B2926; color: var(--cream); font-family: var(--txt); }
+body { display: flex; flex-direction: column; align-items: center; }
+.tabs { display: flex; gap: 6px; padding: 12px 10px 4px; flex-wrap: wrap; justify-content: center; }
+.tabs button { font: 500 13px var(--txt); color: var(--cream); background: none; border: 1.5px solid rgba(239,235,225,.35); border-radius: 99px; padding: 9px 16px; cursor: pointer; }
+.tabs button.on { background: var(--cream); color: var(--ink2); border-color: var(--cream); }
+.what { font-size: 13px; line-height: 1.4; margin: 6px 14px 10px; text-align: center; max-width: 560px; min-height: 36px; opacity: .85; }
+.stage { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; }
+.phone { width: 390px; height: 844px; background: var(--cream); color: var(--ink2); border-radius: 44px; overflow: hidden; position: relative; display: flex; flex-direction: column; flex-shrink: 0; transform-origin: top center; box-shadow: 0 0 0 9px #000; }
+.phone button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0; }
+.col { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 54px; }
+
+/* commun */
+.top { display: flex; align-items: center; gap: 12px; padding: 6px 22px 0; min-height: 44px; flex-shrink: 0; }
+.top h1 { flex: 1; margin: 0; font: 500 13px/1 var(--lab); letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
+.art { flex: 1; min-height: 0; position: relative; }
+.art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.art .big { font-family: var(--xb); fill: var(--ink2); }
+.hint { margin: 0 22px 2px; text-align: center; font-size: 14px; line-height: 1.3; flex-shrink: 0; }
+.band { display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; flex-shrink: 0; background: var(--ink2); color: var(--cream); padding: 18px 26px 44px; }
+.phone .band b { font: 400 40px/.9 var(--xb); color: var(--or); text-transform: uppercase; }
+.sq { width: 54px; height: 54px; border-radius: 50%; background: var(--or); display: grid; place-items: center; flex-shrink: 0; }
+.sq::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--ink2); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--or); margin-left: 8px; vertical-align: 1px; }
+
+/* aujourd'hui */
+.lang0 { width: 30px; height: 30px; border: 1.5px solid var(--ink2) !important; border-radius: 50% !important; font: 500 10px/1 var(--lab) !important; letter-spacing: 1px; }
+.medal0 { font: 500 10px/1 var(--lab) !important; letter-spacing: 2.2px; text-transform: uppercase; padding: 14px 0 !important; }
+.pick0 { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
+.pick0 > button { width: 48px; height: 44px; font: 400 22px/1 var(--mono) !important; }
+.pick0 .nm { flex: 1; text-align: center; }
+.pick0 .nm b { display: block; font: 400 14px/1.3 var(--mono); }
+.pick0 .nm span { display: block; font: 500 9px var(--lab); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 3px; opacity: .7; }
+.pick0 .acts { display: flex; justify-content: center; gap: 18px; }
+.pick0 .acts button { font: 400 13px var(--txt) !important; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 2px !important; }
+.menu0 { display: flex; justify-content: space-between; margin: 6px 22px 0; border-top: 1.5px solid var(--ink2); flex-shrink: 0; }
+.menu0 button { font: 500 10px/1 var(--lab) !important; letter-spacing: 2.2px; text-transform: uppercase; padding: 16px 0 14px !important; }
+
+/* propositions */
+.pill { font: 500 12px/1 var(--lab) !important; letter-spacing: 2px; text-transform: uppercase; border: 1.5px solid var(--ink2) !important; border-radius: 99px !important; padding: 0 14px !important; height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.pill b { font-weight: 500; margin-left: 7px; }
+.pick { display: flex; align-items: center; gap: 10px; padding: 8px 18px 0; flex-shrink: 0; }
+.arr { width: 50px; height: 50px; border-radius: 50% !important; background: var(--ink2) !important; color: var(--cream) !important; display: grid; place-items: center; flex-shrink: 0; }
+.arr svg { width: 22px; height: 22px; }
+.pick .nm { flex: 1; min-width: 0; text-align: center; }
+.pick .nm b { display: block; font: 400 22px/1.05 var(--xb); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick .nm span { display: block; font: 500 12px var(--lab); letter-spacing: 1.4px; text-transform: uppercase; margin-top: 5px; }
+.menuA { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 18px 16px; flex-shrink: 0; }
+.menuA button { height: 54px; border: 1.5px solid var(--ink2) !important; font: 400 18px/1 var(--xb) !important; text-transform: uppercase; white-space: nowrap; }
+.blk { background: var(--ink2); color: var(--cream); flex-shrink: 0; margin-top: 14px; }
+.menuB { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid rgba(239,235,225,.28); }
+.menuB button { height: 56px; font: 400 20px/1 var(--xb) !important; text-transform: uppercase; color: var(--cream) !important; white-space: nowrap; }
+.menuB button + button { border-left: 1px solid rgba(239,235,225,.28) !important; }
+.blk .band { padding-top: 16px; }
+
+/* écrans secondaires (schémas) */
+.pg { position: absolute; inset: 0; background: var(--cream); display: flex; flex-direction: column; padding-top: 54px; }
+.pg[hidden] { display: none; }
+.pg .top .back { font: 500 12px/1 var(--lab) !important; letter-spacing: 2px; text-transform: uppercase; height: 44px; }
+.list { flex: 1; padding: 18px 22px 0; display: flex; flex-direction: column; }
+.list .it { display: flex; align-items: baseline; justify-content: space-between; width: 100%; text-align: left; padding: 9px 0 !important; border-bottom: 1.5px solid var(--ink2) !important; }
+.list .it b { font: 400 50px/1 var(--xb); text-transform: uppercase; }
+.list .it span { font: 500 12px var(--lab); letter-spacing: 1.4px; text-transform: uppercase; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; font-size: 15px; }
+.chips { display: flex; gap: 6px; }
+.chips i { font: 500 12px var(--lab); font-style: normal; letter-spacing: 1px; border: 1.5px solid var(--ink2); border-radius: 99px; padding: 9px 13px; }
+.chips i.on { background: var(--ink2); color: var(--cream); }
+.xl { font: 500 11px var(--lab); letter-spacing: 2.2px; text-transform: uppercase; }
+.xt { font: 400 58px/.95 var(--xb); text-transform: uppercase; margin: 8px 0 14px; }
+.bar { height: 10px; background: rgba(22,21,20,.14); } .bar i { display: block; height: 100%; width: 62%; background: var(--or); }
+.grey { flex: 1; margin-top: 18px; background: repeating-linear-gradient(180deg, rgba(22,21,20,.07) 0 54px, transparent 54px 64px); }
+.sep { border-top: 1.5px solid var(--ink2); margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs"></div>
+<p class="what" id="what"></p>
+<div class="stage"><div class="phone" id="phone"></div></div>
+
+<script>
+var CHEV = '<svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CHEVR = CHEV.replace('M15 4 L7 12 L15 20', 'M9 4 L17 12 L9 20');
+var ART = '<div class="art"><svg viewBox="0 96 390 640" preserveAspectRatio="xMidYMid meet">' +
+  '<text class="big" x="22" y="272" font-size="222">PR</text>' +
+  '<g transform="translate(176 408)"><circle cx="9" cy="13" r="134" fill="rgba(22,21,20,.16)"/>' +
+  '<g transform="rotate(-34)"><path d="M104 -14 L156 -18 L186 -38 Q200 -2 186 34 L156 16 L104 16Z" fill="#DB3A10"/><path d="M180 -24 Q188 -2 180 20" fill="none" stroke="#161514" stroke-width="5" stroke-linecap="round"/></g>' +
+  '<circle r="132" fill="#DB3A10"/><circle r="113" fill="none" stroke="#B92D0A" stroke-width="3"/><circle r="98" fill="#FF4A1C"/>' +
+  '<g fill="none" stroke="#DB3A10" stroke-width="5.5" stroke-linecap="round"><path d="M17 5 L67 21"/><path d="M5 17 L14 52"/><path d="M-13 12 L-55 50"/><path d="M-17 -6 L-54 -20"/><path d="M-4 -18 L-15 -70"/><path d="M13 -13 L37 -37"/></g>' +
+  '<ellipse cx="-40" cy="-56" rx="30" ry="9" fill="#FF8A66" transform="rotate(-14 -40 -56)"/></g>' +
+  '<text class="big" x="368" y="724" font-size="222" text-anchor="end">UT</text></svg></div>';
+var BAND = '<div class="band"><span class="sq"></span><b>Enregistrer</b></div>';
+var PICK = '<p class="hint">Appuie et tiens.</p><div class="pick"><button class="arr" aria-label="Prout précédent">' + CHEV + '</button>' +
+  '<div class="nm"><b>Le réveil des voisins</b><span>6491 pts · Zoe</span></div><button class="arr" aria-label="Prout suivant">' + CHEVR + '</button></div>';
+var LANG = '<div class="row sep"><span>Langue</span><span class="chips"><i class="on">Français</i><i>English</i><i>Español</i></span></div>';
+var EXPLOITS = '<div class="pg" id="sub" hidden><div class="top"><button class="back" data-close>‹ Retour</button></div>' +
+  '<div class="list"><span class="xl">Ton titre</span><div class="xt">Pétomane amateur</div><div class="bar"><i></i></div><div class="grey"></div>' + LANG + '</div>' +
+  '<div class="band"><b>Mes médailles</b></div></div>';
+
+var VIEWS = {
+  now: { tab: 'Aujourd’hui', what: 'L’accueil actuel, pour comparer.', html:
+    '<div class="col"><div class="top"><button class="lang0">FR</button><h1>Prout Box</h1><button class="medal0">Exploits 9<i class="dot"></i></button></div>' + ART +
+    '<p class="hint">Appuie et tiens.</p><div class="pick0"><button>‹</button><div class="nm"><b>49 LE RÉVEIL DES VOISINS</b><span>6491 pts · Zoe</span>' +
+    '<span class="acts"><button>Partager</button><button>Supprimer</button></span></div><button>›</button></div>' +
+    '<div class="menu0"><button>Mini-jeux</button><button>Top prouts</button><button>Mes prouts</button></div></div>' + BAND },
+  a: { tab: 'A · Trois boutons', what: 'Trois vrais boutons, de grosses flèches, le nom du prout en grand. Partager et Supprimer passent dans « Mes prouts ». La langue passe en bas d’Exploits (touche Exploits pour voir).', html:
+    '<div class="col"><div class="top"><h1>Prout Box</h1><button class="pill" data-open>Exploits<b>9</b><i class="dot"></i></button></div>' + ART + PICK +
+    '<div class="menuA"><button>Mini-jeux</button><button>Top prouts</button><button>Mes prouts</button></div></div>' + BAND + EXPLOITS },
+  b: { tab: 'B · Bandeau noir', what: 'Tout ce qui se touche pour changer d’écran est dans le noir, au-dessus d’Enregistrer. La partie crème ne garde que le coussin et le choix du prout. Langue en bas d’Exploits.', html:
+    '<div class="col"><div class="top"><h1>Prout Box</h1><button class="pill" data-open>Exploits<b>9</b><i class="dot"></i></button></div>' + ART + PICK + '</div>' +
+    '<div class="blk"><div class="menuB"><button>Mini-jeux</button><button>Top prouts</button><button>Mes prouts</button></div>' + BAND + '</div>' + EXPLOITS },
+  c: { tab: 'C · Un bouton Menu', what: 'L’accueil ne garde que le coussin, le choix du prout et Enregistrer. Tout le reste est derrière « Menu » (touche-le pour voir), langue comprise.', html:
+    '<div class="col"><div class="top"><h1>Prout Box</h1><button class="pill" data-open>Menu<i class="dot"></i></button></div>' + ART + PICK + '<div style="height:18px;flex-shrink:0"></div></div>' + BAND +
+    '<div class="pg" id="sub" hidden><div class="top"><h1>Prout Box</h1><button class="pill" data-close>Fermer</button></div><div class="list">' +
+    '<button class="it"><b>Mini-jeux</b><span>2 groupes</span></button><button class="it"><b>Top prouts</b><span>France</span></button>' +
+    '<button class="it"><b>Mes prouts</b><span>4</span></button><button class="it"><b>Exploits</b><span>9 médailles<i class="dot"></i></span></button>' +
+    '<div style="flex:1"></div>' + LANG.replace(' sep', '') + '</div>' + BAND + '</div>' }
+};
+
+var phone = document.getElementById('phone'), tabs = document.getElementById('tabs'), cur = 'now';
+function show(k) {
+  cur = k; phone.innerHTML = VIEWS[k].html; document.getElementById('what').textContent = VIEWS[k].what;
+  [].forEach.call(tabs.children, function (b) { b.className = b.dataset.k === k ? 'on' : ''; });
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+}
+Object.keys(VIEWS).forEach(function (k) {
+  var b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = VIEWS[k].tab;
+  b.addEventListener('click', function () { show(k); }); tabs.appendChild(b);
+});
+phone.addEventListener('click', function (e) {
+  var s = document.getElementById('sub'); if (!s) return;
+  if (e.target.closest('[data-open]')) s.hidden = false;
+  else if (e.target.closest('[data-close]')) s.hidden = true;
+});
+function fit() {
+  var st = document.querySelector('.stage'), z = Math.min(1, (st.clientHeight - 24) / 844, (st.clientWidth - 30) / 390);
+  phone.style.transform = 'scale(' + z + ')'; phone.style.marginTop = '10px';
+}
+addEventListener('resize', fit);
+var h = location.hash.slice(1); show(VIEWS[h] ? h : 'now'); fit();
+</script>
+</body>
+</html>

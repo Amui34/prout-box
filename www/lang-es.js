@@ -158,7 +158,6 @@
   "CE NOM EST REFUSÉ, CHOISIS-EN UN AUTRE": "ESE NOMBRE NO VALE, ELIGE OTRO",
   "CHACUN ENREGISTRE SON PROUT SUR LE THÈME, LE GROUPE NOTE.": "CADA UNO GRABA SU PEDO SOBRE EL TEMA, EL GRUPO PUNTÚA.",
   "Change de boîte": "Cambia de caja",
-  "Changer de langue": "Cambiar de idioma",
   "CHARGEMENT…": "CARGANDO…",
   "CHAT NOIR": "GATO NEGRO",
   "CHEF DE BANDE": "JEFE DE LA BANDA",
@@ -442,12 +441,10 @@
   "SUPPRIMER": "ELIMINAR",
   "Sûr ?": "¿Seguro?",
   "SÛR ? RETOUCHE": "¿SEGURO? OTRA VEZ",
-  "Sûr ? Touche encore": "¿Seguro? Toca otra vez",
   "TA NOTE : {0}/5": "TU NOTA: {0}/5",
   "TA NOTE : {0}/5 · CHANGE-LA ?": "TU NOTA: {0}/5 · ¿LA CAMBIAS?",
   "TA VIDÉO EST PRÊTE !": "¡TU VÍDEO ESTÁ LISTO!",
   "TES GROUPES · TOUCHE POUR JOUER": "TUS GRUPOS · TOCA PARA JUGAR",
-  "TES PROUTS SUR CE TÉLÉPHONE": "TUS PEDOS EN ESTE TELÉFONO",
   "THÈME : {0}": "TEMA: {0}",
   "TITRE DE L'ÉTÉ.": "CANCIÓN DEL VERANO.",
   "TOI : {0} TROUVÉS": "TÚ: {0} ACERTADOS",
@@ -487,5 +484,11 @@
   "Valider": "Aceptar",
   "VIDÉO ENREGISTRÉE DANS TES TÉLÉCHARGEMENTS": "VÍDEO GUARDADO EN TUS DESCARGAS",
   "VILLE INTROUVABLE, LE PAYS SUFFIT": "CIUDAD NO ENCONTRADA: BASTA EL PAÍS",
-  "Y'a du bounce, manque le drop.": "Tiene bounce, falta el drop."
+  "Y'a du bounce, manque le drop.": "Tiene bounce, falta el drop.",
+  "{0} médaille": "{0} medalla",
+  "{0} médailles": "{0} medallas",
+  "Fermer": "Cerrar",
+  "Langue": "Idioma",
+  "Menu": "Menú",
+  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "ESCUCHA, COMPARTE O ELIMINA TUS PEDOS"
 };
