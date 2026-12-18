@@ -1,5 +1,5 @@
 # Croissance : Prout Box
-Dernière mise à jour : 18/12/2026
+Dernière mise à jour : 19/12/2026
 
 Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le site public (proutbox.com).
 
@@ -24,6 +24,7 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 - [ ] [GROW-01] Grille de lancement Instagram (9 posts). Hypothèse : un profil qui explique tout convertit les visiteurs des Reels. Indicateur : clics sur le lien de la bio et téléchargements. Bilan : deux semaines après la publication.
 - [ ] [GROW-02] Trois Reels (`appuie`, `especes`, `jury`), un tous les deux jours après la grille. Indicateur : vues et partages par vidéo.
 - [ ] [GROW-03] Relever les téléchargements et la rétention dans App Store Connect chaque semaine.
+- [ ] [GROW-04] App Android sur Google Play (demande de Noa du 19/12/2026). Hypothèse : dans un groupe de potes il y a toujours des Android ; être sur Google Play apporte la recherche et les notes. La version web reste ouverte (pas de téléchargement obligatoire), avec un bandeau « Installe l'app » sur Android. Étapes : (1) Noa : numéro D-U-N-S de SAS NOMAD, puis compte développeur Google Play (25 $, une fois) ; (2) Claude : enveloppe Android (Capacitor), autorisations micro et mouvement, demande de note, icône et écran de lancement ; (3) essai sur un vrai téléphone Android ; (4) fiche Google Play (textes, captures, confidentialité) ; (5) test fermé si Google l'exige, puis sortie. Indicateur : installations Android et part des joueurs Android dans les groupes. Bilan : un mois après la sortie.
 
 ## Calendrier de contenu (2 semaines)
 | Date | Plateforme | Accroche | Script / visuel | Statut |
@@ -40,3 +41,6 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 - [ ] Créer le compte Instagram avec contact@proutbox.com (nom, bio et photo dans `marketing/instagram/textes.md`), activer la double authentification.
 - [ ] Publier les neuf posts dans l'ordre `publier-1` à `publier-9`.
 - [ ] Donner les téléchargements de la semaine (App Store Connect › Apps › Prout Box › Analytics).
+- [ ] Dire « soumets » pour envoyer la 1.5 (boîte à musique) à Apple.
+- [ ] Google Play : demander le numéro D-U-N-S de SAS NOMAD (gratuit, sert aussi à passer le compte Apple au nom de la société), puis créer le compte développeur Google Play au nom de la société avec contact@proutbox.com (25 $).
+- [ ] Google Play : donner l'accord pour installer Android Studio sur le Mac, et prévoir un téléphone Android pour l'essai final.
