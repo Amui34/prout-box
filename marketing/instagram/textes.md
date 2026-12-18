@@ -19,6 +19,109 @@ Enregistre le tien, un jury le note, tes potes devinent qui a pété.
 Gratuit sur iPhone ⬇️
 ```
 
+## La grille de lancement : neuf posts qui forment une seule image (18/12/2026)
+
+Fabriquée par `node marketing/instagram/grille.mjs`. Aperçu du profil : `apercu-grille.jpg`. Les neuf images sont dans `grille/`, au format 3:4 (1080 × 1440), celui des vignettes du profil.
+
+Le principe : le coussin géant est au centre et déborde sur les posts voisins. Chaque post explique une chose de l'app (numérotée de 1 à 9 en haut à droite), et les neuf ensemble forment l'affiche.
+
+**Ordre de publication : `publier-1.png`, puis `publier-2.png`… jusqu'à `publier-9.png`.** Instagram met le dernier post publié en haut à gauche : on commence donc par la case en bas à droite. Publier les neuf à la suite, sans rien publier d'autre entre deux.
+
+À vérifier au premier envoi : dans l'écran de recadrage, garder le format d'origine (bouton de format en bas à gauche, 3:4). Si Instagram coupe en 4:5, le coussin ne se raccordera plus d'un post à l'autre : s'arrêter et me le dire, je referai les images au bon format.
+
+### `publier-1.png` (case 9 : gratuit sur iPhone)
+
+```
+Gratuit. Sans compte. Sans pub. 💨
+En français, en anglais et en espagnol.
+Le lien est dans la bio.
+
+#proutbox #partygame #jeuentreamis #soiree
+```
+
+### `publier-2.png` (case 8 : 39 médailles)
+
+```
+39 médailles à décrocher, dont 12 mystères.
+Chaque nouveau titre débloque une couleur de coussin et un prout bonus.
+Objectif : Légende du slip.
+
+#proutbox #partygame #jeuentreamis
+```
+
+### `publier-3.png` (case 7 : Top prouts)
+
+```
+Publie ton prout dans le classement de ton pays, ou du monde entier.
+Tout le monde l'écoute et le note de 1 à 5.
+Ta mamie est peut-être déjà première.
+
+#proutbox #classement #jeuentreamis
+```
+
+### `publier-4.png` (case 6 : Qui a pété ?)
+
+```
+Qui a pété ? 👀
+Crée un groupe, partage son code à 6 lettres, écoutez les prouts et désignez le coupable. Une seule tentative par prout.
+Trois mini-jeux entre potes : Qui a pété ?, Le prout du jour et L'imitateur.
+
+#proutbox #quiapete #jeuentreamis #soiree
+```
+
+### `publier-5.png` (case 5 : le coussin)
+
+```
+Le coussin.
+Appuie et tiens : ça prout tant que tu appuies. 💨
+
+#proutbox #coussinpeteur
+```
+
+### `publier-6.png` (case 4 : Quel prout es-tu ?)
+
+```
+Quel prout es-tu ?
+La Mitraillette, le Serpent sournois, le Coup de canon, la Souris timide ou la Mobylette.
+Dis-le en commentaire et tague le coupable. (Prout Box te le dit de toute façon dès que tu enregistres.)
+
+#proutbox #quelproutestu #potes #humour
+```
+
+### `publier-7.png` (case 3 : le jury)
+
+```
+Trois juges, un score sur 10 000. 🎤
+Mamie Josette note la puissance, le Pr. Von Pfft la durée et les rafales, DJ Flatule le groove.
+Ils ne te rateront pas.
+
+#proutbox #jury #partygame
+```
+
+### `publier-8.png` (case 2 : enregistre le tien)
+
+```
+Un bouton, six secondes, tu donnes tout.
+Ensuite tu gardes ou tu jettes, et tu lui donnes le nom que tu veux.
+
+#proutbox #partygame #humour
+```
+
+### `publier-9.png` (case 1 : Appuie. Ça prout.) : le post qui restera en haut à gauche
+
+```
+Prout Box est là. 💨
+
+Le jeu de soirée où tout le monde est suspect :
+→ tu enregistres ton prout
+→ un jury impitoyable le note sur 10 000
+→ tes potes doivent deviner qui a pété
+
+Les neuf posts racontent tout, dans l'ordre. Gratuit sur iPhone, sans compte et sans pub. Lien en bio.
+
+#proutbox #partygame #jeuentreamis #soiree #humour #blague #coussinpeteur #quiapete
+```
+
 ## Les trois premiers posts
 
 Trois images au même gabarit (1080 × 1350, portrait 4:5), une couleur chacune : crème, orange, vert. Aperçu des trois : `apercu-3-posts.jpg`.
