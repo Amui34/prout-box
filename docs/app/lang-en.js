@@ -324,7 +324,7 @@
   "Mini-jeux entre potes": "Mini-games with friends",
   "MIROIR": "MIRROR",
   "MITRAILLEUR": "MACHINE GUNNER",
-  "Mode démo : 4 prouts arrivent…": "Demo mode: 4 toots incoming…",
+  "Mode démo : 5 prouts arrivent…": "Demo mode: 5 toots incoming…",
   "Mon Dieu, les voisins !": "Good heavens, the neighbours!",
   "MONDIAL": "WORLDWIDE",
   "Monophasique. Décevant.": "Single-phase. Disappointing.",

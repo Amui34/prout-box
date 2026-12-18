@@ -1862,8 +1862,8 @@ body.playing { background: var(--cream); }
     return oc.startRendering().then(wavBlob);
   }
   function seedDemo() {
-    var demo = [['NOA', 'rafale', 'LE FEU D’ARTIFICE'], ['ZOE', 'trompette', 'LE RÉVEIL DES VOISINS'], ['LEO', 'discret', 'NI VU NI CONNU'], ['MAX', 'mouille', 'SPÉCIAL CASSOULET']];
-    note(T('Mode démo : 4 prouts arrivent…'));
+    var demo = [['NOA', 'rafale', 'LE FEU D’ARTIFICE'], ['ZOE', 'trompette', 'LE RÉVEIL DES VOISINS'], ['LEO', 'discret', 'NI VU NI CONNU'], ['MAX', 'mouille', 'SPÉCIAL CASSOULET'], ['LEA', 'coussin', 'LE CHEF-D’ŒUVRE']]; // cinq : de quoi débloquer la boîte à musique
+    note(T('Mode démo : 5 prouts arrivent…'));
     Promise.all(demo.map(function (d, i) {
       return renderPreset(d[1]).then(function (blob) {
         return analyzeBlob(blob, true).then(function (st) {

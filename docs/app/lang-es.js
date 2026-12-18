@@ -324,7 +324,7 @@
   "Mini-jeux entre potes": "Minijuegos entre amigos",
   "MIROIR": "CAPICÚA",
   "MITRAILLEUR": "AMETRALLADOR",
-  "Mode démo : 4 prouts arrivent…": "Modo demo: llegan 4 pedos…",
+  "Mode démo : 5 prouts arrivent…": "Modo demo: llegan 5 pedos…",
   "Mon Dieu, les voisins !": "¡Dios mío, los vecinos!",
   "MONDIAL": "MUNDIAL",
   "Monophasique. Décevant.": "Monofásico. Decepcionante.",

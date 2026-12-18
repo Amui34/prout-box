@@ -33,11 +33,9 @@ LE COUSSIN
 Et pour s'échauffer : appuie sur le coussin péteur et tiens, ou retourne ton téléphone. Ça prout tant que tu appuies. Six prouts classiques synthétisés en direct.
 
 En français, en anglais et en espagnol. Aucun compte, aucune pub, 100 % gratuit. Bon prout !`,
-  whatsNew: `• Accueil plus clair : un seul bouton « Menu » pour les mini-jeux, le Top prouts, tes prouts, tes exploits et la langue.
-• Donne à ton prout le nom que tu veux : touche le nom proposé et écris le tien.
-• Partager et supprimer se trouvent maintenant dans « Mes prouts ».
-• Publier est plus simple : la ville n'est ajoutée que si tu le demandes, et le clavier ne cache plus les boutons.
-• Corrections d'affichage sur les petits écrans.`
+  whatsNew: `• Nouveau : la boîte à musique. Huit pads, un prout par pad : touche-les pour jouer ta musique. Pour chaque pad, choisis un de tes prouts ou enregistres-en un. Elle se débloque quand tu as gardé 5 prouts.
+• Mini-jeux plus lisibles : tes groupes sont en haut, bien visibles.
+• Petites corrections.`
 };
 
 const en = {
@@ -66,11 +64,9 @@ THE CUSHION
 And to warm up: press the whoopee cushion and hold, or flip your phone. It toots for as long as you press. Six classic toots synthesized live.
 
 In English, French and Spanish. No account, no ads, 100% free. Happy tooting!`,
-  whatsNew: `• A cleaner home screen: a single Menu button for the mini-games, the Top toots, your toots, your feats and the language.
-• Name your toot whatever you like: tap the suggested name and type your own.
-• Share and Delete now live in "My toots".
-• Publishing is simpler: your city is only added if you ask for it, and the keyboard no longer hides the buttons.
-• Display fixes on small screens.`
+  whatsNew: `• New: the music box. Eight pads, one toot per pad: tap them to play your music. For each pad, pick one of your toots or record a new one. It unlocks once you have kept 5 toots.
+• Easier to read mini-games: your groups now sit at the top.
+• Small fixes.`
 };
 
 const es = {
@@ -99,11 +95,9 @@ EL COJÍN
 Y para calentar: pulsa el cojín de broma y mantén, o dale la vuelta al teléfono. Suena mientras pulsas. Seis pedos clásicos sintetizados en directo.
 
 En español, inglés y francés. Sin cuenta, sin publicidad, 100 % gratis. ¡Buen provecho!`,
-  whatsNew: `• Una pantalla de inicio más clara: un solo botón «Menú» para los minijuegos, el Top pedos, tus pedos, tus hazañas y el idioma.
-• Ponle a tu pedo el nombre que quieras: toca el nombre propuesto y escribe el tuyo.
-• Compartir y eliminar están ahora en «Mis pedos».
-• Publicar es más fácil: la ciudad solo se añade si lo pides, y el teclado ya no tapa los botones.
-• Correcciones de visualización en pantallas pequeñas.`
+  whatsNew: `• Nuevo: la caja de música. Ocho pads, un pedo en cada uno: tócalos para hacer tu música. Para cada pad, elige uno de tus pedos o graba uno nuevo. Se desbloquea cuando has guardado 5 pedos.
+• Minijuegos más claros: tus grupos están arriba, bien visibles.
+• Pequeñas correcciones.`
 };
 
 // Langues de la fiche. en-US sert aussi aux boutiques anglophones sans traduction propre ; es-MX couvre l'Amérique latine.
@@ -112,8 +106,8 @@ export const LISTING = { 'fr-FR': fr, 'en-US': en, 'es-ES': es, 'es-MX': es };
 // Notes pour l'équipe de vérification (champ « Remarques », en anglais).
 export const REVIEW_NOTES = `Prout Box is a party game built around user recordings. A three-judge comic jury scores each recording; friends play "Who tooted?" in private groups (6-letter code); there are daily and imitation challenges, missions, 39 medals and titles; and a world ranking by country.
 
-What is new in 1.4.1: a cleaner main screen and small fixes on top of the 1.4 redesign. The main screen now shows the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind a single "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish). Share and Delete for a recording moved to "My toots" (tap a recording to see them). On the verdict screen after a recording, the suggested name of the recording is now an editable field: the player can type their own name (2 to 24 characters), which is checked against the server-side blocklist before it is kept. The city is only added to a publication when the player taps "Add my city". After a successful publication or a good score, the app may show the standard system rating prompt (SKStoreReviewController), at most once every 60 days.
+What is new in 1.5: a new solo mini-game, the music box (Menu > Mini-games > Music box). It shows eight coloured pads; tapping a pad plays its sound, and the "change" link on a pad lets the player pick one of their sounds or record a new one (same recording flow and same jury as the rest of the app; nothing is published from there). The music box is locked until the player has kept 5 recordings; the demo described below creates 5 sample recordings and therefore unlocks it. The Mini-games screen was also reordered: the player's groups come first, as dark cards. The main screen is unchanged since 1.4.1: the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind the "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish).
 
 User-generated content safeguards (unchanged): player names, recording names and group names go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
 
-Demo without an account or a microphone: on the main screen, tap the small title "PROUT BOX" at the top left five times, about one tap per second. Four sample recordings are generated and the verdict screen opens. Then tap "Menu" at the top right and open TOP PROUTS / TOP TOOTS and MINI-JEUX / MINI-GAMES (the three group games: Who tooted?, Toot of the day, The copycat). No login is required anywhere in the app.`;
+Demo without an account or a microphone: on the main screen, tap the small title "PROUT BOX" at the top left five times, about one tap per second. Five sample recordings are generated and the verdict screen opens. Then tap "Menu" at the top right and open TOP PROUTS / TOP TOOTS and MINI-JEUX / MINI-GAMES (the three group games: Who tooted?, Toot of the day, The copycat). No login is required anywhere in the app.`;
