@@ -386,9 +386,11 @@ body.playing { background: var(--cream); }
 .ls #shareCanvas { max-height: 50vh; width: auto !important; max-width: 100%; margin-top: 14px; align-self: center; border: 1.5px solid var(--ink2); box-shadow: none; }
 
 /* groupes et mini-jeux */
-.ls .gcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 14px 0 12px; margin: 0; border: 0; border-bottom: 1.5px solid var(--ink2); max-width: none; color: var(--ink2); }
-.ls .gcard b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--ink2); margin: 0 0 4px; }
-.ls .gcard small { font: 500 9px/1.5 var(--lab); letter-spacing: 1.6px; text-transform: uppercase; opacity: .8; }
+.ls .gcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 15px 16px 13px; margin: 8px 0 0; border: 0; border-radius: 16px; background: var(--ink2); max-width: none; color: var(--cream); text-align: left; }
+.ls .gcard b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--cream); margin: 0 0 5px; }
+.ls .gcard small { font: 500 9px/1.5 var(--lab); letter-spacing: 1.6px; text-transform: uppercase; opacity: .75; }
+.ls .gcard .ar { font: 400 30px/1 var(--xb); color: var(--or); }
+.ls .gcard .badge { display: inline-block; margin-top: 9px; }
 .ls .gcard .badge, .ls .game .go { font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; background: var(--or); color: var(--ink2); padding: 4px 7px 3px; border-radius: 2px; }
 .ls .ghub { max-width: 460px; }
 .screen.ls > p.gsub { font: 400 34px/.95 var(--xb); letter-spacing: 0; text-transform: uppercase; color: var(--ink2); margin: 10px auto 6px !important; }
@@ -2039,9 +2041,10 @@ body.playing { background: var(--cream); }
     if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
     closeScreens(); openScreen('groupsScreen');
     $('glist').innerHTML = ''; $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
-    ghead($('glist'), T('EN SOLO')); $('glist').appendChild(musicCard());
+    var solo = function () { ghead($('glist'), T('EN SOLO')); $('glist').appendChild(musicCard()); };
+    solo(); // visible tout de suite, et même si le serveur ne répond pas
     rpc('my_groups', { p_device: device }).then(function (rows) {
-      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0;
+      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0; $('glist').innerHTML = '';
       if (rows.length) ghead($('glist'), T('TES GROUPES · TOUCHE POUR JOUER'));
       rows.forEach(function (g) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
@@ -2049,10 +2052,12 @@ body.playing { background: var(--cream); }
         nm.textContent = g.name.toUpperCase();
         sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
         left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
-        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); b.appendChild(bd); }
+        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); left.appendChild(bd); } // sous le nom, pour ne pas le serrer
+        var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar);
         b.addEventListener('click', function () { openGroup(g); });
         $('glist').appendChild(b);
       });
+      solo();
       // ce qu'on fait dans un groupe : toujours visible, même sans groupe
       ghead($('glist'), rows.length ? T('🎮 DANS CHAQUE GROUPE') : T('🎮 3 MINI-JEUX T’ATTENDENT'));
       $('glist').appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')));
@@ -2083,7 +2088,7 @@ body.playing { background: var(--cream); }
   function savePads() { try { localStorage.setItem('proutbox.pads', JSON.stringify(pads)); } catch (e) {} }
   function padPlay(c) { if (recording || !unlockAudio()) return; if (c.kind === 'rec') playRecording(c.rec).catch(function () {}); else playPreset(c.id); }
   function musicCard() {
-    if (musicOpen()) return gameCard('', T('BOÎTE À MUSIQUE'), T('HUIT PADS, UN PROUT PAR PAD : JOUE TA MUSIQUE'), musicSeen() ? '' : T('NOUVEAU'), false, openMusic);
+    if (musicOpen()) return gameCard('', T('BOÎTE À MUSIQUE'), T('HUIT PADS, UN PROUT PAR PAD'), musicSeen() ? '' : T('NOUVEAU'), false, openMusic);
     return gameCard('', T('BOÎTE À MUSIQUE'), T('GARDE {0} PROUTS POUR LA DÉBLOQUER', MUSIC_AT), T('VERROUILLÉ') + ' · ' + musicCount() + ' / ' + MUSIC_AT, true);
   }
   function paintPads() {
