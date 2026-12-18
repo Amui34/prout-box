@@ -41,6 +41,6 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 - [ ] Créer le compte Instagram avec contact@proutbox.com (nom, bio et photo dans `marketing/instagram/textes.md`), activer la double authentification.
 - [ ] Publier les neuf posts dans l'ordre `publier-1` à `publier-9`.
 - [ ] Donner les téléchargements de la semaine (App Store Connect › Apps › Prout Box › Analytics).
-- [ ] Dire « soumets » pour envoyer la 1.5 (boîte à musique) à Apple.
+- [x] Dire « soumets » pour envoyer la 1.5 (boîte à musique) à Apple : soumise le 19/12/2026, avec une capture de la boîte à musique.
 - [ ] Google Play : demander le numéro D-U-N-S de SAS NOMAD (gratuit, sert aussi à passer le compte Apple au nom de la société), puis créer le compte développeur Google Play au nom de la société avec contact@proutbox.com (25 $).
 - [ ] Google Play : donner l'accord pour installer Android Studio sur le Mac, et prévoir un téléphone Android pour l'essai final.

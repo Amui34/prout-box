@@ -17,7 +17,8 @@ const TITLES = {
     '3-missions': { title: ['39 MÉDAILLES', 'À DÉCROCHER'], sub: 'Des titres, des coussins et des prouts à débloquer' },
     '4-top':      { title: ['LE CLASSEMENT', 'MONDIAL'],    sub: 'Par pays, noté de 1 à 5 par tout le monde' },
     '5-defis':    { title: ['QUI A', 'PÉTÉ ?'],             sub: 'Écoute le prout, devine le coupable' },
-    '6-boite':    { title: ['APPUIE,', 'ÇA PROUT !'],       sub: 'Et pour s’échauffer : le coussin péteur' }
+    '6-boite':    { title: ['APPUIE,', 'ÇA PROUT !'],       sub: 'Et pour s’échauffer : le coussin péteur' },
+    '7-musique':  { title: ['LA BOÎTE', 'À MUSIQUE'],       sub: 'Huit pads, un prout par pad : joue ta musique' }
   },
   en: {
     '1-groupes':  { title: ['3 MINI-GAMES', 'WITH FRIENDS'], sub: 'A private group with a 6-letter code' },
@@ -25,7 +26,8 @@ const TITLES = {
     '3-missions': { title: ['39 MEDALS', 'TO EARN'],          sub: 'Titles, cushions and toots to unlock' },
     '4-top':      { title: ['THE WORLD', 'RANKING'],          sub: 'By country, rated from 1 to 5 by everyone' },
     '5-defis':    { title: ['WHO', 'TOOTED?'],               sub: 'Listen to the toot, guess the culprit' },
-    '6-boite':    { title: ['PRESS IT,', 'IT TOOTS!'],        sub: 'And to warm up: the whoopee cushion' }
+    '6-boite':    { title: ['PRESS IT,', 'IT TOOTS!'],        sub: 'And to warm up: the whoopee cushion' },
+    '7-musique':  { title: ['THE MUSIC', 'BOX'],              sub: 'Eight pads, one toot each: play your tune' }
   },
   es: {
     '1-groupes':  { title: ['3 MINIJUEGOS', 'ENTRE AMIGOS'], sub: 'Un grupo privado con un código de 6 letras' },
@@ -33,7 +35,8 @@ const TITLES = {
     '3-missions': { title: ['39 MEDALLAS', 'POR GANAR'],      sub: 'Títulos, cojines y pedos por desbloquear' },
     '4-top':      { title: ['CLASIFICACIÓN', 'MUNDIAL'],      sub: 'Por país, puntuada del 1 al 5 por todos' },
     '5-defis':    { title: ['¿QUIÉN', 'HA SIDO?'],           sub: 'Escucha el pedo, adivina al culpable' },
-    '6-boite':    { title: ['PÚLSALO', 'Y SUENA'],            sub: 'Y para calentar: el cojín de broma' }
+    '6-boite':    { title: ['PÚLSALO', 'Y SUENA'],            sub: 'Y para calentar: el cojín de broma' },
+    '7-musique':  { title: ['LA CAJA', 'DE MÚSICA'],          sub: 'Ocho pads, un pedo en cada uno: toca tu música' }
   }
 };
 // Usage : node appstore/render-sharp.mjs <langue> [langue des captures]   (ex. « es en » : titres espagnols sur captures anglaises)
