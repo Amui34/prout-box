@@ -386,9 +386,11 @@ body.playing { background: var(--cream); }
 .ls #shareCanvas { max-height: 50vh; width: auto !important; max-width: 100%; margin-top: 14px; align-self: center; border: 1.5px solid var(--ink2); box-shadow: none; }
 
 /* groupes et mini-jeux */
-.ls .gcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 14px 0 12px; margin: 0; border: 0; border-bottom: 1.5px solid var(--ink2); max-width: none; color: var(--ink2); }
-.ls .gcard b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--ink2); margin: 0 0 4px; }
-.ls .gcard small { font: 500 9px/1.5 var(--lab); letter-spacing: 1.6px; text-transform: uppercase; opacity: .8; }
+.ls .gcard { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 15px 16px 13px; margin: 8px 0 0; border: 0; border-radius: 16px; background: var(--ink2); max-width: none; color: var(--cream); text-align: left; }
+.ls .gcard b { font: 400 30px/.95 var(--xb); text-transform: uppercase; color: var(--cream); margin: 0 0 5px; }
+.ls .gcard small { font: 500 9px/1.5 var(--lab); letter-spacing: 1.6px; text-transform: uppercase; opacity: .75; }
+.ls .gcard .ar { font: 400 30px/1 var(--xb); color: var(--or); }
+.ls .gcard .badge { display: inline-block; margin-top: 9px; }
 .ls .gcard .badge, .ls .game .go { font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; background: var(--or); color: var(--ink2); padding: 4px 7px 3px; border-radius: 2px; }
 .ls .ghub { max-width: 460px; }
 .screen.ls > p.gsub { font: 400 34px/.95 var(--xb); letter-spacing: 0; text-transform: uppercase; color: var(--ink2); margin: 10px auto 6px !important; }
@@ -406,6 +408,17 @@ body.playing { background: var(--cream); }
 .ls .gduo .game b { font-size: 22px; }
 .ls .gduo .game .ar { display: block; }
 .ls .game.teaser { border-bottom-style: dashed; }
+/* la boîte à musique : huit pads de couleur qui remplissent l'écran */
+.screen.ls#musicScreen h2 { font-size: min(11.2vw, 52px); white-space: nowrap; }
+.ls .pads { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+.ls .pad { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; min-height: 0; min-width: 0; padding: 12px 13px 11px; border-radius: 16px; background: var(--c); color: var(--ink2); cursor: pointer; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .08s, filter .08s; }
+.ls .pad.hit { transform: scale(.95); filter: brightness(1.14); }
+.ls .pad.dark { color: var(--cream); }
+.ls .pad.empty { background: none; border: 1.5px dashed var(--ink2); }
+.ls .pad .n { font: 500 11px/1 var(--lab); letter-spacing: 2px; }
+.ls .pad b { font: 400 24px/.98 var(--xb); text-transform: uppercase; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-top: 3px; }
+.ls .pad .chg { position: absolute; top: 0; right: 0; padding: 13px 13px 17px 20px; font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-height: 620px) { .ls .pad b { font-size: 20px; } .ls .pads { gap: 8px; margin-top: 10px; } }
 .ls .guess { align-items: stretch; text-align: left; gap: 12px; max-width: 460px; }
 .ls .defi { border: 0; border-bottom: 1.5px solid var(--ink2); padding: 12px 0; margin: 0; text-align: left; max-width: 460px; background: none; box-shadow: none; }
 .ls .defi h3 { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); margin: 0 0 6px; }
@@ -548,7 +561,7 @@ body.playing { background: var(--cream); }
 <div class="screen ls" id="menuScreen" hidden role="dialog" aria-label="Menu">
   <div class="mtop"><span>Prout Box</span><button class="v-pill" id="menuClose" type="button">Fermer</button></div>
   <div class="mlist" id="menuList">
-    <button id="groupsBtn" type="button"><b>Mini-jeux</b></button>
+    <button id="groupsBtn" type="button"><b>Mini-jeux</b><i id="menuGames"></i></button>
     <button id="boardBtn" type="button"><b>Top prouts</b></button>
     <button id="mineBtn" type="button"><b>Mes prouts</b><i id="menuMine"></i></button>
     <button id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour"><b>Exploits</b><i id="medalCount"></i></button>
@@ -647,6 +660,23 @@ body.playing { background: var(--cream); }
     <button class="pxbtn" id="gCreateBtn" type="button">Créer</button>
     <button class="pxbtn" id="gJoinBtn" type="button">Rejoindre</button>
     <button class="pxbtn dim" id="groupsClose" type="button" hidden>Retour</button>
+  </div>
+</div>
+
+<!-- La boîte à musique : huit pads, un prout par pad. Rangée dans les mini-jeux, verrouillée tant qu'on n'a pas gardé trois prouts. -->
+<div class="screen ls" id="musicScreen" hidden role="dialog" aria-label="Boîte à musique">
+  <h2>BOÎTE À MUSIQUE</h2>
+  <p>TOUCHE UN PAD : ÇA PROUT</p>
+  <div class="pads" id="pads"></div>
+</div>
+<!-- Le prout d'un pad : on le choisit dans la liste, ou on enregistre le sien -->
+<div class="screen ls" id="padScreen" hidden role="dialog" aria-label="Le prout du pad">
+  <h2 id="padTitle"></h2>
+  <p>CHOISIS SON PROUT, OU ENREGISTRE LE TIEN</p>
+  <div id="padList" style="flex:1;min-height:0;overflow-y:auto;margin-top:10px"></div>
+  <div class="row">
+    <button class="pxbtn" id="padRec" type="button">Enregistrer</button>
+    <button class="pxbtn dim" id="padDone" type="button">Terminé</button>
   </div>
 </div>
 
@@ -1032,6 +1062,7 @@ body.playing { background: var(--cream); }
   $('recStop').addEventListener('click', function () { stopRec(); });
   function startRec() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      if (recContext && recContext.kind === 'pad') recContext = null;
       note(T('Micro indisponible sur ce navigateur')); return;
     }
     // iOS (WKWebView) : la session audio « playback » (astuce mode silencieux) interdit la capture →
@@ -1061,6 +1092,7 @@ body.playing { background: var(--cream); }
       stopT = setTimeout(stopRec, 6000);
     }).catch(function (err) {
       setAudioSession('playback');
+      if (recContext && recContext.kind === 'pad') recContext = null;
       note(err && err.name === 'NotAllowedError' ? T('Accès au micro refusé (Réglages › Prout Box › Micro)') : T('Micro indisponible ({0})', (err && err.name) || T('erreur')));
     });
   }
@@ -1242,13 +1274,15 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen'].forEach(function (id) { $(id).hidden = true; }); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
     pubScreen: function () { $('pubLater').click(); },
     countryScreen: function () { $('countryClose').click(); },
     groupsScreen: function () { closeScreens(); },
+    musicScreen: function () { openGroups(); },
+    padScreen: function () { openMusic(); },
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
     medalsScreen: function () { if (xTab !== 'home') { xTab = 'home'; renderExploits(); } else closeScreens(); },
@@ -1262,6 +1296,7 @@ body.playing { background: var(--cream); }
   // Le menu : ouvert par « Menu » sur l'accueil. Une rubrique touchée le referme avant d'ouvrir son écran (le retour ramène à l'accueil).
   function openMenu() {
     $('menuMine').textContent = mine.length ? mine.length : '';
+    $('groupsBtn').classList.toggle('todo', musicOpen() && !musicSeen()); // point orange : la boîte à musique vient de se débloquer
     openScreen('menuScreen'); blip(660, .06);
   }
   $('menuBtn').addEventListener('click', openMenu);
@@ -1404,13 +1439,17 @@ body.playing { background: var(--cream); }
     if (recContext && recContext.kind === 'daily') { recContext = null; X.daily = today(); X.dailyCount = (X.dailyCount || 0) + 1; }
     exploitRecording(r);
     index = list().length - 1; show(); // recalculé ici : un nouveau titre ajoute un prout bonus dans la liste, avant les enregistrements
+    if (recContext && recContext.kind === 'pad') { // enregistré pour un pad de la boîte à musique : il va dessus, et on y retourne
+      var pk = recContext.pad; recContext = null; if (!pads) loadPads(); pads[pk] = 'rec:' + r.id; savePads(); note(''); openMusic();
+      playRecording(r).catch(function () {}); return;
+    }
     if (r.stats && r.stats.recale) { recContext = null; note(withMedal(T('Gardé sur ce téléphone, mais le jury ne publie pas les voix !'))); can.classList.add('flipped'); fire().then(flipBackLater); return; }
     if (recContext) { var rc = recContext; recContext = null; publishToGroup(r, rc); return; }
     if (online()) { openPublish(r); return; }
     note(T('Enregistré ! Écrase le coussin pour l’entendre'));
     can.classList.add('flipped'); fire().then(flipBackLater);
   }
-  $('scoreTrash').addEventListener('click', function () { var was = pending; pending = null; recContext = null; closeScreens(); if (was) note(T('Prout jeté')); });
+  $('scoreTrash').addEventListener('click', function () { var was = pending, rc = recContext; pending = null; recContext = null; closeScreens(); if (rc && rc.kind === 'pad') { openMusic(); return; } if (was) note(T('Prout jeté')); });
 
   // ================= online: Supabase (see supabase/schema.sql) =================
   // No account: a secret device id (uuid in localStorage) is the token for publishing, voting, reporting, deleting.
@@ -2002,8 +2041,10 @@ body.playing { background: var(--cream); }
     if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
     closeScreens(); openScreen('groupsScreen');
     $('glist').innerHTML = ''; $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
+    var solo = function () { ghead($('glist'), T('EN SOLO')); $('glist').appendChild(musicCard()); };
+    solo(); // visible tout de suite, et même si le serveur ne répond pas
     rpc('my_groups', { p_device: device }).then(function (rows) {
-      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0;
+      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0; $('glist').innerHTML = '';
       if (rows.length) ghead($('glist'), T('TES GROUPES · TOUCHE POUR JOUER'));
       rows.forEach(function (g) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
@@ -2011,10 +2052,12 @@ body.playing { background: var(--cream); }
         nm.textContent = g.name.toUpperCase();
         sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
         left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
-        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); b.appendChild(bd); }
+        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); left.appendChild(bd); } // sous le nom, pour ne pas le serrer
+        var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar);
         b.addEventListener('click', function () { openGroup(g); });
         $('glist').appendChild(b);
       });
+      solo();
       // ce qu'on fait dans un groupe : toujours visible, même sans groupe
       ghead($('glist'), rows.length ? T('🎮 DANS CHAQUE GROUPE') : T('🎮 3 MINI-JEUX T’ATTENDENT'));
       $('glist').appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')));
@@ -2023,6 +2066,77 @@ body.playing { background: var(--cream); }
     }).catch(function (e) { $('gStatus').textContent = friendly(e); });
     blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
   }
+  // ================= la boîte à musique : huit pads, un prout par pad =================
+  // Rangée dans les mini-jeux : visible, mais verrouillée tant qu'on n'a pas gardé MUSIC_AT prouts. Toucher un pad joue son
+  // prout (classique ou enregistré) ; « changer » ouvre le choix : la liste des prouts, ou « Enregistrer » (le prout gardé va
+  // dans MES PROUTS et sur le pad). Les pads sont gardés dans localStorage `proutbox.pads` ('preset:<id>' | 'rec:<id>' | null).
+  var MUSIC_AT = 5, PADC = ['#FF4A1C', '#F6C21F', '#9BDB5A', '#4AA8FF', '#B79CFF', '#FF6FA8', '#161514', '#FFFFFF'];
+  var pads = null, padEdit = -1;
+  function musicCount() { return Math.max(X.count || 0, mine.length); }
+  function musicOpen() { return musicCount() >= MUSIC_AT; }
+  function musicSeen() { try { return !!localStorage.getItem('proutbox.music'); } catch (e) { return true; } }
+  function padKey(c) { return c.kind + ':' + c.id; }
+  function padName(c) { return c.kind === 'preset' ? T(c.name) : c.name; }
+  function padSound(k) { var key = pads[k]; if (!key) return null; var l = list(); for (var i = 0; i < l.length; i++) if (padKey(l[i]) === key) return l[i]; return null; }
+  function loadPads() {
+    try { pads = JSON.parse(localStorage.getItem('proutbox.pads') || 'null'); } catch (e) { pads = null; }
+    if (!pads || pads.length !== 8) { // au départ : les six classiques, puis ses deux meilleurs prouts
+      var best = mine.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      pads = SOUNDS.slice(0, 6).map(function (x) { return 'preset:' + x.id; }).concat([0, 1].map(function (i) { return best[i] ? 'rec:' + best[i].id : null; }));
+    }
+  }
+  function savePads() { try { localStorage.setItem('proutbox.pads', JSON.stringify(pads)); } catch (e) {} }
+  function padPlay(c) { if (recording || !unlockAudio()) return; if (c.kind === 'rec') playRecording(c.rec).catch(function () {}); else playPreset(c.id); }
+  function musicCard() {
+    if (musicOpen()) return gameCard('', T('BOÎTE À MUSIQUE'), T('HUIT PADS, UN PROUT PAR PAD'), musicSeen() ? '' : T('NOUVEAU'), false, openMusic);
+    return gameCard('', T('BOÎTE À MUSIQUE'), T('GARDE {0} PROUTS POUR LA DÉBLOQUER', MUSIC_AT), T('VERROUILLÉ') + ' · ' + musicCount() + ' / ' + MUSIC_AT, true);
+  }
+  function paintPads() {
+    var box = $('pads'); box.innerHTML = '';
+    pads.forEach(function (key, k) {
+      var c = padSound(k), b = document.createElement('div'), n = document.createElement('span'), nm = document.createElement('b');
+      b.className = 'pad' + (c ? '' : ' empty') + (c && k === 6 ? ' dark' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0; b.style.setProperty('--c', PADC[k]);
+      n.className = 'n'; n.textContent = k + 1; nm.textContent = c ? padName(c) : T('Choisir un prout'); b.appendChild(n); b.appendChild(nm);
+      b.setAttribute('aria-label', T('PAD {0}', k + 1) + ' : ' + nm.textContent);
+      if (c) { var ch = document.createElement('span'); ch.className = 'chg'; ch.textContent = T('changer'); ch.setAttribute('role', 'button'); ch.setAttribute('aria-label', T('Changer le prout du pad {0}', k + 1)); b.appendChild(ch); }
+      var edit = function (e) { return !c || !!(e.target.closest && e.target.closest('.chg')); };
+      // le son part dès que le doigt touche ; « changer » (ou un pad vide) attend la fin du toucher, pour ne pas toucher l'écran suivant
+      b.addEventListener('pointerdown', function (e) {
+        if (edit(e)) return; e.preventDefault(); padPlay(c);
+        b.classList.add('hit'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('hit'); }, 140);
+        try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+      });
+      b.addEventListener('click', function (e) { if (edit(e)) openPad(k); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (c) padPlay(c); else openPad(k); } });
+      box.appendChild(b);
+    });
+  }
+  function openMusic() {
+    if (!musicOpen()) return; if (!pads) loadPads();
+    closeScreens(); openScreen('musicScreen'); paintPads();
+    try { localStorage.setItem('proutbox.music', '1'); } catch (e) {}
+    // les prouts enregistrés sont décodés d'avance, pour partir sans délai au premier toucher
+    if (unlockAudio() && ctx) pads.forEach(function (key, k) { var c = padSound(k); if (c && c.kind === 'rec' && !c.rec.buffer) decodeBlob(c.rec.blob).then(function (buf) { c.rec.buffer = buf; }).catch(function () {}); });
+  }
+  function openPad(k) {
+    padEdit = k; closeScreens(); openScreen('padScreen');
+    $('padTitle').textContent = T('PAD {0}', k + 1);
+    var box = $('padList'); box.innerHTML = '';
+    var mark = function () { var g = document.createElement('span'); g.className = 'go'; g.textContent = T('SUR CE PAD'); return g; };
+    list().forEach(function (c) {
+      var b = document.createElement('button'), mid = document.createElement('span'), t = document.createElement('b'), sm = document.createElement('small');
+      b.type = 'button'; b.className = 'game'; t.textContent = padName(c); sm.textContent = c.kind === 'preset' ? T('Classique') : Math.round(c.rec.score || 0) + ' PTS' + (c.rec.name ? ' · ' + c.rec.name : '');
+      mid.appendChild(t); mid.appendChild(sm); if (padKey(c) === pads[k]) mid.appendChild(mark()); b.appendChild(mid);
+      b.addEventListener('click', function () { // on l'écoute, et il est sur le pad
+        pads[k] = padKey(c); savePads(); padPlay(c);
+        Array.prototype.forEach.call(box.querySelectorAll('.go'), function (x) { x.remove(); }); mid.appendChild(mark());
+      });
+      box.appendChild(b);
+    });
+  }
+  $('padDone').addEventListener('click', function () { blip(440, .06); openMusic(); });
+  $('padRec').addEventListener('click', function () { recContext = { kind: 'pad', pad: padEdit }; closeScreens(); if (!recording) startRec(); });
+
   var gformMode = 'create';
   function openGform(mode) {
     gformMode = mode;
