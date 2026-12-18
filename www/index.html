@@ -2070,7 +2070,7 @@ body.playing { background: var(--cream); }
   // Rangée dans les mini-jeux : visible, mais verrouillée tant qu'on n'a pas gardé MUSIC_AT prouts. Toucher un pad joue son
   // prout (classique ou enregistré) ; « changer » ouvre le choix : la liste des prouts, ou « Enregistrer » (le prout gardé va
   // dans MES PROUTS et sur le pad). Les pads sont gardés dans localStorage `proutbox.pads` ('preset:<id>' | 'rec:<id>' | null).
-  var MUSIC_AT = 3, PADC = ['#FF4A1C', '#F6C21F', '#9BDB5A', '#4AA8FF', '#B79CFF', '#FF6FA8', '#161514', '#FFFFFF'];
+  var MUSIC_AT = 5, PADC = ['#FF4A1C', '#F6C21F', '#9BDB5A', '#4AA8FF', '#B79CFF', '#FF6FA8', '#161514', '#FFFFFF'];
   var pads = null, padEdit = -1;
   function musicCount() { return Math.max(X.count || 0, mine.length); }
   function musicOpen() { return musicCount() >= MUSIC_AT; }
