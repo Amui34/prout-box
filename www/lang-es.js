@@ -491,5 +491,22 @@
   "Fermer": "Cerrar",
   "Langue": "Idioma",
   "Menu": "Menú",
-  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "ESCUCHA, COMPARTE O ELIMINA TUS PEDOS"
+  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "ESCUCHA, COMPARTE O ELIMINA TUS PEDOS",
+  "BOÎTE À MUSIQUE": "CAJA DE MÚSICA",
+  "TOUCHE UN PAD : ÇA PROUT": "TOCA UN PAD Y SUENA",
+  "CHOISIS SON PROUT, OU ENREGISTRE LE TIEN": "ELIGE SU PEDO O GRABA EL TUYO",
+  "Terminé": "Listo",
+  "NOUVEAU": "NUEVO",
+  "EN SOLO": "EN SOLITARIO",
+  "HUIT PADS, UN PROUT PAR PAD : JOUE TA MUSIQUE": "OCHO PADS, UN PEDO EN CADA UNO: TOCA TU MÚSICA",
+  "GARDE {0} PROUTS POUR LA DÉBLOQUER": "GUARDA {0} PEDOS PARA DESBLOQUEARLA",
+  "VERROUILLÉ": "BLOQUEADA",
+  "Choisir un prout": "Elige un pedo",
+  "PAD {0}": "PAD {0}",
+  "changer": "cambiar",
+  "Changer le prout du pad {0}": "Cambiar el pedo del pad {0}",
+  "Classique": "Clásico",
+  "SUR CE PAD": "EN ESTE PAD",
+  "Boîte à musique": "Caja de música",
+  "Le prout du pad": "El pedo del pad"
 };

@@ -491,5 +491,22 @@
   "Fermer": "Close",
   "Langue": "Language",
   "Menu": "Menu",
-  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "PLAY, SHARE OR DELETE YOUR TOOTS"
+  "ÉCOUTE, PARTAGE OU SUPPRIME TES PROUTS": "PLAY, SHARE OR DELETE YOUR TOOTS",
+  "BOÎTE À MUSIQUE": "MUSIC BOX",
+  "TOUCHE UN PAD : ÇA PROUT": "TAP A PAD: IT TOOTS",
+  "CHOISIS SON PROUT, OU ENREGISTRE LE TIEN": "PICK ITS TOOT, OR RECORD YOUR OWN",
+  "Terminé": "Done",
+  "NOUVEAU": "NEW",
+  "EN SOLO": "ON YOUR OWN",
+  "HUIT PADS, UN PROUT PAR PAD : JOUE TA MUSIQUE": "EIGHT PADS, ONE TOOT EACH: PLAY YOUR MUSIC",
+  "GARDE {0} PROUTS POUR LA DÉBLOQUER": "KEEP {0} TOOTS TO UNLOCK IT",
+  "VERROUILLÉ": "LOCKED",
+  "Choisir un prout": "Pick a toot",
+  "PAD {0}": "PAD {0}",
+  "changer": "change",
+  "Changer le prout du pad {0}": "Change the toot on pad {0}",
+  "Classique": "Classic",
+  "SUR CE PAD": "ON THIS PAD",
+  "Boîte à musique": "Music box",
+  "Le prout du pad": "The pad’s toot"
 };
