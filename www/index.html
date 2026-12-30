@@ -498,8 +498,8 @@ body.playing { background: var(--cream); }
 .ls .ghub.list { display: block; overflow-y: auto; padding-top: 16px; }
 .ls .car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ls .car::-webkit-scrollbar { display: none; }
-.ls .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2px; box-sizing: border-box; }
-.ls .slide .huge { font-size: min(23vw, 104px); }
+.ls .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2px; box-sizing: border-box; min-width: 0; }
+.ls .slide .huge { font-size: min(23vw, 104px); max-width: 100%; } /* avec min-width: 0 sur .slide : sans eux un mot trop long élargit l'écran du jeu au lieu de déborder, et fitWord() ne voit rien */
 .ls .slide p, .ls .gq p { font: 400 16px/1.3 var(--txt); letter-spacing: 0; text-transform: none; text-align: center; margin-top: 14px; }
 .ls .pgd { display: flex; gap: 10px; justify-content: center; margin-top: 30px; }
 .ls .pgd i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink2); cursor: pointer; }
@@ -2324,12 +2324,13 @@ body.playing { background: var(--cream); }
     $('gCode').textContent = T('Inviter');
     closeScreens(); openScreen('groupScreen'); loadGroup();
   }
-  // Inviter : un seul message, sans choix (demande de Noa du 30/12/2026) : qui invite, le nom du groupe, le lien pour télécharger
-  // l'appli (App Store, et la version web pour qui n'a pas d'iPhone) et le code. Il part par la feuille de partage du téléphone
-  // (Messages, WhatsApp, Mail, AirDrop…) ; sans feuille de partage (ordinateur), il est copié.
-  var APP_LINK = 'https://apps.apple.com/app/id6827309393', WEB_LINK = 'https://proutbox.com/app/';
+  // Inviter : un seul message, sans choix (demande de Noa du 30/12/2026) : qui invite, le nom du groupe, le code, et UN lien, à la
+  // fin du message pour que Messages, WhatsApp… affichent l'image de Prout Box à côté. Ce lien (docs/i/) envoie un iPhone sur
+  // l'App Store et tout le reste sur la version web. Le message part par la feuille de partage du téléphone (Messages, WhatsApp,
+  // Instagram, Mail, AirDrop…) ; sans feuille de partage (ordinateur), il est copié.
+  var INVITE_LINK = 'https://proutbox.com/i/';
   function inviteText(g) {
-    return T('{0} t’invite dans le groupe « {1} » sur Prout Box. Télécharge l’appli : {2} (sans iPhone : {3}) puis rejoins le groupe avec le code {4}', g.pseudo || '', g.name, APP_LINK, WEB_LINK, g.code).trim();
+    return T('Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}', g.pseudo || '', g.name, g.code, INVITE_LINK).trim();
   }
   function sendInvite(g, say) {
     if (!g) return;
@@ -2400,6 +2401,7 @@ body.playing { background: var(--cream); }
     });
     car.addEventListener('scroll', function () { var k = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); if (k !== hubIdx && k >= 0 && k < hubGames.length) { hubIdx = k; mark(); } });
     box.appendChild(car); box.appendChild(dots); mark();
+    Array.prototype.forEach.call(car.querySelectorAll('.huge'), fitWord); // « L’IMITATEUR » en un seul mot sortait de l'écran : le titre rétrécit jusqu'à tenir
     setTimeout(function () { car.scrollLeft = hubIdx * car.clientWidth; }, 0);
   }
   // --- la bande : le code, la galerie, le flair, les membres, envoyer un prout, quitter ---

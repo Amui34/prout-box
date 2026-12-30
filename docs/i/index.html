@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#EFEBE1">
+<title>Prout Box</title>
+<meta name="description" content="Tu es invité sur Prout Box, le party game des prouts : enregistre le tien et devine qui a pété.">
+<meta property="og:title" content="Prout Box : le party game des prouts">
+<meta property="og:description" content="Tu es invité. Enregistre ton prout, tes potes devinent qui a pété. Gratuit.">
+<meta property="og:image" content="https://proutbox.com/og.png">
+<meta property="og:url" content="https://proutbox.com/i/">
+<meta name="robots" content="noindex">
+<meta name="apple-itunes-app" content="app-id=6827309393">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../site.css">
+<!-- Lien des invitations de groupe (envoyé par l'app) : un iPhone part sur l'App Store, tout le reste sur la version web.
+     Les messageries lisent les balises ci-dessus pour afficher l'image de Prout Box à côté du message. -->
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  location.replace(ios ? 'https://apps.apple.com/app/id6827309393' : 'https://proutbox.com/app/');
+})();
+</script>
+</head>
+<body>
+<main class="wrap" style="padding:48px 0;text-align:center">
+  <p class="lab">Prout Box</p>
+  <h1>Tu es invité</h1>
+  <p><a class="store" href="https://apps.apple.com/app/id6827309393"><b>Télécharger</b><span class="lab">Gratuit sur l’App Store</span></a></p>
+  <p><a href="https://proutbox.com/app/">Pas d’iPhone ? Joue dans ton navigateur</a></p>
+</main>
+</body>
+</html>
