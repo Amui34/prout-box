@@ -2,7 +2,6 @@
    Register: "toot" is the playful, childish word, like "prout" in French. Retro screens are in CAPITALS, keep lines short. */
 (window.PROUTBOX_I18N = window.PROUTBOX_I18N || {}).en = {
   // --- refonte « affiche » (accueil, enregistrement, verdict, publication) ---
-  "Jouer": "Play",
   "Inviter": "Invite",
   "Quitter le groupe": "Leave the group",
   "LA BANDE": "THE GANG",
@@ -112,8 +111,6 @@
   "🌞 LE PROUT DU JOUR": "🌞 TOOT OF THE DAY",
   "🎧 LA GALERIE": "🎧 THE GALLERY",
   "🎭 L’IMITATEUR": "🎭 THE COPYCAT",
-  "🎮 3 MINI-JEUX T’ATTENDENT": "🎮 3 MINI-GAMES ARE WAITING",
-  "🎮 DANS CHAQUE GROUPE": "🎮 IN EVERY GROUP",
   "🎲 AUTRES IDÉES": "🎲 MORE IDEAS",
   "👃 LE FLAIR": "👃 BEST NOSES",
   "📍 {0} · TOUCHE POUR RETIRER": "📍 {0} · TAP TO REMOVE",
@@ -443,7 +440,6 @@
   "TA NOTE : {0}/5": "YOUR RATING: {0}/5",
   "TA NOTE : {0}/5 · CHANGE-LA ?": "YOUR RATING: {0}/5 · CHANGE IT?",
   "TA VIDÉO EST PRÊTE !": "YOUR VIDEO IS READY!",
-  "TES GROUPES · TOUCHE POUR JOUER": "YOUR GROUPS · TAP TO PLAY",
   "THÈME : {0}": "THEME: {0}",
   "TITRE DE L'ÉTÉ.": "SONG OF THE SUMMER.",
   "TOI : {0} TROUVÉS": "YOU: {0} FOUND",
@@ -545,5 +541,8 @@
   "Rappel activé · arrêter": "Reminder on · turn off",
   "Me le rappeler chaque jour": "Remind me every day",
   "AUTORISE LES NOTIFICATIONS DE PROUT BOX DANS LES RÉGLAGES": "ALLOW PROUT BOX NOTIFICATIONS IN SETTINGS",
-  "Défi du jour : {0}. À toi de jouer !": "Dare of the day: {0}. Your turn!"
+  "Défi du jour : {0}. À toi de jouer !": "Dare of the day: {0}. Your turn!",
+  "ENTRE POTES": "WITH FRIENDS",
+  "TES GROUPES": "YOUR GROUPS",
+  "DANS QUEL GROUPE ?": "IN WHICH GROUP?"
 };

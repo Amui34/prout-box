@@ -2,7 +2,6 @@
    Registro: español neutro, tuteo. « pedo » es la palabra familiar, como « prout » en francés. Pantallas retro en MAYÚSCULAS, líneas cortas. */
 (window.PROUTBOX_I18N = window.PROUTBOX_I18N || {}).es = {
   // --- refonte « affiche » (accueil, enregistrement, verdict, publication) ---
-  "Jouer": "Jugar",
   "Inviter": "Invitar",
   "Quitter le groupe": "Salir del grupo",
   "LA BANDE": "LA PANDILLA",
@@ -112,8 +111,6 @@
   "🌞 LE PROUT DU JOUR": "🌞 EL PEDO DEL DÍA",
   "🎧 LA GALERIE": "🎧 LA GALERÍA",
   "🎭 L’IMITATEUR": "🎭 EL IMITADOR",
-  "🎮 3 MINI-JEUX T’ATTENDENT": "🎮 3 MINIJUEGOS TE ESPERAN",
-  "🎮 DANS CHAQUE GROUPE": "🎮 EN CADA GRUPO",
   "🎲 AUTRES IDÉES": "🎲 MÁS IDEAS",
   "👃 LE FLAIR": "👃 EL OLFATO",
   "📍 {0} · TOUCHE POUR RETIRER": "📍 {0} · TOCA PARA QUITAR",
@@ -443,7 +440,6 @@
   "TA NOTE : {0}/5": "TU NOTA: {0}/5",
   "TA NOTE : {0}/5 · CHANGE-LA ?": "TU NOTA: {0}/5 · ¿LA CAMBIAS?",
   "TA VIDÉO EST PRÊTE !": "¡TU VÍDEO ESTÁ LISTO!",
-  "TES GROUPES · TOUCHE POUR JOUER": "TUS GRUPOS · TOCA PARA JUGAR",
   "THÈME : {0}": "TEMA: {0}",
   "TITRE DE L'ÉTÉ.": "CANCIÓN DEL VERANO.",
   "TOI : {0} TROUVÉS": "TÚ: {0} ACERTADOS",
@@ -545,5 +541,8 @@
   "Rappel activé · arrêter": "Recordatorio activado · quitar",
   "Me le rappeler chaque jour": "Recordármelo cada día",
   "AUTORISE LES NOTIFICATIONS DE PROUT BOX DANS LES RÉGLAGES": "PERMITE LAS NOTIFICACIONES DE PROUT BOX EN AJUSTES",
-  "Défi du jour : {0}. À toi de jouer !": "Reto del día: {0}. ¡Te toca!"
+  "Défi du jour : {0}. À toi de jouer !": "Reto del día: {0}. ¡Te toca!",
+  "ENTRE POTES": "ENTRE COLEGAS",
+  "TES GROUPES": "TUS GRUPOS",
+  "DANS QUEL GROUPE ?": "¿EN QUÉ GRUPO?"
 };

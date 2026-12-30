@@ -396,7 +396,6 @@ body.playing { background: var(--cream); }
 .ls .row { margin: auto -22px 0; padding: 18px 26px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink2); color: var(--cream); display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 16px; flex-shrink: 0; }
 .ls .row.nob { display: none; }
 .ls .row.alone #gCode { order: -1; font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); text-decoration: none; }
-.ls .row.alone #gPlay { font: 400 14px/1.3 var(--txt); text-transform: none; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
 .ls .pxbtn { font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); background: none; border: 0; box-shadow: none; padding: 0; text-shadow: none; transform: none; }
 .ls .pxbtn:active { transform: none; box-shadow: none; }
 .ls .pxbtn.dim { font: 400 14px/1.3 var(--txt); text-transform: none; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; border: 0; }
@@ -511,14 +510,14 @@ body.playing { background: var(--cream); }
 .screen.ls .gname { align-self: center; width: auto !important; margin: 10px auto 0 !important; padding: 8px 0; background: none; border: 0; color: var(--ink2); cursor: pointer; }
 .ls .ghub { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .ls .ghub.list { display: block; overflow-y: auto; padding-top: 16px; }
-.ls .car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.ls .car::-webkit-scrollbar { display: none; }
-.ls .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2px; box-sizing: border-box; min-width: 0; }
-.ls .slide .huge { font-size: min(23vw, 104px); max-width: 100%; } /* avec min-width: 0 sur .slide : sans eux un mot trop long élargit l'écran du jeu au lieu de déborder, et fitWord() ne voit rien */
-.ls .slide p, .ls .gq p { font: 400 16px/1.3 var(--txt); letter-spacing: 0; text-transform: none; text-align: center; margin-top: 14px; }
-.ls .pgd { display: flex; gap: 10px; justify-content: center; margin-top: 30px; }
-.ls .pgd i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink2); cursor: pointer; }
-.ls .pgd i.on { background: var(--or); border-color: var(--or); }
+.ls .hgame { grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; width: 100%; max-width: none; padding: 22px 0 20px; border-radius: 0; cursor: pointer; }
+.ls .hgame:first-child { border-top: 1.5px solid var(--ink2); }
+.ls .hgame > span:first-child { min-width: 0; }
+.ls .hgame b { display: block; font: 400 min(13.5vw, 56px)/.9 var(--xb); white-space: nowrap; margin: 0; }
+.ls .hgame small { display: block; font: 400 15px/1.3 var(--txt); letter-spacing: 0; text-transform: none; margin-top: 9px; opacity: .8; }
+.ls .hgame .ar { font: 400 34px/1 var(--xb); color: var(--or); }
+@media (max-height: 620px) { .ls .hgame { padding: 13px 0 12px; } .ls .hgame b { font-size: min(11.5vw, 42px); } .ls .hgame small { margin-top: 6px; font-size: 14px; } }
+.ls .gq p { font: 400 16px/1.3 var(--txt); letter-spacing: 0; text-transform: none; text-align: center; margin-top: 14px; }
 .ls .guess { flex: 1; min-height: 0; justify-content: center; }
 .ls .gq { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ls .gq .huge { font-size: min(14.5vw, 64px); margin-top: 18px; max-width: 100%; text-wrap: balance; } /* plus de nowrap : « ¿QUIÉN HA SIDO? » sortait de l'écran des deux côtés, il passe sur deux lignes */
@@ -717,7 +716,7 @@ body.playing { background: var(--cream); }
 <!-- Retro screen 5: my groups -->
 <div class="screen ls" id="groupsScreen" hidden role="dialog" aria-label="Mini-jeux entre potes">
   <h2>MINI-JEUX</h2>
-  <p>À JOUER AVEC TES POTES, EN GROUPE PRIVÉ</p>
+  <p id="groupsSub">À JOUER AVEC TES POTES, EN GROUPE PRIVÉ</p>
   <div id="glist" style="width:100%;max-width:360px;flex:1;min-height:0;overflow-y:auto;margin-top:14px"></div>
   <p class="blink" id="gEmpty" hidden>CRÉE UN GROUPE OU REJOINS-EN UN POUR JOUER !</p>
   <p class="status" id="gStatus"></p>
@@ -793,7 +792,6 @@ body.playing { background: var(--cream); }
   <p class="blink" id="gBoardEmpty" hidden></p>
   <p class="status" id="gBoardStatus"></p>
   <div class="row" id="gRow">
-    <button class="pxbtn" id="gPlay" type="button">Jouer</button>
     <div class="gnames" id="gNames" hidden></div>
     <button class="pxbtn dim" id="gCode" type="button">Inviter</button>
     <button class="pxbtn dim" id="gLeave" type="button" hidden>Quitter le groupe</button>
@@ -1368,7 +1366,7 @@ body.playing { background: var(--cream); }
     pubScreen: function () { $('pubLater').click(); },
     nudgeScreen: function () { $('nudgeLater').click(); },
     countryScreen: function () { $('countryClose').click(); },
-    groupsScreen: function () { closeScreens(); },
+    groupsScreen: function () { if (gPick) { gPick = null; blip(440, .06); paintGroups(); } else closeScreens(); },
     musicScreen: function () { openGroups(); },
     padScreen: function () { openMusic(); },
     songScreen: function () { var sv = songSaved; song = null; if (sv) openSongs(); else openMusic(); },
@@ -2262,32 +2260,45 @@ body.playing { background: var(--cream); }
   function gStatus(t) { $('gBoardStatus').textContent = t || ''; }
   function presetName(id) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].id === id) return T(SOUNDS[i].name).toUpperCase(); return (id || '').toUpperCase(); }
 
+  // MINI-JEUX (refait le 30/12/2026, demande de Noa : « on clique sur Qui a pété, puis on choisit le groupe ») : les trois jeux
+  // d'abord, cliquables ; avec un seul groupe on entre tout de suite dans le jeu, avec plusieurs le même écran demande
+  // « DANS QUEL GROUPE ? » (gPick). Puis ses groupes (cartes noires : toucher = entrer dans le groupe), puis le solo.
+  function games() { return [['guess', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')], ['jour', T('LE PROUT DU JOUR'), T('UN THÈME PAR JOUR, LE GROUPE NOTE')], ['imit', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')]]; }
+  var myGroups = [], gPick = null, gFrom = null;
+  function groupCard(g) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
+    var left = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small');
+    nm.textContent = g.name.toUpperCase();
+    sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
+    left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
+    if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); left.appendChild(bd); } // sous le nom, pour ne pas le serrer
+    var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar);
+    b.addEventListener('click', function () { openGroup(g, gPick && gPick[0]); });
+    return b;
+  }
+  function pickGame(gm) {
+    if (!myGroups.length) { $('gStatus').textContent = T('CRÉE UN GROUPE OU REJOINS-EN UN POUR JOUER !'); $('gEmpty').hidden = true; blip(300, .1); return; }
+    if (myGroups.length === 1) { openGroup(myGroups[0], gm[0]); return; }
+    gPick = gm; blip(760, .05); paintGroups();
+  }
+  function paintGroups() {
+    var box = $('glist'), h = $('groupsScreen').querySelector('h2'); box.innerHTML = '';
+    h.textContent = gPick ? gPick[1] : T('MINI-JEUX'); fitWord(h); // « MINI-GAMES » passait sur deux lignes, « MINIJUEGOS » touchait le bord
+    $('groupsSub').textContent = gPick ? T('DANS QUEL GROUPE ?') : T('À JOUER AVEC TES POTES, EN GROUPE PRIVÉ');
+    if (gPick) { myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); return; }
+    ghead(box, T('ENTRE POTES'));
+    games().forEach(function (gm) { box.appendChild(gameCard('', gm[1], gm[2], '', false, function () { pickGame(gm); })); });
+    if (myGroups.length) { ghead(box, T('TES GROUPES')); myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); }
+    ghead(box, T('EN SOLO')); box.appendChild(musicCard());
+  }
   function openGroups() {
     if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
-    closeScreens(); openScreen('groupsScreen'); fitWord($('groupsScreen').querySelector('h2')); // « MINI-GAMES » passait sur deux lignes, « MINIJUEGOS » touchait le bord
-    $('glist').innerHTML = ''; $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
-    var solo = function () { ghead($('glist'), T('EN SOLO')); $('glist').appendChild(musicCard()); };
-    solo(); // visible tout de suite, et même si le serveur ne répond pas
+    closeScreens(); openScreen('groupsScreen'); gPick = null; gFrom = null;
+    $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
+    paintGroups(); // visible tout de suite (avec les groupes déjà connus), et même si le serveur ne répond pas
     rpc('my_groups', { p_device: device }).then(function (rows) {
-      rows = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = rows.length > 0; $('glist').innerHTML = '';
-      if (rows.length) ghead($('glist'), T('TES GROUPES · TOUCHE POUR JOUER'));
-      rows.forEach(function (g) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
-        var left = document.createElement('div'), nm = document.createElement('b'), sm = document.createElement('small');
-        nm.textContent = g.name.toUpperCase();
-        sm.textContent = P(g.members, '{0} MEMBRE', '{0} MEMBRES') + ' · ' + P(g.prouts, '{0} PROUT', '{0} PROUTS') + T(' · TOI : {0}', g.pseudo.toUpperCase());
-        left.appendChild(nm); left.appendChild(sm); b.appendChild(left);
-        if (g.to_guess > 0) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = T('{0} À DEVINER', g.to_guess); left.appendChild(bd); } // sous le nom, pour ne pas le serrer
-        var ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true'); b.appendChild(ar);
-        b.addEventListener('click', function () { openGroup(g); });
-        $('glist').appendChild(b);
-      });
-      solo();
-      // ce qu'on fait dans un groupe : toujours visible, même sans groupe
-      ghead($('glist'), rows.length ? T('🎮 DANS CHAQUE GROUPE') : T('🎮 3 MINI-JEUX T’ATTENDENT'));
-      $('glist').appendChild(gameCard('🕵️', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')));
-      $('glist').appendChild(gameCard('🌞', T('LE PROUT DU JOUR'), T('UN THÈME PAR JOUR, LE GROUPE NOTE')));
-      $('glist').appendChild(gameCard('🎭', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')));
+      myGroups = rows || []; $('gStatus').textContent = ''; $('gEmpty').hidden = myGroups.length > 0;
+      if (!gPick) paintGroups();
     }).catch(function (e) { $('gStatus').textContent = friendly(e); });
     blip(660, .08); setTimeout(function () { blip(990, .12); }, 90);
   }
@@ -2562,8 +2573,8 @@ body.playing { background: var(--cream); }
     var call = gformMode === 'create' ? rpc('create_group', { p_device: device, p_name: a, p_pseudo: p }) : rpc('join_group', { p_device: device, p_code: a.toUpperCase(), p_pseudo: p });
     call.then(function (rows) { jingle(); if (gformMode === 'create' && !X.created) exploit({ created: true }); if (gformMode === 'create') openInvite(rows[0]); else openGroup(rows[0]); }).catch(function (e) { $('gformOk').disabled = false; $('gformStatus').textContent = friendly(e); });
   });
-  function openGroup(g) {
-    curGroup = g; gTab = 'hub';
+  function openGroup(g, view) { // view : on arrive par un jeu choisi dans MINI-JEUX, le retour y ramène
+    curGroup = g; gTab = view || 'hub'; gFrom = view || null;
     if (!X.group) exploit({ group: true });
     $('gTitle').textContent = g.name.toUpperCase() + ' ›';
     $('gCode').textContent = T('Inviter');
@@ -2595,13 +2606,12 @@ body.playing { background: var(--cream); }
   $('gCode').addEventListener('click', function () { sendInvite(curGroup, function (t) { gStatus(t, true); }); });
   function goView(v) { gTab = v; blip(760, .05); loadGroup(); }
   $('gTitle').addEventListener('click', function () { if (gTab !== 'band') goView('band'); });
-  $('gPlay').addEventListener('click', function () { if (hubGames[hubIdx]) goView(hubGames[hubIdx].v); });
-  function groupBack() { if (gTab === 'gallery' || gTab === 'scores') { gTab = 'band'; loadGroup(); } else if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
+  function groupBack() { if (gFrom && gTab === gFrom) { openGroups(); return; } if (gTab === 'gallery' || gTab === 'scores') { gTab = 'band'; loadGroup(); } else if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
   // shows the containers of the current view, emptied
   function showView() {
     var hub = gTab === 'hub', band = gTab === 'band', guess = gTab === 'guess', defi = gTab === 'jour' || gTab === 'imit';
     $('gHub').hidden = !(hub || band); $('gHub').classList.toggle('list', band);
-    $('gPlay').hidden = !hub; $('gCode').hidden = !(hub || band); $('gLeave').hidden = !band;
+    $('gCode').hidden = !(hub || band); $('gLeave').hidden = !band;
     $('gRow').classList.remove('alone');
     $('gNames').hidden = !guess; $('gNames').innerHTML = '';
     $('gRow').classList.toggle('nob', !(hub || band || guess));
@@ -2621,12 +2631,13 @@ body.playing { background: var(--cream); }
       else if (gTab === 'jour') renderJour(); else if (gTab === 'imit') renderImit(); else renderScores();
     }).catch(function (e) { if (seq === gSeq) gStatus(friendly(e)); });
   }
-  // --- hub : un mini-jeu par écran (on glisse), un bouton « Jouer » ; la galerie, le flair et les membres sont dans « la bande » ---
-  var hubIdx = 0, hubGames = [];
+  // --- hub : les trois mini-jeux l'un sous l'autre, on touche celui qu'on veut (30/12/2026 : avant, un jeu par écran à faire
+  // glisser et un bouton « Jouer ») ; le bandeau ne garde qu'« Inviter » ; la galerie, le flair et les membres sont dans « la bande » ---
+  var hubGames = [];
   function renderHub() {
     var box = $('gHub');
     var others = gMembers.length - 1;
-    $('gRow').classList.toggle('alone', others < 1); // seul dans le groupe : « Inviter » passe en gros, « Jouer » en petit
+    $('gRow').classList.add('alone'); // « Inviter » en gros dans le bandeau
     var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
     var theme = themeOfDay();
     var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
@@ -2637,17 +2648,16 @@ body.playing { background: var(--cream); }
       { v: 'jour', t: T('LE PROUT DU JOUR'), s: T('Thème imposé : {0}.', T(theme).toLowerCase()) + (done ? ' ' + T('Déjà fait aujourd’hui.') : '') },
       { v: 'imit', t: T('L’IMITATEUR'), s: best ? T('Record à battre : {0} %.', best.similarity || 0) : T('Refais un grand classique.') }
     ];
-    var car = document.createElement('div'), dots = document.createElement('div'); car.className = 'car'; dots.className = 'pgd';
-    var mark = function () { Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === hubIdx); }); };
-    hubGames.forEach(function (g, i) {
-      var sl = document.createElement('div'), t = document.createElement('div'), p = document.createElement('p');
-      sl.className = 'slide'; t.className = 'huge'; t.textContent = g.t; p.textContent = g.s; sl.appendChild(t); sl.appendChild(p); car.appendChild(sl);
-      var d = document.createElement('i'); d.addEventListener('click', function () { car.scrollTo({ left: i * car.clientWidth, behavior: 'smooth' }); }); dots.appendChild(d);
+    hubGames.forEach(function (g) {
+      var b = document.createElement('button'), mid = document.createElement('span'), t = document.createElement('b'), sm = document.createElement('small'), ar = document.createElement('span');
+      b.type = 'button'; b.className = 'game hgame'; t.textContent = g.t; sm.textContent = g.s; ar.className = 'ar'; ar.textContent = '›'; ar.setAttribute('aria-hidden', 'true');
+      mid.appendChild(t); mid.appendChild(sm); b.appendChild(mid); b.appendChild(ar);
+      b.addEventListener('click', function () { goView(g.v); });
+      box.appendChild(b);
     });
-    car.addEventListener('scroll', function () { var k = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); if (k !== hubIdx && k >= 0 && k < hubGames.length) { hubIdx = k; mark(); } });
-    box.appendChild(car); box.appendChild(dots); mark();
-    Array.prototype.forEach.call(car.querySelectorAll('.huge'), fitWord); // « L’IMITATEUR » en un seul mot sortait de l'écran : le titre rétrécit jusqu'à tenir
-    setTimeout(function () { car.scrollLeft = hubIdx * car.clientWidth; }, 0);
+    var ts = box.querySelectorAll('.hgame b'), low = 999; // le titre le plus long rétrécit jusqu'à tenir sur sa ligne, et les deux autres prennent sa taille
+    Array.prototype.forEach.call(ts, function (t) { fitWord(t); low = Math.min(low, parseFloat(getComputedStyle(t).fontSize)); });
+    Array.prototype.forEach.call(ts, function (t) { t.style.fontSize = low + 'px'; });
   }
   // --- la bande : le code, la galerie, le flair, les membres, envoyer un prout, quitter ---
   function renderBand() {
