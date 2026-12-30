@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>Maquette · les défis du jour</title>
+<!--
+  MAQUETTE (30/12/2026), rien de ceci n'est dans l'app. Deux défis du jour, les mêmes pour tout le monde, un essai par jour :
+  1) PROUT MYSTÈRE : on écoute un prout du classement, on devine son pays parmi quatre.
+  2) DUEL DU JOUR : deux prouts, on vote pour le meilleur, on voit ce que le monde a choisi.
+  Les prouts, les pays et les pourcentages sont des exemples écrits ici (DAY). Les sons sont ceux de l'app (PRESETS et voice() lus dans www/index.html).
+-->
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url(../www/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); }
+:root { --bg: #EFEBE1; --ink: #161514; --or: #FF4A1C; --gr: #9BDB5A;
+  --xb: "Futura-CondensedExtraBold", "Futura Condensed ExtraBold", "Barlow Condensed", Impact, "Arial Narrow Bold", sans-serif;
+  --lab: "Futura-Medium", "Futura", system-ui, sans-serif; --txt: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #CFCABD; color: var(--ink); font-family: var(--txt); }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+.phone { position: relative; width: 100%; max-width: 430px; height: 100%; max-height: 932px; margin: 0 auto; background: var(--bg); overflow: hidden; }
+@media (min-height: 960px) { .phone { top: 50%; transform: translateY(-50%); border-radius: 28px; } }
+.s { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(18px + env(safe-area-inset-top)) 20px 0; }
+.s[hidden], .band[hidden] { display: none; }
+.s.top > .lab:first-child { margin-top: 9vh; }
+.lab { font-family: var(--lab); font-weight: 500; font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase; margin: 0; }
+.back { align-self: flex-start; font-size: 26px; line-height: 1; padding: 4px 14px 8px 0; }
+.huge { font-family: var(--xb); font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -.5px; margin: 8px 0 0; font-size: min(17vw, 74px); }
+.huge.sm { font-size: min(13.5vw, 58px); }
+.sub { font-size: 15px; line-height: 1.35; margin: 12px 0 0; max-width: 30ch; }
+.mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 12px; }
+.band { margin: 0 -20px; background: var(--ink); color: var(--bg); min-height: 96px; padding: 0 22px calc(env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0; }
+.band b { font-family: var(--xb); font-weight: 800; font-size: 40px; text-transform: uppercase; color: var(--or); letter-spacing: -.3px; line-height: 1; }
+.band .lnk { font-size: 16px; text-decoration: underline; text-underline-offset: 4px; color: var(--bg); padding: 12px 0; }
+.band button:disabled b { opacity: .35; }
+.band.hint { justify-content: center; }
+.band.hint p { font-family: var(--lab); font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; margin: 0; text-align: center; }
+
+/* accueil de la maquette : les deux défis */
+.row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 20px 0; border-bottom: 1.5px solid var(--ink); }
+.row:first-of-type { border-top: 1.5px solid var(--ink); margin-top: 22px; }
+.row .t { flex: 1; min-width: 0; }
+.row .t b { display: block; font-family: var(--xb); font-weight: 800; font-size: 34px; line-height: .95; text-transform: uppercase; }
+.row .t small { display: block; font-size: 14px; margin-top: 5px; }
+.tag { font-family: var(--lab); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 7px 10px; border-radius: 99px; background: var(--or); color: var(--ink); white-space: nowrap; }
+.tag.ok { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.streak { margin-top: 22px; display: flex; align-items: baseline; gap: 10px; }
+.streak b { font-family: var(--xb); font-size: 54px; line-height: .9; }
+.mock { font-size: 12px; line-height: 1.4; opacity: .6; margin: 18px 0 0; }
+
+/* le bouton d'écoute : orange, vert tant que ça sonne */
+.ear { width: min(46vw, 190px); aspect-ratio: 1; border-radius: 50%; background: var(--or); align-self: center; display: grid; place-items: center; margin: 26px 0 4px; box-shadow: 10px 12px 0 rgba(22,21,20,.14); transition: transform .08s, background .12s; flex-shrink: 0; }
+.ear::before { content: ""; border-left: 44px solid var(--ink); border-top: 28px solid transparent; border-bottom: 28px solid transparent; margin-left: 12px; }
+.ear.on { background: var(--gr); transform: scale(.94); }
+.earl { align-self: center; margin-top: 14px; }
+
+/* prout mystère : quatre pays */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 0 18px; flex-shrink: 0; }
+.choices button { min-height: 68px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--ink); display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; }
+.choices button i { font-style: normal; font-size: 26px; }
+.choices button b { font-family: var(--xb); font-weight: 800; font-size: 21px; text-transform: uppercase; line-height: 1; }
+.choices button:active { background: var(--ink); color: var(--bg); }
+
+/* résultats : barres */
+.bars { margin-top: 20px; }
+.bar { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.2); }
+.bar > span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(22,21,20,.12); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.bar.good > span { background: var(--or); }
+.bar b, .bar em, .bar u { position: relative; }
+.bar b { font-family: var(--xb); font-weight: 800; font-size: 19px; text-transform: uppercase; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar u { text-decoration: none; font-family: var(--lab); font-size: 9px; letter-spacing: 1.8px; background: var(--ink); color: var(--bg); padding: 4px 7px; border-radius: 99px; }
+.bar em { font-style: normal; font-family: var(--xb); font-size: 19px; }
+.who { font-size: 14px; line-height: 1.4; margin: 14px 0 0; }
+.say { min-height: 18px; margin: 12px 0 0; font-family: var(--lab); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+
+/* duel : deux pads */
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+.duel button { aspect-ratio: 1 / 1.15; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; text-align: left; transition: transform .08s, background .12s; }
+.duel button:nth-child(1) { background: var(--or); }
+.duel button:nth-child(2) { background: var(--ink); color: var(--bg); }
+.duel button.on { background: var(--gr); color: var(--ink); transform: scale(.95); }
+.duel button span { font-family: var(--lab); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+.duel button b { font-family: var(--xb); font-weight: 800; font-size: min(26vw, 110px); line-height: .8; }
+.band.vote button { flex: 1; text-align: left; }
+.band.vote button + button { text-align: right; }
+@media (max-height: 620px) {
+  .huge { font-size: min(14vw, 54px); } .huge.sm { font-size: min(12vw, 46px); }
+  .ear { width: 120px; margin-top: 14px; } .ear::before { border-left-width: 30px; border-top-width: 19px; border-bottom-width: 19px; }
+  .choices button { min-height: 54px; } .band { min-height: 78px; } .band b { font-size: 32px; }
+  .row { padding: 14px 0; } .row .t b { font-size: 28px; } .streak b { font-size: 40px; } .bar { height: 38px; margin-top: 6px; } .bars { margin-top: 12px; } .duel { margin-top: 14px; } .duel button { aspect-ratio: 1 / .9; }
+}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- 0. les défis du jour -->
+  <section class="s top" id="home">
+    <p class="lab" id="dayLab"></p>
+    <h1 class="huge">Défis<br>du jour</h1>
+    <p class="sub">Les mêmes pour tout le monde. Un essai chacun, et on recommence demain.</p>
+    <button class="row" id="goMyst" type="button"><span class="t"><b>Prout mystère</b><small>Écoute. D’où vient ce prout ?</small></span><span class="tag" id="tagMyst">À faire</span></button>
+    <button class="row" id="goDuel" type="button"><span class="t"><b>Duel du jour</b><small>Deux prouts. Lequel est le meilleur ?</small></span><span class="tag" id="tagDuel">À faire</span></button>
+    <div class="streak"><b id="streakN">3</b><p class="lab">jours de suite</p></div>
+    <p class="mock">Maquette : les prouts, les pays et les pourcentages sont des exemples. <button id="reset" type="button" style="text-decoration:underline">Recommencer</button></p>
+  </section>
+
+  <!-- 1. prout mystère : la question -->
+  <section class="s" id="myst" hidden>
+    <button class="back" data-to="home" type="button" aria-label="Retour">‹</button>
+    <p class="lab" id="mystLab"></p>
+    <h1 class="huge sm">D’où vient<br>ce prout ?</h1>
+    <div class="mid">
+      <button class="ear" id="mystEar" type="button" aria-label="Écouter"></button>
+      <p class="lab earl" id="mystHint">Touche pour écouter</p>
+    </div>
+    <div class="choices" id="mystChoices"></div>
+  </section>
+
+  <!-- 1 bis. prout mystère : la réponse -->
+  <section class="s top" id="mystEnd" hidden>
+    <p class="lab" id="mystEndLab"></p>
+    <h1 class="huge" id="mystVerdict"></h1>
+    <p class="sub" id="mystTruth"></p>
+    <div class="mid" style="justify-content:flex-start">
+      <div class="bars" id="mystBars"></div>
+      <p class="who" id="mystWho"></p>
+      <p class="say" id="mystSay"></p>
+    </div>
+    <div class="band"><button id="mystShare" type="button"><b>Partager</b></button><button class="lnk" data-to="home" type="button">Continuer</button></div>
+  </section>
+
+  <!-- 2. duel du jour : la question -->
+  <section class="s" id="duel" hidden>
+    <button class="back" data-to="home" type="button" aria-label="Retour">‹</button>
+    <p class="lab" id="duelLab"></p>
+    <h1 class="huge sm">Lequel est<br>le meilleur ?</h1>
+    <div class="mid">
+      <div class="duel"><button id="padA" type="button"><span>Touche pour écouter</span><b>A</b></button><button id="padB" type="button"><span>Touche pour écouter</span><b>B</b></button></div>
+    </div>
+    <div class="band hint" id="duelHint"><p>Écoute les deux, puis vote</p></div>
+    <div class="band vote" id="duelVote" hidden><button id="voteA" type="button"><b>Le A</b></button><button id="voteB" type="button"><b>Le B</b></button></div>
+  </section>
+
+  <!-- 2 bis. duel du jour : le résultat -->
+  <section class="s top" id="duelEnd" hidden>
+    <p class="lab" id="duelEndLab"></p>
+    <h1 class="huge" id="duelPct"></h1>
+    <p class="sub" id="duelLine"></p>
+    <div class="mid" style="justify-content:flex-start">
+      <div class="bars" id="duelBars"></div>
+      <p class="who" id="duelWho"></p>
+      <p class="say" id="duelSay"></p>
+    </div>
+    <div class="band"><button id="duelShare" type="button"><b>Partager</b></button><button class="lnk" data-to="home" type="button">Continuer</button></div>
+  </section>
+
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function flag(cc) { return cc.toUpperCase().replace(/./g, function (c) { return String.fromCodePoint(127397 + c.charCodeAt(0)); }); }
+  // le défi d'aujourd'hui (dans l'app : choisi chaque jour par le serveur parmi les prouts du classement)
+  var DAY = {
+    n: 12, date: '30 décembre',
+    myst: { sound: 'rafale', title: 'LE TONNERRE', by: 'ZEPHYR', pts: 7438, answer: 'MX',
+      choices: [{ cc: 'FR', name: 'France', pct: 41 }, { cc: 'MX', name: 'Mexique', pct: 27 }, { cc: 'FI', name: 'Finlande', pct: 19 }, { cc: 'IT', name: 'Italie', pct: 13 }], players: 214 },
+    duel: { a: { sound: 'trompette', title: 'LA TROMPETTE DE JÉRICHO', by: 'BORA', cc: 'ES', pct: 62 }, b: { sound: 'discret', title: 'LA SOURIS TIMIDE', by: 'LÉA', cc: 'FR', pct: 38 }, votes: 187 }
+  };
+  var done = { myst: false, duel: false }, streak = 3;
+
+  // ---------- les sons de l'app, rendus une fois en échantillons ----------
+  var ctx = null, bufs = {}, playing = null;
+  var ready = fetch('../www/index.html').then(function (r) { return r.text(); }).then(function (html) {
+    var i = html.indexOf('var PRESETS = {'), j = html.indexOf('\n  };', i) + 5, a = html.indexOf('function voice(p, start, c, out, nb) {'), b = html.indexOf('\n  }\n', a) + 4;
+    var A = new Function('var ctx = null, master = null, noiseBuf = null; function rnd(a, b) { return a + Math.random() * (b - a); }\n' + html.slice(i, j) + '\n' + html.slice(a, b) + '\nreturn { PRESETS: PRESETS, voice: voice };')();
+    return Promise.all(['rafale', 'trompette', 'discret'].map(function (id) {
+      var sr = 44100, parts = A.PRESETS[id], len = 0; parts.forEach(function (v) { len = Math.max(len, v.at + v.dur); });
+      var oc = new OfflineAudioContext(1, Math.ceil((len + .25) * sr), sr), nb = oc.createBuffer(1, sr * 2, sr), d = nb.getChannelData(0); for (var k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+      var out = oc.createGain(); out.gain.value = .9; out.connect(oc.destination); parts.forEach(function (v) { A.voice(v, .02 + v.at, oc, out, nb); });
+      return oc.startRendering().then(function (buf) { bufs[id] = buf; });
+    }));
+  }).catch(function () {});
+  function play(id, el, after) {
+    ready.then(function () {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (playing) { try { playing.src.stop(); } catch (e) {} playing.el.classList.remove('on'); playing = null; }
+      var buf = bufs[id], me = { el: el }; playing = me; el.classList.add('on');
+      var end = function () { if (playing === me) { playing = null; el.classList.remove('on'); } if (after) after(); };
+      if (!buf) { setTimeout(end, 700); return; } // pas de son (page ouverte hors du serveur de maquette) : on fait comme si
+      var src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.6; src.buffer = buf; src.connect(g); g.connect(ctx.destination); src.onended = end; me.src = src; src.start();
+    });
+  }
+  function show(id) { ['home', 'myst', 'mystEnd', 'duel', 'duelEnd'].forEach(function (s) { $(s).hidden = s !== id; }); if (id === 'home') paintHome(); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-to]'), function (b) { b.addEventListener('click', function () { show(b.dataset.to); }); });
+  function bar(box, label, pct, good, mine) {
+    var d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'), em = document.createElement('em');
+    d.className = 'bar' + (good ? ' good' : ''); b.textContent = label; em.textContent = pct + ' %'; d.appendChild(s); d.appendChild(b);
+    if (mine) { var u = document.createElement('u'); u.textContent = 'TOI'; d.appendChild(u); }
+    d.appendChild(em); box.appendChild(d); setTimeout(function () { s.style.width = pct + '%'; }, 60);
+  }
+
+  // ---------- accueil ----------
+  function paintHome() {
+    $('dayLab').textContent = 'N° ' + DAY.n + ' · ' + DAY.date;
+    [['Myst', 'myst'], ['Duel', 'duel']].forEach(function (p) { var t = $('tag' + p[0]); t.textContent = done[p[1]] ? 'Fait' : 'À faire'; t.classList.toggle('ok', done[p[1]]); });
+    $('streakN').textContent = streak + (done.myst && done.duel ? 1 : 0);
+  }
+  $('goMyst').addEventListener('click', function () { show(done.myst ? 'mystEnd' : 'myst'); });
+  $('goDuel').addEventListener('click', function () { show(done.duel ? 'duelEnd' : 'duel'); });
+  $('reset').addEventListener('click', function () { location.reload(); });
+
+  // ---------- prout mystère ----------
+  var M = DAY.myst;
+  $('mystLab').textContent = $('mystEndLab').textContent = 'Prout mystère n° ' + DAY.n;
+  $('mystEar').addEventListener('click', function () { $('mystHint').textContent = 'Réécoute autant que tu veux'; play(M.sound, $('mystEar')); });
+  M.choices.forEach(function (c) {
+    var b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b');
+    b.type = 'button'; i.textContent = flag(c.cc); n.textContent = c.name; b.appendChild(i); b.appendChild(n);
+    b.addEventListener('click', function () { mystAnswer(c); });
+    $('mystChoices').appendChild(b);
+  });
+  var mystText = '';
+  function mystAnswer(pick) {
+    var ok = pick.cc === M.answer, truth = M.choices.filter(function (c) { return c.cc === M.answer; })[0];
+    done.myst = true;
+    $('mystVerdict').textContent = ok ? 'Trouvé !' : 'Raté.';
+    $('mystTruth').textContent = 'Ce prout vient du ' + truth.name + ' ' + flag(truth.cc) + '. ' + (ok ? 'Seulement ' + truth.pct + ' % des joueurs l’ont trouvé.' : truth.pct + ' % des joueurs l’ont trouvé.');
+    var box = $('mystBars'); box.innerHTML = '';
+    M.choices.slice().sort(function (a, b) { return b.pct - a.pct; }).forEach(function (c) { bar(box, flag(c.cc) + '  ' + c.name, c.pct, c.cc === M.answer, c.cc === pick.cc); });
+    $('mystWho').textContent = '« ' + M.title + ' », ' + M.pts + ' points, signé ' + M.by + '. ' + M.players + ' joueurs aujourd’hui.';
+    mystText = 'Prout mystère n° ' + DAY.n + ' : ' + (ok ? 'trouvé' : 'raté') + '. Et toi, tu devines d’où il vient ? proutbox.com';
+    $('mystSay').textContent = ''; show('mystEnd');
+  }
+  $('mystShare').addEventListener('click', function () { $('mystSay').textContent = 'Message envoyé : « ' + mystText + ' »'; });
+
+  // ---------- duel du jour ----------
+  var D = DAY.duel, heard = { a: false, b: false };
+  $('duelLab').textContent = $('duelEndLab').textContent = 'Duel du jour n° ' + DAY.n;
+  [['a', 'padA'], ['b', 'padB']].forEach(function (p) {
+    $(p[1]).addEventListener('click', function () {
+      play(D[p[0]].sound, $(p[1])); heard[p[0]] = true; $(p[1]).classList.add('heard'); $(p[1]).firstChild.textContent = 'Réécouter';
+      if (heard.a && heard.b) { $('duelHint').hidden = true; $('duelVote').hidden = false; }
+    });
+  });
+  var duelText = '';
+  function vote(k) {
+    var mine = D[k], other = D[k === 'a' ? 'b' : 'a']; done.duel = true;
+    $('duelPct').textContent = mine.pct + ' %';
+    $('duelLine').textContent = mine.pct >= 50 ? 'ont voté comme toi. Tu as l’oreille du peuple.' : 'ont voté comme toi. Tu as des goûts à part.';
+    var box = $('duelBars'); box.innerHTML = '';
+    bar(box, 'A · ' + D.a.title, D.a.pct, D.a.pct >= D.b.pct, k === 'a'); bar(box, 'B · ' + D.b.title, D.b.pct, D.b.pct > D.a.pct, k === 'b');
+    $('duelWho').textContent = 'A : ' + D.a.by + ' ' + flag(D.a.cc) + '   ·   B : ' + D.b.by + ' ' + flag(D.b.cc) + '   ·   ' + D.votes + ' votes aujourd’hui.';
+    duelText = 'Duel du jour n° ' + DAY.n + ' : j’ai voté ' + (k === 'a' ? 'A' : 'B') + ', comme ' + mine.pct + ' % des joueurs. Et toi ? proutbox.com';
+    $('duelSay').textContent = ''; show('duelEnd');
+  }
+  $('voteA').addEventListener('click', function () { vote('a'); });
+  $('voteB').addEventListener('click', function () { vote('b'); });
+  $('duelShare').addEventListener('click', function () { $('duelSay').textContent = 'Message envoyé : « ' + duelText + ' »'; });
+
+  paintHome();
+})();
+</script>
+</body>
+</html>
