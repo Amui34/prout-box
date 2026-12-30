@@ -438,6 +438,17 @@ body.playing { background: var(--cream); }
 .ls .pad b { font: 400 24px/.98 var(--xb); text-transform: uppercase; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-top: 3px; }
 .ls .pad .chg { position: absolute; top: 0; right: 0; padding: 13px 13px 17px 20px; font: 500 9px/1 var(--lab); letter-spacing: 1.5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-height: 620px) { .ls .pad b { font-size: 20px; } .ls .pads { gap: 8px; margin-top: 10px; } }
+#musicScreen .pads { padding-bottom: 14px; }
+#musicScreen.cap .pad .chg { display: none; } /* pendant une prise, on ne change pas le prout d'un pad */
+#songScreen .ask { font-size: min(17vw, 72px); }
+.pg .spads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 280px; margin-top: 22px; }
+.pg .spads i { aspect-ratio: 1; border-radius: 10px; background: var(--c); box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.18); transition: transform .08s, filter .08s; }
+.pg .spads i.hit { transform: scale(.84); filter: brightness(1.3); }
+.pg .sbar { width: 100%; max-width: 280px; height: 4px; margin-top: 16px; background: rgba(22,21,20,.15); border-radius: 2px; overflow: hidden; }
+.pg .sbar i { display: block; height: 100%; width: 0; background: var(--or); }
+#songScreen .play { margin-top: 18px; flex-shrink: 0; }
+#songRedo { padding: 14px 0 0; }
+@media (max-height: 620px) { .pg .spads { max-width: 220px; margin-top: 14px; } #songScreen .play { width: 52px; height: 52px; margin-top: 12px; } #songRedo { padding-top: 8px; font-size: 13px; } }
 .ls .guess { align-items: stretch; text-align: left; gap: 12px; max-width: 460px; }
 .ls .defi { border: 0; border-bottom: 1.5px solid var(--ink2); padding: 12px 0; margin: 0; text-align: left; max-width: 460px; background: none; box-shadow: none; }
 .ls .defi h3 { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--ink2); margin: 0 0 6px; }
@@ -719,8 +730,30 @@ body.playing { background: var(--cream); }
 <!-- La boîte à musique : huit pads, un prout par pad. Rangée dans les mini-jeux, verrouillée tant qu'on n'a pas gardé trois prouts. -->
 <div class="screen ls" id="musicScreen" hidden role="dialog" aria-label="Boîte à musique">
   <h2>BOÎTE À MUSIQUE</h2>
-  <p>TOUCHE UN PAD : ÇA PROUT</p>
+  <p id="musicHint">TOUCHE UN PAD : ÇA PROUT</p>
   <div class="pads" id="pads"></div>
+  <div class="row" id="musicRow">
+    <button class="pxbtn" id="songRec" type="button">Enregistrer</button>
+    <button class="pxbtn dim" id="songsBtn" type="button" hidden>Mes musiques</button>
+  </div>
+</div>
+<!-- Ta musique : ce qu'on vient de jouer sur les pads (ou une musique gardée) se rejoue ; on l'envoie, on la garde ou on la jette -->
+<div class="screen pg" id="songScreen" hidden role="dialog" aria-label="Ta musique">
+  <div class="mid">
+    <p class="lab" id="songInfo"></p>
+    <div class="huge ask">Ta musique</div>
+    <div class="spads" id="songPads" aria-hidden="true"></div>
+    <div class="sbar" aria-hidden="true"><i id="songBar"></i></div>
+    <button class="play" id="songPlay" type="button" aria-label="Écouter"></button>
+    <button class="lnk" id="songRedo" type="button">Jeter et recommencer</button>
+    <p class="status" id="songStatus"></p>
+  </div>
+  <div class="band two"><button id="songSend" type="button"><b>Envoyer</b></button><button class="lnk" id="songKeep" type="button">Garder</button></div>
+</div>
+<div class="screen ls" id="songsScreen" hidden role="dialog" aria-label="Mes musiques">
+  <h2>MES MUSIQUES</h2>
+  <p>TOUCHE UNE MUSIQUE POUR L’ÉCOUTER</p>
+  <div id="songList" style="flex:1;min-height:0;overflow-y:auto;margin-top:10px"></div>
 </div>
 <!-- Le prout d'un pad : on le choisit dans la liste, ou on enregistre le sien -->
 <div class="screen ls" id="padScreen" hidden role="dialog" aria-label="Le prout du pad">
@@ -1327,7 +1360,7 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen', 'nudgeScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen', 'nudgeScreen', 'songScreen', 'songsScreen'].forEach(function (id) { $(id).hidden = true; }); if (cap) capStop(true); if (songRun) songStop(); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
@@ -1337,6 +1370,8 @@ body.playing { background: var(--cream); }
     groupsScreen: function () { closeScreens(); },
     musicScreen: function () { openGroups(); },
     padScreen: function () { openMusic(); },
+    songScreen: function () { var sv = songSaved; song = null; if (sv) openSongs(); else openMusic(); },
+    songsScreen: function () { openMusic(); },
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
     medalsScreen: function () { if (xTab !== 'home') { xTab = 'home'; renderExploits(); } else closeScreens(); },
@@ -2190,7 +2225,7 @@ body.playing { background: var(--cream); }
     }).catch(function () { if (seq === shareSeq) audioOnly(); });
   }
   var shareFrom = null; // 'mine' : le partage a été lancé depuis MES PROUTS, on y revient
-  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); if (shareFrom === 'mine') { shareFrom = null; boardTab = 'mine'; openBoard(); } }
+  function closeShare() { shareSeq++; shareFile = null; closeScreens(); blip(440, .06); if (shareFrom === 'mine') { shareFrom = null; boardTab = 'mine'; openBoard(); } else if (shareFrom === 'song') { shareFrom = null; if (song) openSong(song, songSaved); else openMusic(); } }
   $('shareClose').addEventListener('click', closeShare);
   $('shareGo').addEventListener('click', function () {
     var data = { text: shareMsg };
@@ -2291,18 +2326,18 @@ body.playing { background: var(--cream); }
       var edit = function (e) { return !c || !!(e.target.closest && e.target.closest('.chg')); };
       // le son part dès que le doigt touche ; « changer » (ou un pad vide) attend la fin du toucher, pour ne pas toucher l'écran suivant
       b.addEventListener('pointerdown', function (e) {
-        if (edit(e)) return; e.preventDefault(); padPlay(c);
+        if (edit(e)) return; e.preventDefault(); padPlay(c); capNote(k);
         b.classList.add('hit'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('hit'); }, 140);
         try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
       });
-      b.addEventListener('click', function (e) { if (edit(e)) openPad(k); });
+      b.addEventListener('click', function (e) { if (edit(e) && !cap) openPad(k); });
       b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (c) padPlay(c); else openPad(k); } });
       box.appendChild(b);
     });
   }
   function openMusic() {
     if (!musicOpen()) return; if (!pads) loadPads();
-    closeScreens(); openScreen('musicScreen'); paintPads();
+    closeScreens(); openScreen('musicScreen'); paintPads(); capPaint();
     try { localStorage.setItem('proutbox.music', '1'); } catch (e) {}
     // les prouts enregistrés sont décodés d'avance, pour partir sans délai au premier toucher
     if (unlockAudio() && ctx) pads.forEach(function (key, k) { var c = padSound(k); if (c && c.kind === 'rec' && !c.rec.buffer) decodeBlob(c.rec.blob).then(function (buf) { c.rec.buffer = buf; }).catch(function () {}); });
@@ -2325,6 +2360,166 @@ body.playing { background: var(--cream); }
   }
   $('padDone').addEventListener('click', function () { blip(440, .06); openMusic(); });
   $('padRec').addEventListener('click', function () { recContext = { kind: 'pad', pad: padEdit }; closeScreens(); if (!recording) startRec(); });
+
+  // ================= boîte à musique : enregistrer ce qu'on joue, le réécouter, le garder, l'envoyer =================
+  // « Enregistrer » (sous les pads) note chaque touche : [prout du pad, millisecondes depuis la première note, n° du pad].
+  // La prise démarre à la première note, dure SONG_MAX secondes au plus ; « Arrêter » ouvre « Ta musique », qui la rejoue
+  // (les mêmes sons, planifiés sur l'horloge du moteur audio) : Envoyer (une vidéo des pads, par la feuille de partage),
+  // Garder (liste « Mes musiques », localStorage `proutbox.songs`, 20 au plus) ou Jeter et recommencer.
+  // Une musique ne contient pas de son : elle rejoue les prouts des pads ; un prout supprimé depuis devient un silence.
+  var SONG_MAX = 30, cap = null, songs = null, song = null, songSaved = false, songRun = null;
+  function loadSongs() { if (songs) return; try { songs = JSON.parse(localStorage.getItem('proutbox.songs') || '[]'); } catch (e) { songs = []; } if (!Array.isArray(songs)) songs = []; }
+  function saveSongs() { try { localStorage.setItem('proutbox.songs', JSON.stringify(songs)); } catch (e) {} }
+  function soundOf(key) { var l = list(); for (var i = 0; i < l.length; i++) if (padKey(l[i]) === key) return l[i]; return null; }
+  function songMeta(s) { return P(s.ev.length, '{0} NOTE', '{0} NOTES') + ' · ' + T('{0} S', Math.max(1, Math.round(s.dur || 0))); }
+  function capPaint() {
+    var on = !!cap; $('musicScreen').classList.toggle('cap', on);
+    $('songRec').textContent = on ? T('Arrêter') : T('Enregistrer');
+    $('musicHint').textContent = !on ? T('TOUCHE UN PAD : ÇA PROUT') : cap.t0 ? T('ÇA ENREGISTRE · {0} S', Math.min(SONG_MAX, Math.floor((performance.now() - cap.t0) / 1000))) : T('JOUE : ÇA ENREGISTRE À LA PREMIÈRE NOTE');
+    loadSongs(); $('songsBtn').hidden = on || !songs.length; $('songsBtn').textContent = T('Mes musiques') + ' (' + songs.length + ')';
+  }
+  function capStart() {
+    if (cap || !unlockAudio()) return;
+    cap = { t0: 0, ev: [], tick: setInterval(function () { if (!cap) return; if (cap.t0 && performance.now() - cap.t0 >= SONG_MAX * 1000) capStop(); else capPaint(); }, 250) };
+    blip(880, .06); capPaint();
+  }
+  function capNote(k) { if (!cap || !pads[k]) return; var now = performance.now(); if (!cap.t0) { cap.t0 = now; capPaint(); } cap.ev.push([pads[k], Math.round(now - cap.t0), k]); }
+  function capStop(drop) {
+    if (!cap) return; var c = cap; cap = null; clearInterval(c.tick); capPaint();
+    if (drop || !c.ev.length) return;
+    openSong({ id: 's' + Date.now(), created: Date.now(), ev: c.ev, dur: c.ev[c.ev.length - 1][1] / 1000 + 1.5 }, false);
+  }
+  $('songRec').addEventListener('click', function () { if (cap) { blip(440, .06); capStop(); } else capStart(); });
+  $('songsBtn').addEventListener('click', function () { blip(660, .06); openSongs(); });
+  // --- rejouer une musique ---
+  function songPrep(s) { // décode d'avance les prouts enregistrés dont la musique se sert
+    var need = {}; s.ev.forEach(function (e) { var c = soundOf(e[0]); if (c && c.kind === 'rec' && !c.rec.buffer) need[e[0]] = c; });
+    return Promise.all(Object.keys(need).map(function (k) { var c = need[k]; return decodeBlob(c.rec.blob).then(function (b) { c.rec.buffer = b; }).catch(function () {}); }));
+  }
+  function songSchedule(s, t0, out) { // planifie toutes les notes à partir de t0 (horloge du moteur) vers out ; renvoie la durée totale
+    var end = 0;
+    s.ev.forEach(function (e) {
+      var c = soundOf(e[0]), at = t0 + e[1] / 1000; if (!c) return;
+      if (c.kind === 'preset') { var g = ctx.createGain(), last = at; g.connect(out); PRESETS[c.id].forEach(function (v) { last = Math.max(last, voice(v, at + v.at, ctx, g)); }); end = Math.max(end, last - t0); }
+      else if (c.rec.buffer) { var src = ctx.createBufferSource(), gg = ctx.createGain(); src.buffer = c.rec.buffer; gg.gain.value = .55; src.connect(gg); gg.connect(out); src.start(at); end = Math.max(end, at - t0 + c.rec.buffer.duration); }
+    });
+    return end;
+  }
+  function songStop() {
+    if (!songRun) return; var r = songRun; songRun = null; cancelAnimationFrame(r.raf);
+    try { r.out.gain.setTargetAtTime(0, ctx.currentTime, .02); setTimeout(function () { try { r.out.disconnect(); } catch (e) {} }, 200); } catch (e) {}
+    $('songBar').style.width = '0';
+  }
+  function songHit(k) { var el = $('songPads').children[k]; if (!el) return; el.classList.add('hit'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('hit'); }, 150); }
+  function songPlay() {
+    if (!song || !unlockAudio()) return; songStop();
+    var s = song, run = { out: ctx.createGain(), raf: 0 }; songRun = run; run.out.connect(master);
+    songPrep(s).then(function () {
+      if (songRun !== run) return;
+      var t0 = ctx.currentTime + .15, total = Math.max(.5, songSchedule(s, t0, run.out)), i = 0; s.dur = total; keepAudio(total + .6);
+      $('songInfo').textContent = songMeta(s);
+      (function frame() {
+        if (songRun !== run) return;
+        var t = ctx.currentTime - t0;
+        while (i < s.ev.length && s.ev[i][1] / 1000 <= t) { songHit(s.ev[i][2]); i++; }
+        $('songBar').style.width = Math.max(0, Math.min(100, t / total * 100)) + '%';
+        if (t < total) run.raf = requestAnimationFrame(frame); else songStop();
+      })();
+    });
+  }
+  function songPaint() {
+    $('songInfo').textContent = songMeta(song); $('songStatus').textContent = '';
+    $('songRedo').hidden = songSaved; $('songKeep').dataset.armed = ''; $('songKeep').textContent = songSaved ? T('Supprimer') : T('Garder');
+  }
+  function openSong(s, saved) {
+    song = s; songSaved = !!saved; closeScreens(); openScreen('songScreen');
+    var box = $('songPads'); box.innerHTML = ''; PADC.forEach(function (c) { var i = document.createElement('i'); i.style.setProperty('--c', c); box.appendChild(i); });
+    songPaint(); songPlay();
+  }
+  function openSongs() {
+    loadSongs(); if (!songs.length) { openMusic(); return; }
+    closeScreens(); openScreen('songsScreen'); var box = $('songList'); box.innerHTML = '';
+    songs.forEach(function (s, i) {
+      var b = document.createElement('button'), mid = document.createElement('span'), t = document.createElement('b'), sm = document.createElement('small');
+      b.type = 'button'; b.className = 'game'; t.textContent = T('MUSIQUE {0}', songs.length - i); sm.textContent = songMeta(s) + ' · ' + new Date(s.created).toLocaleDateString(LANG);
+      mid.appendChild(t); mid.appendChild(sm); b.appendChild(mid);
+      b.addEventListener('click', function () { openSong(s, true); });
+      box.appendChild(b);
+    });
+  }
+  $('songPlay').addEventListener('click', songPlay);
+  $('songRedo').addEventListener('click', function () { song = null; blip(440, .06); openMusic(); });
+  $('songKeep').addEventListener('click', function () {
+    if (!song) return; loadSongs();
+    if (!songSaved) { songs.unshift(song); songs = songs.slice(0, 20); saveSongs(); songSaved = true; songPaint(); $('songStatus').textContent = T('GARDÉE DANS « MES MUSIQUES »'); blip(990, .1); return; }
+    armed($('songKeep'), T('SÛR ? RETOUCHE'), function () { var id = song.id; songs = songs.filter(function (x) { return x.id !== id; }); saveSongs(); song = null; blip(300, .1); openSongs(); });
+  });
+  $('songSend').addEventListener('click', function () { if (song) openSongShare(song); });
+  // --- la vidéo d'une musique : les huit pads qui s'allument, filmés comme la vidéo d'un prout ---
+  function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function drawSong(g, s, t, total, names) { // t : secondes depuis la première note (négatif avant)
+    var W = 720, H = 1280, XB = '"Futura-CondensedExtraBold", "Barlow Condensed", Impact, sans-serif', LB = '"Futura-Medium", "Futura", sans-serif';
+    g.fillStyle = '#EFEBE1'; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.fillStyle = '#161514'; g.font = '500 30px ' + LB; g.fillText('P R O U T   B O X', W / 2, 110);
+    var title = T('MA MUSIQUE EN PROUTS'); fitText(g, title, XB, 620, 92); g.fillText(title, W / 2, 220);
+    var last = [-9, -9, -9, -9, -9, -9, -9, -9];
+    s.ev.forEach(function (e) { if (e[1] / 1000 <= t) last[e[2]] = e[1] / 1000; });
+    for (var k = 0; k < 8; k++) {
+      var glow = Math.max(0, 1 - (t - last[k]) / .28), w = 290, h = 172, x = 60 + (k % 2) * 310, y = 270 + (k >> 1) * 192, sc = 1 - .07 * glow;
+      g.save(); g.translate(x + w / 2, y + h / 2); g.scale(sc, sc); g.globalAlpha = names[k] ? 1 : .3;
+      rrect(g, -w / 2, -h / 2, w, h, 26); g.fillStyle = PADC[k]; g.fill();
+      if (glow > 0) { g.fillStyle = 'rgba(255,255,255,' + (.45 * glow).toFixed(3) + ')'; g.fill(); }
+      g.fillStyle = k === 6 ? '#EFEBE1' : '#161514'; g.textAlign = 'left';
+      g.font = '500 20px ' + LB; g.fillText(String(k + 1), -w / 2 + 22, -h / 2 + 40);
+      if (names[k]) { fitText(g, names[k], XB, w - 44, 40); g.fillText(names[k], -w / 2 + 22, h / 2 - 24); }
+      g.restore();
+    }
+    g.textAlign = 'center'; g.fillStyle = 'rgba(22,21,20,.15)'; g.fillRect(60, 1052, 600, 6);
+    g.fillStyle = '#FF4A1C'; g.fillRect(60, 1052, 600 * Math.max(0, Math.min(1, t / Math.max(.5, total))), 6);
+    g.fillStyle = '#161514'; g.fillRect(0, H - 170, W, 170);
+    g.fillStyle = '#FF4A1C'; var slogan = T('FAIS LA TIENNE SUR PROUT BOX'); fitText(g, slogan, XB, 640, 58); g.fillText(slogan, W / 2, H - 92);
+    g.fillStyle = '#EFEBE1'; g.font = '500 24px ' + LB; g.fillText('proutbox.com', W / 2, H - 46);
+  }
+  function openSongShare(s) {
+    if (!unlockAudio()) return;
+    songStop();
+    var seq = ++shareSeq, cv = $('shareCanvas'), g = cv.getContext('2d'), names = [];
+    s.ev.forEach(function (e) { if (!names[e[2]]) { var c = soundOf(e[0]); names[e[2]] = c ? String(padName(c)).toUpperCase() : ''; } });
+    shareFile = null; shareFrom = 'song'; $('shareGo').disabled = true; $('shareStatus').textContent = '';
+    shareMsg = T('Ma musique en prouts, faite sur Prout Box. Fais la tienne !') + ' https://proutbox.com';
+    closeScreens(); song = s; openScreen('shareScreen');
+    var video = !!(window.MediaRecorder && cv.captureStream && ctx.createMediaStreamDestination);
+    $('shareText').textContent = video ? T('CRÉATION DE LA VIDÉO…') : T('PRÉPARATION…');
+    var textOnly = function () { if (seq !== shareSeq) return; shareFile = null; $('shareText').textContent = T('TA MUSIQUE EST PRÊTE !'); $('shareGo').disabled = false; };
+    songPrep(s).then(function () {
+      if (seq !== shareSeq) return;
+      drawSong(g, s, -1, s.dur || 1, names);
+      if (!video) { textOnly(); return; }
+      var types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      var type = types.filter(function (x) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x); })[0];
+      var dest = ctx.createMediaStreamDestination(), stream = cv.captureStream(30), parts = [], rec;
+      dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+      try { rec = type ? new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 }) : new MediaRecorder(stream); } catch (e) { textOnly(); return; }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (seq !== shareSeq) return;
+        var mime = (rec.mimeType || type || 'video/mp4').split(';')[0], blob = new Blob(parts, { type: mime });
+        if (blob.size < 2000) { textOnly(); return; }
+        try { shareFile = new File([blob], 'prout-box-musique.' + (/mp4/.test(mime) ? 'mp4' : 'webm'), { type: mime }); } catch (e) { textOnly(); return; }
+        $('shareText').textContent = T('TA VIDÉO EST PRÊTE !'); $('shareGo').disabled = false; jingle();
+      };
+      var lead = .6, mix = ctx.createGain(); mix.connect(dest); mix.connect(master);
+      var music = songSchedule(s, ctx.currentTime + lead, mix), total = lead + music + 1.2, start = performance.now(); keepAudio(total + 1); rec.start();
+      (function frame(now) {
+        var t = (now - start) / 1000;
+        if (seq !== shareSeq) { try { mix.disconnect(); } catch (e) {} if (rec.state !== 'inactive') rec.stop(); return; }
+        drawSong(g, s, t - lead, music, names);
+        if (t < total) requestAnimationFrame(frame); else if (rec.state !== 'inactive') rec.stop();
+      })(start);
+    }).catch(function () { if (seq === shareSeq) textOnly(); });
+  }
 
   var gformMode = 'create';
   function openGform(mode) {
