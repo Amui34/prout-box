@@ -664,6 +664,14 @@ body.playing { background: var(--cream); }
 </div>
 
 <!-- Inviter dans un groupe : le code en grand, un bouton qui ouvre la feuille de partage du téléphone -->
+<div class="screen pg" id="nudgeScreen" hidden role="dialog" aria-label="Joue avec tes potes">
+  <div class="mid">
+    <p class="lab">Et maintenant</p>
+    <div class="huge ask">Joue avec tes potes</div>
+    <p class="note2">Crée un groupe privé : chacun y envoie ses prouts, et vous devinez qui a pété.</p>
+  </div>
+  <div class="band two"><button id="nudgeGo" type="button"><b>Créer</b></button><button class="lnk" id="nudgeLater" type="button">Plus tard</button></div>
+</div>
 <div class="screen pg" id="inviteScreen" hidden role="dialog" aria-label="Inviter tes potes">
   <div class="mid">
     <p class="lab">Le code de ton groupe</p>
@@ -1319,11 +1327,12 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen', 'nudgeScreen'].forEach(function (id) { $(id).hidden = true; }); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
     pubScreen: function () { $('pubLater').click(); },
+    nudgeScreen: function () { $('nudgeLater').click(); },
     countryScreen: function () { $('countryClose').click(); },
     groupsScreen: function () { closeScreens(); },
     musicScreen: function () { openGroups(); },
@@ -1800,6 +1809,17 @@ body.playing { background: var(--cream); }
       return rpc('publish_prout', args);
     }).then(function (id) { r.remoteId = id; r.country = country; r.city = (pubCity && !pubCityOff) ? pubCity : null; return saveRec(r); });
   }
+  // Après un prout gardé (publié ou non), une seule fois : proposer de créer un groupe à qui n'en a pas. Les mini-jeux sont le
+  // cœur de l'app, mais un nouveau joueur ne les voyait que s'il ouvrait le Menu. next : ce qui se serait passé sans la question.
+  var nudgeNext = null;
+  function groupNudge(next) {
+    var seen = '1'; try { seen = localStorage.getItem('proutbox.gnudge'); } catch (e) {}
+    if (seen || X.group || X.created || !online()) return false;
+    try { localStorage.setItem('proutbox.gnudge', '1'); } catch (e) {}
+    nudgeNext = next; closeScreens(); openScreen('nudgeScreen'); fitWord($('nudgeScreen').querySelector('.huge')); return true;
+  }
+  $('nudgeGo').addEventListener('click', function () { nudgeNext = null; note(''); openGform('create'); });
+  $('nudgeLater').addEventListener('click', function () { var n = nudgeNext; nudgeNext = null; closeScreens(); if (n) n(); });
   $('pubOk').addEventListener('click', function () {
     if (!pubRec) return;
     var r = pubRec, nm = cleanName($('pubName').value); // le nom du joueur se donne ici, une fois (le serveur le filtre)
@@ -1810,6 +1830,7 @@ body.playing { background: var(--cream); }
       pubRec = null; closeScreens(); jingle();
       exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
       note(withMedal(T('En ligne ! Ton prout est dans le TOP PROUTS {0}', flag(country))));
+      if (groupNudge(function () { boardTab = 'mine'; openBoard(); })) return;
       boardTab = 'mine'; openBoard();
       askReview();
     }).catch(function (e) { $('pubOk').disabled = false; $('pubStatus').textContent = friendly(e); });
@@ -1819,6 +1840,7 @@ body.playing { background: var(--cream); }
     if (pubRec && (pubRec.score || 0) >= 5000 && (X.count || 0) >= 3) askReview();
     pubRec = null; closeScreens();
     note(withMedal(T('Enregistré ! Tu pourras le publier depuis Menu › Mes prouts')));
+    if (groupNudge(function () { can.classList.add('flipped'); fire().then(flipBackLater); })) return;
     can.classList.add('flipped'); fire().then(flipBackLater);
   });
   $('pubName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pubName').blur(); } });
@@ -2315,6 +2337,18 @@ body.playing { background: var(--cream); }
     $('gPseudo').value = lastPseudo; $('gformStatus').textContent = ''; $('gformOk').disabled = false;
     closeScreens(); openScreen('gformScreen'); // pas de focus automatique : sur iPhone le clavier + zoom à l'ouverture bloquaient l'écran
   }
+  // Arrivée par un lien d'invitation (…/app/#g=ABCDEF, où renvoie proutbox.com/i/#ABCDEF ; plus tard l'app iPhone appellera
+  // window.proutboxJoin(code)) : « Rejoindre » s'ouvre avec le code déjà écrit, il ne reste que le pseudo à donner.
+  function joinFromCode(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 6 || !online() || recording) return;
+    openGform('join'); $('gName').value = code; $('gformHint').textContent = T('TU ES INVITÉ : CHOISIS TON PSEUDO ET VALIDE');
+  }
+  window.proutboxJoin = joinFromCode;
+  (function () {
+    var m = /^#g=([A-Za-z]{6})$/.exec(location.hash || ''); if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    setTimeout(function () { joinFromCode(m[1]); }, 400);
+  })();
   $('gCreateBtn').addEventListener('click', function () { openGform('create'); });
   $('gJoinBtn').addEventListener('click', function () { openGform('join'); });
   $('gformCancel').addEventListener('click', openGroups);
@@ -2339,7 +2373,7 @@ body.playing { background: var(--cream); }
   // Instagram, Mail, AirDrop…) ; sans feuille de partage (ordinateur), il est copié.
   var INVITE_LINK = 'https://proutbox.com/i/';
   function inviteText(g) {
-    return T('Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}', g.pseudo || '', g.name, g.code, INVITE_LINK).trim();
+    return T('Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}', g.pseudo || '', g.name, g.code, INVITE_LINK + '#' + g.code).trim(); // le code suit le « # » : il n'est jamais envoyé au serveur du site
   }
   function sendInvite(g, say) {
     if (!g) return;

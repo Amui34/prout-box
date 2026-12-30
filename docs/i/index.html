@@ -20,7 +20,9 @@
 (function () {
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  location.replace(ios ? 'https://apps.apple.com/app/id6827309393' : 'https://proutbox.com/app/');
+  // le code du groupe suit le « # » du lien (…/i/#ABCDEF) : la version web ouvre « Rejoindre » avec ce code déjà écrit
+  var m = /^#([A-Za-z]{6})$/.exec(location.hash || '');
+  location.replace(ios ? 'https://apps.apple.com/app/id6827309393' : 'https://proutbox.com/app/' + (m ? '#g=' + m[1].toUpperCase() : ''));
 })();
 </script>
 </head>

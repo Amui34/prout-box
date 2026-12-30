@@ -521,5 +521,9 @@
   "COPIÉ, COLLE-LE DANS UN MESSAGE": "COPIADO, PÉGALO EN UN MENSAJE",
   "Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.": "Tus colegas reciben el enlace para descargar la app, el nombre del grupo, tu nombre y este código.",
   "Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}": "¡Alerta de gas! {0} te invita al grupo «{1}» en Prout Box: grabamos nuestros pedos y adivinamos quién ha sido. Tu código: {2}. Descarga la app, que urge: {3}",
-  "Noter Prout Box": "Valorar Prout Box"
+  "Noter Prout Box": "Valorar Prout Box",
+  "TU ES INVITÉ : CHOISIS TON PSEUDO ET VALIDE": "ESTÁS INVITADO: ELIGE TU APODO Y CONFIRMA",
+  "Joue avec tes potes": "Juega con tus colegas",
+  "Et maintenant": "Y ahora",
+  "Crée un groupe privé : chacun y envoie ses prouts, et vous devinez qui a pété.": "Crea un grupo privado: cada uno envía sus pedos y adivináis quién ha sido.",
 };

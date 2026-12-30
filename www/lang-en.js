@@ -521,5 +521,9 @@
   "COPIÉ, COLLE-LE DANS UN MESSAGE": "COPIED, PASTE IT IN A MESSAGE",
   "Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.": "Your friends get the link to download the app, the group name, your name and this code.",
   "Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}": "Gas alert! {0} invites you to the group “{1}” on Prout Box: we record our toots and guess who dealt it. Your code: {2}. Get the app, quick: {3}",
-  "Noter Prout Box": "Rate Prout Box"
+  "Noter Prout Box": "Rate Prout Box",
+  "TU ES INVITÉ : CHOISIS TON PSEUDO ET VALIDE": "YOU ARE INVITED: PICK YOUR NICKNAME AND CONFIRM",
+  "Joue avec tes potes": "Play with your friends",
+  "Et maintenant": "And now",
+  "Crée un groupe privé : chacun y envoie ses prouts, et vous devinez qui a pété.": "Create a private group: everyone sends their toots, and you guess who dealt it.",
 };
