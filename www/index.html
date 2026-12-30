@@ -1540,7 +1540,7 @@ body.playing { background: var(--cream); }
       playRecording(r).catch(function () {}); return;
     }
     if (r.stats && r.stats.recale) { recContext = null; note(withMedal(T('Gardé sur ce téléphone, mais le jury ne publie pas les voix !'))); can.classList.add('flipped'); fire().then(flipBackLater); return; }
-    if (recContext) { var rc = recContext; recContext = null; publishToGroup(r, rc); return; }
+    if (recContext) { var rc = recContext; recContext = null; rc.fresh = true; publishToGroup(r, rc); return; } // fresh : on vient de l'enregistrer
     if (online()) { openPublish(r); return; }
     note(T('Enregistré ! Écrase le coussin pour l’entendre'));
     can.classList.add('flipped'); fire().then(flipBackLater);
@@ -1817,6 +1817,7 @@ body.playing { background: var(--cream); }
   }
   // keep : on revient du choix du pays, on garde le nom tapé et la ville. from : 'board' quand on vient de TOP PROUTS › MOI.
   var pubFrom = null;
+  function backToGroup(msg) { pubRec = null; pubFrom = null; closeScreens(); openScreen('groupScreen'); loadGroup(); if (msg) setTimeout(function () { gStatus(msg); }, 600); } // la question venait d'un jeu de groupe
   function openPublish(r, keep, from) {
     pubRec = r; if (!keep) pubFrom = from || null;
     $('pubStatus').textContent = ''; $('pubOk').disabled = false;
@@ -1863,6 +1864,7 @@ body.playing { background: var(--cream); }
     publish(r).then(function () {
       pubRec = null; closeScreens(); jingle();
       exploit({ published: true, pubCount: (X.pubCount || 0) + 1 });
+      if (pubFrom === 'group') { backToGroup(T('EN LIGNE DANS LE TOP PROUTS {0}', flag(country))); return; }
       note(withMedal(T('En ligne ! Ton prout est dans le TOP PROUTS {0}', flag(country))));
       if (groupNudge(function () { boardTab = 'mine'; openBoard(); })) return;
       boardTab = 'mine'; openBoard();
@@ -1870,6 +1872,7 @@ body.playing { background: var(--cream); }
     }).catch(function (e) { $('pubOk').disabled = false; $('pubStatus').textContent = friendly(e); });
   });
   $('pubLater').addEventListener('click', function () {
+    if (pubFrom === 'group') { backToGroup(''); return; }
     if (pubFrom === 'board') { pubRec = null; pubFrom = null; closeScreens(); boardTab = 'mine'; openBoard(); return; }
     if (pubRec && (pubRec.score || 0) >= 5000 && (X.count || 0) >= 3) askReview();
     pubRec = null; closeScreens();
@@ -2263,7 +2266,7 @@ body.playing { background: var(--cream); }
   // MINI-JEUX (refait le 30/12/2026, demande de Noa : « on clique sur Qui a pété, puis on choisit le groupe ») : les trois jeux
   // d'abord, cliquables ; avec un seul groupe on entre tout de suite dans le jeu, avec plusieurs le même écran demande
   // « DANS QUEL GROUPE ? » (gPick). Puis ses groupes (cartes noires : toucher = entrer dans le groupe), puis le solo.
-  function games() { return [['guess', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')], ['jour', T('LE PROUT DU JOUR'), T('UN THÈME PAR JOUR, LE GROUPE NOTE')], ['imit', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')]]; }
+  function games() { return [['guess', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')], ['jour', T('LE PROUT DU JOUR'), T('FAIS MIEUX QUE TES POTES, LE GROUPE NOTE')], ['imit', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')]]; }
   var myGroups = [], gPick = null, gFrom = null;
   function groupCard(g) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
@@ -2639,13 +2642,12 @@ body.playing { background: var(--cream); }
     var others = gMembers.length - 1;
     $('gRow').classList.add('alone'); // « Inviter » en gros dans le bandeau
     var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
-    var theme = themeOfDay();
-    var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
-    var done = todays.some(function (r) { return r.mine; });
+    var todays = gRows.filter(function (r) { return r.kind === 'jour' && sameDay(r.created_at); });
+    var done = todays.some(function (r) { return r.mine; }), rivals = todays.filter(function (r) { return !r.mine; }).length;
     var best = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); })[0];
     hubGames = [
       { v: 'guess', t: T('QUI A PÉTÉ ?'), s: others < 1 ? T('Invite tes potes pour commencer.') : pool ? P(pool, '{0} prout attend son coupable.', '{0} prouts attendent leur coupable.') : T('Rien à renifler pour l’instant.') },
-      { v: 'jour', t: T('LE PROUT DU JOUR'), s: T('Thème imposé : {0}.', T(theme).toLowerCase()) + (done ? ' ' + T('Déjà fait aujourd’hui.') : '') },
+      { v: 'jour', t: T('LE PROUT DU JOUR'), s: done ? T('Déjà fait aujourd’hui.') : rivals ? P(rivals, '{0} prout à battre aujourd’hui.', '{0} prouts à battre aujourd’hui.') : T('Lâche le premier prout du jour.') },
       { v: 'imit', t: T('L’IMITATEUR'), s: best ? T('Record à battre : {0} %.', best.similarity || 0) : T('Refais un grand classique.') }
     ];
     hubGames.forEach(function (g) {
@@ -2676,7 +2678,7 @@ body.playing { background: var(--cream); }
     var ol = $('gBoard');
     rows.forEach(function (row, i) {
       var li = rowEl(i, row.author ? row.author.toUpperCase() : '???', proutName(row.title, row.species), (row.votes ? num(Number(row.avg).toFixed(1).replace('.', ',')) + ' / 5' : '–'), P(row.votes, '{0} VOTE', '{0} VOTES'));
-      if (row.kind === 'jour') tag2(li, T(row.theme || 'DÉFI DU JOUR'));
+      if (row.kind === 'jour') tag2(li, T('PROUT DU JOUR'));
       if (row.kind === 'imitation') tag2(li, T('IMITE {0} · {1} %', presetName(row.target), row.similarity || 0));
       var rate = null;
       li.addEventListener('click', function (e) {
@@ -2754,7 +2756,7 @@ body.playing { background: var(--cream); }
     if (!online()) return;
     curGroup = rc.group; gTab = rc.kind === 'jour' ? 'jour' : rc.kind === 'imitation' ? 'imit' : 'gallery'; // on revient dans le jeu d'où l'on vient
     closeScreens(); openScreen('groupScreen');
-    $('gTitle').textContent = rc.group.name.toUpperCase(); $('gCode').textContent = T('CODE : {0} · PARTAGER', rc.group.code);
+    $('gTitle').textContent = rc.group.name.toUpperCase() + ' ›'; $('gCode').textContent = T('Inviter');
     showView(); gStatus(T('ENVOI DANS LE GROUPE…'));
     var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
     var path, file = 'g' + r.id + '-' + Date.now().toString(36) + '.' + ext;
@@ -2769,6 +2771,8 @@ body.playing { background: var(--cream); }
       jingle(); note(''); loadGroup();
       if (rc.kind === 'imitation') exploit({ imit: Math.max(X.imit, rc.similarity || 0), imits: (X.imits || 0) + ((rc.similarity || 0) >= 80 ? 1 : 0) });
       setTimeout(function () { gStatus(rc.kind === 'imitation' ? T('IMITATION ENVOYÉE : {0} % DE RESSEMBLANCE', rc.similarity) : T('PROUT ENVOYÉ DANS LE GROUPE !')); }, 600);
+      // un prout qu'on vient d'enregistrer pour le groupe peut aussi aller au classement : la même question qu'en solo, puis retour au jeu
+      if (rc.fresh && !r.remoteId && !(r.stats && r.stats.recale)) setTimeout(function () { if (!$('groupScreen').hidden && $('pubScreen').hidden) openPublish(r, false, 'group'); }, 2000);
     }).catch(function (e) { loadGroup(); setTimeout(function () { gStatus(friendly(e)); }, 600); });
   }
   // --- Qui a pété ? ---
@@ -2818,16 +2822,17 @@ body.playing { background: var(--cream); }
     });
   }
   // --- Défis ---
+  // Le prout du jour d'un groupe (30/12/2026, Noa : « on met pas de thème, c'est juste tu proutes […] les autres essaient d'en faire
+  // un meilleur, et après ils jugent entre eux ») : chacun lâche le sien, le groupe note. Le thème du jour n'est plus affiché ;
+  // il part encore au serveur, sans quoi les apps 1.5 et antérieures ne montreraient pas ces prouts dans « aujourd'hui ».
   function renderJour() {
-    var box = $('gDefis'), theme = themeOfDay();
-    var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });
+    var box = $('gDefis');
+    var todays = gRows.filter(function (r) { return r.kind === 'jour' && sameDay(r.created_at); });
     var done = todays.some(function (r) { return r.mine; });
     var d1 = document.createElement('div'); d1.className = 'defi';
-    var h1 = document.createElement('h3'); h1.textContent = T('LE THÈME D’AUJOURD’HUI'); d1.appendChild(h1);
-    var th = document.createElement('p'); th.className = 'theme'; th.textContent = T(theme); d1.appendChild(th);
-    var p0 = document.createElement('p'); p0.textContent = T('CHACUN ENREGISTRE SON PROUT SUR LE THÈME, LE GROUPE NOTE.'); d1.appendChild(p0);
+    var p0 = document.createElement('p'); p0.textContent = T('LÂCHE TON MEILLEUR PROUT. TES POTES ESSAIENT DE FAIRE MIEUX, ET LE GROUPE NOTE.'); d1.appendChild(p0);
     var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'pxbtn'; b1.textContent = done ? T('● En refaire un') : T('● Enregistrer le mien');
-    b1.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'jour', theme: theme }); });
+    b1.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'jour', theme: themeOfDay() }); });
     d1.appendChild(b1); box.appendChild(d1);
     ghead(box, todays.length ? P(todays.length, '{0} PARTICIPATION AUJOURD’HUI', '{0} PARTICIPATIONS AUJOURD’HUI') + T(' · TOUCHE POUR ÉCOUTER') : T('PERSONNE N’A ENCORE OSÉ.'));
     renderGallery(todays, false);
@@ -2850,7 +2855,7 @@ body.playing { background: var(--cream); }
   }
   function startChallenge(rc) {
     recContext = rc; closeScreens();
-    note(rc.kind === 'jour' ? T('Défi du jour : {0} — à toi !', T(rc.theme)) : T('Imite {0} — à toi !', presetName(rc.target)));
+    note(rc.kind === 'jour' ? T('Prout du jour : à toi !') : T('Imite {0} — à toi !', presetName(rc.target)));
     setTimeout(function () { if (!recording) startRec(); }, 500);
   }
   // 0-100 : how close the recording's stats are to the classic's
