@@ -7,6 +7,7 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 | Semaine | Téléchargements | Notes (moyenne) | Rétention J7 | Parties / partages | Abonnés réseaux | Remarque |
 |---|---|---|---|---|---|---|
 | 18/12/2026 | inconnu (à lire dans App Store Connect › Analytics) | 3 notes en France, moyenne 5 ; 0 aux États-Unis et en Espagne | inconnue | 50 appareils ont ouvert l'app (rangs de pionnier, tests compris), 36 prouts en ligne dont une trentaine de la maison, 4 groupes, 26 votes, 0 publication en 24 h | pas de compte | 1.4.1 en boutique depuis le 10/12 |
+| 30/12/2026 | inconnu (à lire dans App Store Connect › Analytics) | 5 notes en France, moyenne 5 ; 0 aux États-Unis et en Espagne | inconnue | 80 appareils ont ouvert l'app (tests compris), 47 prouts en ligne dont la plupart de la maison, 2 publiés en 24 h, 45 votes, 7 groupes créés mais 0 prout envoyé dans un groupe | pas de compte | 1.5 en boutique, 1.5.1 en attente chez Apple ; le jeu en groupe ne démarre pas : c'est la priorité |
 
 ## Verdict de la semaine
 - Ce qui marche : l'app est en ligne et à jour (1.4.1 en France, aux États-Unis et en Espagne), la version web aussi, le robot de modération tourne.
