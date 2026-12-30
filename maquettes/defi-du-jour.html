@@ -22,13 +22,19 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @media (min-height: 960px) { .phone { top: 50%; transform: translateY(-50%); border-radius: 28px; } }
 .s { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(18px + env(safe-area-inset-top)) 20px 0; }
 .s[hidden], .band[hidden] { display: none; }
-.s.top > .lab:first-child { margin-top: 9vh; }
 .lab { font-family: var(--lab); font-weight: 500; font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase; margin: 0; }
 .back { align-self: flex-start; font-size: 26px; line-height: 1; padding: 4px 14px 8px 0; }
 .huge { font-family: var(--xb); font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -.5px; margin: 8px 0 0; font-size: min(17vw, 74px); }
 .huge.sm { font-size: min(13.5vw, 58px); }
 .sub { font-size: 15px; line-height: 1.35; margin: 12px 0 0; max-width: 30ch; }
 .mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 12px; }
+.mid.c { text-align: center; align-items: center; }
+.mid.c > * { width: 100%; }
+.mid.c .sub { max-width: 26ch; margin-left: auto; margin-right: auto; }
+.huge.xl { font-size: min(30vw, 128px); }
+#mystVerdict { font-size: min(22vw, 96px); white-space: nowrap; }
+#myst .huge, #duel .huge { font-size: min(14.5vw, 62px); }
+#myst .mid, #duel .mid { padding-bottom: 6vh; }
 .band { margin: 0 -20px; background: var(--ink); color: var(--bg); min-height: 96px; padding: 0 22px calc(env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0; }
 .band b { font-family: var(--xb); font-weight: 800; font-size: 40px; text-transform: uppercase; color: var(--or); letter-spacing: -.3px; line-height: 1; }
 .band .lnk { font-size: 16px; text-decoration: underline; text-underline-offset: 4px; color: var(--bg); padding: 12px 0; }
@@ -46,10 +52,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .tag.ok { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .streak { margin-top: 22px; display: flex; align-items: baseline; gap: 10px; }
 .streak b { font-family: var(--xb); font-size: 54px; line-height: .9; }
-.mock { font-size: 12px; line-height: 1.4; opacity: .6; margin: 18px 0 0; }
+.mock { font-size: 12px; line-height: 1.4; opacity: .6; margin: 0; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); flex-shrink: 0; }
 
 /* le bouton d'écoute : orange, vert tant que ça sonne */
-.ear { width: min(46vw, 190px); aspect-ratio: 1; border-radius: 50%; background: var(--or); align-self: center; display: grid; place-items: center; margin: 26px 0 4px; box-shadow: 10px 12px 0 rgba(22,21,20,.14); transition: transform .08s, background .12s; flex-shrink: 0; }
+.ear { width: min(56vw, 230px) !important; aspect-ratio: 1; border-radius: 50%; background: var(--or); align-self: center; display: grid; place-items: center; margin: 40px 0 4px; box-shadow: 10px 12px 0 rgba(22,21,20,.14); transition: transform .08s, background .12s; flex-shrink: 0; }
 .ear::before { content: ""; border-left: 44px solid var(--ink); border-top: 28px solid transparent; border-bottom: 28px solid transparent; margin-left: 12px; }
 .ear.on { background: var(--gr); transform: scale(.94); }
 .earl { align-self: center; margin-top: 14px; }
@@ -62,20 +68,21 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .choices button:active { background: var(--ink); color: var(--bg); }
 
 /* résultats : barres */
-.bars { margin-top: 20px; }
-.bar { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.2); }
+.bars { margin-top: 26px; text-align: left; }
+.bar { position: relative; display: flex; align-items: center; gap: 10px; height: 54px; margin-top: 8px; padding: 0 12px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.2); }
 .bar > span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(22,21,20,.12); transition: width .7s cubic-bezier(.2,.8,.2,1); }
 .bar.good > span { background: var(--or); }
 .bar b, .bar em, .bar u { position: relative; }
-.bar b { font-family: var(--xb); font-weight: 800; font-size: 19px; text-transform: uppercase; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar u { text-decoration: none; font-family: var(--lab); font-size: 9px; letter-spacing: 1.8px; background: var(--ink); color: var(--bg); padding: 4px 7px; border-radius: 99px; }
+.bar b { font-family: var(--xb); font-weight: 800; font-size: 17px; text-transform: uppercase; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar u { text-decoration: none; font-family: var(--lab); font-size: 8px; letter-spacing: 1.2px; background: var(--ink); color: var(--bg); padding: 4px 6px; border-radius: 99px; }
+.bar { gap: 7px !important; }
 .bar em { font-style: normal; font-family: var(--xb); font-size: 19px; }
 .who { font-size: 14px; line-height: 1.4; margin: 14px 0 0; }
 .say { min-height: 18px; margin: 12px 0 0; font-family: var(--lab); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
 
 /* duel : deux pads */
-.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
-.duel button { aspect-ratio: 1 / 1.15; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; text-align: left; transition: transform .08s, background .12s; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 34px; }
+.duel button { aspect-ratio: 1 / 1.45; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; text-align: left; transition: transform .08s, background .12s; }
 .duel button:nth-child(1) { background: var(--or); }
 .duel button:nth-child(2) { background: var(--ink); color: var(--bg); }
 .duel button.on { background: var(--gr); color: var(--ink); transform: scale(.95); }
@@ -84,10 +91,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .band.vote button { flex: 1; text-align: left; }
 .band.vote button + button { text-align: right; }
 @media (max-height: 620px) {
-  .huge { font-size: min(14vw, 54px); } .huge.sm { font-size: min(12vw, 46px); }
-  .ear { width: 120px; margin-top: 14px; } .ear::before { border-left-width: 30px; border-top-width: 19px; border-bottom-width: 19px; }
+  .huge { font-size: min(14vw, 54px); } .huge.xl { font-size: min(24vw, 84px); }
+  .ear { width: 120px !important; margin-top: 14px; } .ear::before { border-left-width: 30px; border-top-width: 19px; border-bottom-width: 19px; }
   .choices button { min-height: 54px; } .band { min-height: 78px; } .band b { font-size: 32px; }
-  .row { padding: 14px 0; } .row .t b { font-size: 28px; } .streak b { font-size: 40px; } .bar { height: 38px; margin-top: 6px; } .bars { margin-top: 12px; } .duel { margin-top: 14px; } .duel button { aspect-ratio: 1 / .9; }
+  .row { padding: 14px 0; } .row .t b { font-size: 28px; } .streak b { font-size: 40px; } .bar { height: 40px; margin-top: 6px; } .bars { margin-top: 12px; } .duel { margin-top: 14px; } .duel button { aspect-ratio: 1 / .9; }
 }
 </style>
 </head>
@@ -95,36 +102,33 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 <div class="phone">
 
   <!-- 0. les défis du jour -->
-  <section class="s top" id="home">
-    <p class="lab" id="dayLab"></p>
-    <h1 class="huge">Défis<br>du jour</h1>
-    <p class="sub">Les mêmes pour tout le monde. Un essai chacun, et on recommence demain.</p>
-    <button class="row" id="goMyst" type="button"><span class="t"><b>Prout mystère</b><small>Écoute. D’où vient ce prout ?</small></span><span class="tag" id="tagMyst">À faire</span></button>
-    <button class="row" id="goDuel" type="button"><span class="t"><b>Duel du jour</b><small>Deux prouts. Lequel est le meilleur ?</small></span><span class="tag" id="tagDuel">À faire</span></button>
-    <div class="streak"><b id="streakN">3</b><p class="lab">jours de suite</p></div>
-    <p class="mock">Maquette : les prouts, les pays et les pourcentages sont des exemples. <button id="reset" type="button" style="text-decoration:underline">Recommencer</button></p>
+  <section class="s" id="home">
+    <div class="mid">
+      <p class="lab" id="dayLab"></p>
+      <h1 class="huge">Défis<br>du jour</h1>
+      <button class="row" id="goMyst" type="button"><span class="t"><b>Prout mystère</b><small>D’où vient ce prout ?</small></span><span class="tag" id="tagMyst">À faire</span></button>
+      <button class="row" id="goDuel" type="button"><span class="t"><b>Duel du jour</b><small>Lequel est le meilleur ?</small></span><span class="tag" id="tagDuel">À faire</span></button>
+      <div class="streak"><b id="streakN">3</b><p class="lab">jours de suite</p></div>
+    </div>
+    <p class="mock">Maquette : prouts, pays et pourcentages sont des exemples. <button id="reset" type="button" style="text-decoration:underline">Recommencer</button></p>
   </section>
 
   <!-- 1. prout mystère : la question -->
   <section class="s" id="myst" hidden>
     <button class="back" data-to="home" type="button" aria-label="Retour">‹</button>
-    <p class="lab" id="mystLab"></p>
-    <h1 class="huge sm">D’où vient<br>ce prout ?</h1>
-    <div class="mid">
+    <div class="mid c">
+      <h1 class="huge">D’où vient<br>ce prout ?</h1>
       <button class="ear" id="mystEar" type="button" aria-label="Écouter"></button>
-      <p class="lab earl" id="mystHint">Touche pour écouter</p>
     </div>
     <div class="choices" id="mystChoices"></div>
   </section>
 
   <!-- 1 bis. prout mystère : la réponse -->
-  <section class="s top" id="mystEnd" hidden>
-    <p class="lab" id="mystEndLab"></p>
-    <h1 class="huge" id="mystVerdict"></h1>
-    <p class="sub" id="mystTruth"></p>
-    <div class="mid" style="justify-content:flex-start">
+  <section class="s" id="mystEnd" hidden>
+    <div class="mid c">
+      <h1 class="huge xl" id="mystVerdict"></h1>
+      <p class="sub" id="mystTruth"></p>
       <div class="bars" id="mystBars"></div>
-      <p class="who" id="mystWho"></p>
       <p class="say" id="mystSay"></p>
     </div>
     <div class="band"><button id="mystShare" type="button"><b>Partager</b></button><button class="lnk" data-to="home" type="button">Continuer</button></div>
@@ -133,23 +137,20 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   <!-- 2. duel du jour : la question -->
   <section class="s" id="duel" hidden>
     <button class="back" data-to="home" type="button" aria-label="Retour">‹</button>
-    <p class="lab" id="duelLab"></p>
-    <h1 class="huge sm">Lequel est<br>le meilleur ?</h1>
-    <div class="mid">
-      <div class="duel"><button id="padA" type="button"><span>Touche pour écouter</span><b>A</b></button><button id="padB" type="button"><span>Touche pour écouter</span><b>B</b></button></div>
+    <div class="mid c">
+      <h1 class="huge">Lequel est<br>le meilleur ?</h1>
+      <div class="duel"><button id="padA" type="button"><span>À ma gauche</span><b>A</b></button><button id="padB" type="button"><span>À ma droite</span><b>B</b></button></div>
     </div>
     <div class="band hint" id="duelHint"><p>Écoute les deux, puis vote</p></div>
     <div class="band vote" id="duelVote" hidden><button id="voteA" type="button"><b>Le A</b></button><button id="voteB" type="button"><b>Le B</b></button></div>
   </section>
 
   <!-- 2 bis. duel du jour : le résultat -->
-  <section class="s top" id="duelEnd" hidden>
-    <p class="lab" id="duelEndLab"></p>
-    <h1 class="huge" id="duelPct"></h1>
-    <p class="sub" id="duelLine"></p>
-    <div class="mid" style="justify-content:flex-start">
+  <section class="s" id="duelEnd" hidden>
+    <div class="mid c">
+      <h1 class="huge xl" id="duelPct"></h1>
+      <p class="sub" id="duelLine"></p>
       <div class="bars" id="duelBars"></div>
-      <p class="who" id="duelWho"></p>
       <p class="say" id="duelSay"></p>
     </div>
     <div class="band"><button id="duelShare" type="button"><b>Partager</b></button><button class="lnk" data-to="home" type="button">Continuer</button></div>
@@ -203,7 +204,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
   // ---------- accueil ----------
   function paintHome() {
-    $('dayLab').textContent = 'N° ' + DAY.n + ' · ' + DAY.date;
+    $('dayLab').textContent = 'Aujourd’hui · ' + DAY.date;
     [['Myst', 'myst'], ['Duel', 'duel']].forEach(function (p) { var t = $('tag' + p[0]); t.textContent = done[p[1]] ? 'Fait' : 'À faire'; t.classList.toggle('ok', done[p[1]]); });
     $('streakN').textContent = streak + (done.myst && done.duel ? 1 : 0);
   }
@@ -213,8 +214,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
   // ---------- prout mystère ----------
   var M = DAY.myst;
-  $('mystLab').textContent = $('mystEndLab').textContent = 'Prout mystère n° ' + DAY.n;
-  $('mystEar').addEventListener('click', function () { $('mystHint').textContent = 'Réécoute autant que tu veux'; play(M.sound, $('mystEar')); });
+  $('mystEar').addEventListener('click', function () { play(M.sound, $('mystEar')); });
   M.choices.forEach(function (c) {
     var b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b');
     b.type = 'button'; i.textContent = flag(c.cc); n.textContent = c.name; b.appendChild(i); b.appendChild(n);
@@ -226,21 +226,19 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     var ok = pick.cc === M.answer, truth = M.choices.filter(function (c) { return c.cc === M.answer; })[0];
     done.myst = true;
     $('mystVerdict').textContent = ok ? 'Trouvé !' : 'Raté.';
-    $('mystTruth').textContent = 'Ce prout vient du ' + truth.name + ' ' + flag(truth.cc) + '. ' + (ok ? 'Seulement ' + truth.pct + ' % des joueurs l’ont trouvé.' : truth.pct + ' % des joueurs l’ont trouvé.');
+    $('mystTruth').textContent = (ok ? 'Quel nez. ' : '') + 'Ce prout vient du ' + truth.name + '.';
     var box = $('mystBars'); box.innerHTML = '';
     M.choices.slice().sort(function (a, b) { return b.pct - a.pct; }).forEach(function (c) { bar(box, flag(c.cc) + '  ' + c.name, c.pct, c.cc === M.answer, c.cc === pick.cc); });
-    $('mystWho').textContent = '« ' + M.title + ' », ' + M.pts + ' points, signé ' + M.by + '. ' + M.players + ' joueurs aujourd’hui.';
-    mystText = 'Prout mystère n° ' + DAY.n + ' : ' + (ok ? 'trouvé' : 'raté') + '. Et toi, tu devines d’où il vient ? proutbox.com';
+    mystText = 'Prout mystère du jour : ' + (ok ? 'trouvé' : 'raté') + '. Et toi, tu devines d’où il vient ? proutbox.com';
     $('mystSay').textContent = ''; show('mystEnd');
   }
   $('mystShare').addEventListener('click', function () { $('mystSay').textContent = 'Message envoyé : « ' + mystText + ' »'; });
 
   // ---------- duel du jour ----------
   var D = DAY.duel, heard = { a: false, b: false };
-  $('duelLab').textContent = $('duelEndLab').textContent = 'Duel du jour n° ' + DAY.n;
   [['a', 'padA'], ['b', 'padB']].forEach(function (p) {
     $(p[1]).addEventListener('click', function () {
-      play(D[p[0]].sound, $(p[1])); heard[p[0]] = true; $(p[1]).classList.add('heard'); $(p[1]).firstChild.textContent = 'Réécouter';
+      play(D[p[0]].sound, $(p[1])); heard[p[0]] = true;
       if (heard.a && heard.b) { $('duelHint').hidden = true; $('duelVote').hidden = false; }
     });
   });
@@ -251,8 +249,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     $('duelLine').textContent = mine.pct >= 50 ? 'ont voté comme toi. Tu as l’oreille du peuple.' : 'ont voté comme toi. Tu as des goûts à part.';
     var box = $('duelBars'); box.innerHTML = '';
     bar(box, 'A · ' + D.a.title, D.a.pct, D.a.pct >= D.b.pct, k === 'a'); bar(box, 'B · ' + D.b.title, D.b.pct, D.b.pct > D.a.pct, k === 'b');
-    $('duelWho').textContent = 'A : ' + D.a.by + ' ' + flag(D.a.cc) + '   ·   B : ' + D.b.by + ' ' + flag(D.b.cc) + '   ·   ' + D.votes + ' votes aujourd’hui.';
-    duelText = 'Duel du jour n° ' + DAY.n + ' : j’ai voté ' + (k === 'a' ? 'A' : 'B') + ', comme ' + mine.pct + ' % des joueurs. Et toi ? proutbox.com';
+    duelText = 'Duel du jour : j’ai voté ' + (k === 'a' ? 'A' : 'B') + ', comme ' + mine.pct + ' % des joueurs. Et toi ? proutbox.com';
     $('duelSay').textContent = ''; show('duelEnd');
   }
   $('voteA').addEventListener('click', function () { vote('a'); });
