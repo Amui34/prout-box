@@ -508,5 +508,17 @@
   "Classique": "Classic",
   "SUR CE PAD": "ON THIS PAD",
   "Boîte à musique": "Music box",
-  "Le prout du pad": "The pad’s toot"
+  "Le prout du pad": "The pad’s toot",
+  "{0} s sur {1} s": "{0} s of {1} s",
+  "Continuer": "Continue",
+  "Couper": "Trim",
+  "Couper le début ou la fin": "Trim the start or the end",
+  "Couper ton prout": "Trim your toot",
+  "Écouter": "Listen",
+  "Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.": "Text it to your friends: they tap “Join” in Mini-games and type this code.",
+  "Garde le meilleur": "Keep the best bit",
+  "Glisse les deux bords : seule la partie entre les deux est gardée.": "Drag the two edges: only the part between them is kept.",
+  "IMPOSSIBLE DE COUPER CE PROUT": "THIS TOOT CAN’T BE TRIMMED",
+  "Inviter tes potes": "Invite your friends",
+  "Le code de ton groupe": "Your group code"
 };

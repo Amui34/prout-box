@@ -317,6 +317,19 @@ body.playing { background: var(--cream); }
 #scoreScreen .play { flex-shrink: 0; }
 #scoreScreen.typing #bigScore, #scoreScreen.typing #jury, #scoreScreen.typing #juryTotal, #scoreScreen.typing #scoreReplay, #scoreScreen.typing .pname .hint { display: none; }
 .pg .ask { font-size: min(21vw, 92px); max-width: 320px; }
+#scoreCut { padding: 12px 0 0; } #scoreScreen.typing #scoreCut { display: none; }
+#cutScreen .ask { font-size: min(15vw, 64px); }
+.pg .cutw { position: relative; width: 100%; max-width: 340px; height: 120px; margin-top: 26px; touch-action: none; cursor: ew-resize; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pg .cutw canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pg .cutw .sh { position: absolute; top: 0; bottom: 0; background: rgba(239, 235, 225, .8); pointer-events: none; }
+.pg .cutw .sh.l { left: 0; } .pg .cutw .sh.r { right: 0; }
+.pg .cutw .hd { position: absolute; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--or); pointer-events: none; }
+.pg .cutw .hd::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 44px; margin: -22px 0 0 -11px; border-radius: 11px; background: var(--or); }
+.pg .cutw .ph { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink2); pointer-events: none; }
+.pg .mid .cutlen { margin-top: 20px; color: var(--ink2); }
+#cutScreen .play { margin-top: 18px; flex-shrink: 0; }
+.pg .invc { font-size: min(23vw, 100px); letter-spacing: 3px; margin-top: 10px; color: var(--ink2); }
+@media (max-height: 620px) { #scoreCut { padding-top: 6px; font-size: 13px; } .pg .cutw { height: 90px; margin-top: 16px; } #cutScreen .play { width: 52px; height: 52px; margin-top: 12px; } }
 .pg .mid .note2 { font-size: 16px; line-height: 1.35; margin-top: 16px; max-width: 320px; }
 .pg .mid .status { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--or-dd); min-height: 1.5em; margin-top: 12px; text-shadow: none; }
 .play { width: 60px; height: 60px; border-radius: 50%; background: var(--or); border: 0; display: grid; place-items: center; margin-top: 26px; cursor: pointer; padding: 0; }
@@ -378,6 +391,8 @@ body.playing { background: var(--cream); }
 /* le bandeau du bas : le bouton principal en gros, les autres en liens */
 .ls .row { margin: auto -22px 0; padding: 18px 26px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink2); color: var(--cream); display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 16px; flex-shrink: 0; }
 .ls .row.nob { display: none; }
+.ls .row.alone #gCode { order: -1; font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); text-decoration: none; }
+.ls .row.alone #gPlay { font: 400 14px/1.3 var(--txt); text-transform: none; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
 .ls .pxbtn { font: 400 34px/.9 var(--xb); text-transform: uppercase; color: var(--or); background: none; border: 0; box-shadow: none; padding: 0; text-shadow: none; transform: none; }
 .ls .pxbtn:active { transform: none; box-shadow: none; }
 .ls .pxbtn.dim { font: 400 14px/1.3 var(--txt); text-transform: none; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; border: 0; }
@@ -591,6 +606,7 @@ body.playing { background: var(--cream); }
       <span class="lab hint">Touche pour écrire le tien</span>
     </label>
     <button class="play" id="scoreReplay" type="button" aria-label="Réécouter"></button>
+    <button class="lnk" id="scoreCut" type="button" hidden>Couper le début ou la fin</button>
     <p class="status" id="scoreStatus"></p>
   </div>
   <div class="band two"><button id="scoreOk" type="button"><b>Garder</b></button><button class="lnk" id="scoreTrash" type="button">Jeter</button></div>
@@ -627,6 +643,30 @@ body.playing { background: var(--cream); }
     <p class="status" id="pubStatus"></p>
   </div>
   <div class="band two"><button id="pubOk" type="button"><b>Publier</b></button><button class="lnk" id="pubLater" type="button">Plus tard</button></div>
+</div>
+
+<!-- Couper un prout avant de le garder : la forme du son et deux bords à glisser -->
+<div class="screen pg" id="cutScreen" hidden role="dialog" aria-label="Couper ton prout">
+  <div class="mid">
+    <div class="huge ask">Garde le meilleur</div>
+    <p class="note2">Glisse les deux bords : seule la partie entre les deux est gardée.</p>
+    <div class="cutw" id="cutWave"><canvas id="cutCanvas"></canvas><i class="sh l"></i><i class="sh r"></i><u class="ph" id="cutHead" hidden></u><b class="hd a"></b><b class="hd b"></b></div>
+    <p class="lab cutlen" id="cutLen"></p>
+    <button class="play" id="cutPlay" type="button" aria-label="Écouter"></button>
+    <p class="status" id="cutStatus"></p>
+  </div>
+  <div class="band two"><button id="cutOk" type="button"><b>Couper</b></button><button class="lnk" id="cutCancel" type="button">Annuler</button></div>
+</div>
+
+<!-- Inviter dans un groupe : le code en grand, un bouton qui ouvre la feuille de partage du téléphone -->
+<div class="screen pg" id="inviteScreen" hidden role="dialog" aria-label="Inviter tes potes">
+  <div class="mid">
+    <p class="lab">Le code de ton groupe</p>
+    <div class="huge invc" id="invCode"></div>
+    <p class="note2">Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.</p>
+    <p class="status" id="invStatus"></p>
+  </div>
+  <div class="band two"><button id="invGo" type="button"><b>Inviter</b></button><button class="lnk" id="invLater" type="button">Plus tard</button></div>
 </div>
 
 <!-- Retro screen 4: pick your country -->
@@ -1274,7 +1314,7 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen'].forEach(function (id) { $(id).hidden = true; }); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen'].forEach(function (id) { $(id).hidden = true; }); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
@@ -1286,7 +1326,9 @@ body.playing { background: var(--cream); }
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
     medalsScreen: function () { if (xTab !== 'home') { xTab = 'home'; renderExploits(); } else closeScreens(); },
-    shareScreen: function () { closeShare(); }
+    shareScreen: function () { closeShare(); },
+    cutScreen: function () { cutBack(); },
+    inviteScreen: function () { $('invLater').click(); }
   };
   Object.keys(BACK).forEach(function (id) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'back'; b.textContent = '‹'; b.setAttribute('aria-label', T('Retour'));
@@ -1394,6 +1436,7 @@ body.playing { background: var(--cream); }
   function scoreNameRefresh() {
     var r = pending; titleAuto = $('titleIn').value;
     $('scoreName').hidden = !r || !titleAuto || mine.indexOf(r) >= 0 || !!(r.stats && r.stats.recale);
+    $('scoreCut').hidden = !r || mine.indexOf(r) >= 0 || !(r.stats && r.stats.len >= .8); // un prout pas encore gardé, assez long pour être coupé
     fitTitle();
   }
   $('titleIn').addEventListener('focus', function () {
@@ -1450,6 +1493,120 @@ body.playing { background: var(--cream); }
     can.classList.add('flipped'); fire().then(flipBackLater);
   }
   $('scoreTrash').addEventListener('click', function () { var was = pending, rc = recContext; pending = null; recContext = null; closeScreens(); if (rc && rc.kind === 'pad') { openMusic(); return; } if (was) note(T('Prout jeté')); });
+
+  // ================= couper un prout avant de le garder =================
+  // Sur le verdict, « Couper le début ou la fin » ouvre cet écran : la forme du son et deux bords à glisser (on touche, le bord
+  // le plus proche vient sous le doigt ; au relâchement la partie gardée se rejoue). « Couper » rend cette partie en WAV mono
+  // (44,1 kHz jusqu'à 3,2 s, 22 kHz au-delà : toujours sous la limite de 300 Ko par fichier), puis le jury la réécoute :
+  // le score, l'espèce et le contrôle « voix » sont ceux de ce qui sera gardé et publié.
+  var cut = null, CUT_MIN = .3;
+  function cutStop() {
+    if (!cut) return;
+    if (cut.src) { try { cut.src.stop(); } catch (e) {} cut.src = null; }
+    cancelAnimationFrame(cut.raf); $('cutHead').hidden = true;
+  }
+  function cutActive(buf) { // la partie qui fait du bruit, avec un peu de marge : c'est la coupe proposée à l'ouverture
+    var d = buf.getChannelData(0), win = Math.max(1, Math.floor(buf.sampleRate / 50)), first = -1, last = -1, dur = buf.duration;
+    for (var i = 0, k = 0; i < d.length; i += win, k++) {
+      var q = 0, n = Math.min(win, d.length - i);
+      for (var j = 0; j < n; j++) q += d[i + j] * d[i + j];
+      if (Math.sqrt(q / n) > .03) { if (first < 0) first = k; last = k; }
+    }
+    if (first < 0) return [0, dur];
+    var a = Math.max(0, first / 50 - .1), b = Math.min(dur, (last + 1) / 50 + .15);
+    return (b - a < CUT_MIN || dur - (b - a) < .2) ? [0, dur] : [a, b];
+  }
+  function cutDraw() {
+    var cv = $('cutCanvas'), box = $('cutWave'), dpr = window.devicePixelRatio || 1;
+    var W = Math.max(1, Math.round(box.clientWidth * dpr)), H = Math.max(1, Math.round(box.clientHeight * dpr));
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), d = cut.buf.getChannelData(0), step = 5 * dpr, n = Math.max(1, Math.floor(W / step)), per = Math.max(1, Math.floor(d.length / n)), mx = 0, lv = [];
+    for (var i = 0; i < n; i++) {
+      var q = 0, c = 0, o = i * per;
+      for (var j = 0; j < per && o + j < d.length; j += 4) { q += d[o + j] * d[o + j]; c++; }
+      var v = Math.sqrt(q / Math.max(1, c)); lv.push(v); if (v > mx) mx = v;
+    }
+    g.fillStyle = '#161514';
+    for (var k = 0; k < n; k++) { var h = Math.max(2 * dpr, (mx ? lv[k] / mx : 0) * H * .92); g.fillRect(k * step + dpr, (H - h) / 2, step - 2 * dpr, h); }
+  }
+  function cutPaint() {
+    var c = cut, w = $('cutWave'), dur = c.buf.duration, f = function (x) { return num(x.toFixed(1).replace('.', ',')); };
+    w.querySelector('.sh.l').style.width = (c.a / dur * 100) + '%';
+    w.querySelector('.sh.r').style.width = ((1 - c.b / dur) * 100) + '%';
+    w.querySelector('.hd.a').style.left = (c.a / dur * 100) + '%';
+    w.querySelector('.hd.b').style.left = (c.b / dur * 100) + '%';
+    $('cutLen').textContent = T('{0} s sur {1} s', f(c.b - c.a), f(dur));
+  }
+  function cutPlay() {
+    if (!cut || !unlockAudio()) return;
+    cutStop();
+    var c = cut, s = ctx.createBufferSource(), g = ctx.createGain(), len = c.b - c.a, head = $('cutHead'), t0 = performance.now();
+    s.buffer = c.buf; g.gain.value = .55; s.connect(g); g.connect(master); s.start(0, c.a, len); keepAudio(len); c.src = s;
+    head.hidden = false;
+    (function step() { // le repère suit l'horloge de la page : celle du moteur audio met un instant à repartir
+      if (cut !== c || c.src !== s) return;
+      var p = (performance.now() - t0) / 1000;
+      if (p >= len) { head.hidden = true; c.src = null; return; }
+      head.style.left = ((c.a + p) / c.buf.duration * 100) + '%'; c.raf = requestAnimationFrame(step);
+    })();
+  }
+  function cutBack() { cutStop(); cut = null; $('cutScreen').hidden = true; $('scoreScreen').hidden = false; }
+  function openCut() {
+    var r = pending; if (!r || !unlockAudio()) return;
+    var title = $('titleIn').value !== titleAuto ? $('titleIn').value : ''; // un nom écrit par le joueur est gardé ; une proposition sera refaite
+    var go = function (buf) {
+      if (pending !== r) return;
+      r.buffer = buf; var sel = cutActive(buf);
+      cut = { r: r, buf: buf, a: sel[0], b: sel[1], src: null, raf: 0, title: title };
+      $('cutStatus').textContent = ''; $('cutOk').disabled = false;
+      $('scoreScreen').hidden = true; openScreen('cutScreen'); cutDraw(); cutPaint();
+    };
+    if (r.buffer) go(r.buffer); else decodeBlob(r.blob).then(go, function () { $('scoreStatus').textContent = T('IMPOSSIBLE DE COUPER CE PROUT'); });
+  }
+  $('scoreCut').addEventListener('click', openCut);
+  $('cutPlay').addEventListener('click', cutPlay);
+  $('cutCancel').addEventListener('click', cutBack);
+  (function () {
+    var box = $('cutWave'), which = null;
+    var at = function (e) { var b = box.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * cut.buf.duration; };
+    var move = function (e) {
+      var t = at(e), c = cut, gap = Math.min(CUT_MIN, c.buf.duration);
+      if (which === 'a') c.a = Math.max(0, Math.min(t, c.b - gap)); else c.b = Math.min(c.buf.duration, Math.max(t, c.a + gap));
+      cutPaint();
+    };
+    box.addEventListener('pointerdown', function (e) {
+      if (!cut || $('cutOk').disabled) return;
+      e.preventDefault(); cutStop();
+      var t = at(e); which = Math.abs(t - cut.a) <= Math.abs(t - cut.b) ? 'a' : 'b';
+      try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      move(e);
+    });
+    box.addEventListener('pointermove', function (e) { if (which && cut) move(e); });
+    box.addEventListener('pointerup', function () { if (!which) return; which = null; if (cut) cutPlay(); });
+    box.addEventListener('pointercancel', function () { which = null; });
+  })();
+  $('cutOk').addEventListener('click', function () {
+    var c = cut; if (!c) return;
+    cutStop();
+    if (c.a < .02 && c.buf.duration - c.b < .02) { cutBack(); return; } // rien n'est retiré : le prout reste tel quel
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, len = c.b - c.a, sr = len <= 3.2 ? 44100 : 22050;
+    $('cutOk').disabled = true; $('cutStatus').textContent = T('Analyse du prout…');
+    var fail = function () { if (cut === c) { $('cutOk').disabled = false; $('cutStatus').textContent = T('IMPOSSIBLE DE COUPER CE PROUT'); } };
+    try {
+      var oc = new OAC(1, Math.max(1, Math.ceil(len * sr)), sr), src = oc.createBufferSource();
+      src.buffer = c.buf; src.connect(oc.destination); src.start(0, c.a, len);
+      Promise.resolve(oc.startRendering()).then(function (out) {
+        var d = out.getChannelData(0), f = Math.min(Math.floor(sr * .008), d.length >> 1); // 8 ms de fondu à chaque bout : pas de clic
+        for (var i = 0; i < f; i++) { d[i] *= i / f; d[d.length - 1 - i] *= i / f; }
+        var blob = wavBlob(out);
+        return analyzeBlob(blob).then(function (st) { return { blob: blob, st: st }; });
+      }).then(function (res) {
+        if (cut !== c || pending !== c.r) return;
+        var r = c.r; r.blob = res.blob; r.buffer = null; r.stats = res.st; r.score = res.st.score; r.title = c.title;
+        cut = null; $('cutScreen').hidden = true; openScore(r);
+      }).catch(fail);
+    } catch (e) { fail(); }
+  });
 
   // ================= online: Supabase (see supabase/schema.sql) =================
   // No account: a secret device id (uuid in localStorage) is the token for publishing, voting, reporting, deleting.
@@ -2157,7 +2314,7 @@ body.playing { background: var(--cream); }
     $('gformOk').disabled = true; $('gformStatus').textContent = T('ENVOI…');
     try { localStorage.setItem('proutbox.pseudo', p); } catch (e) {}
     var call = gformMode === 'create' ? rpc('create_group', { p_device: device, p_name: a, p_pseudo: p }) : rpc('join_group', { p_device: device, p_code: a.toUpperCase(), p_pseudo: p });
-    call.then(function (rows) { jingle(); if (gformMode === 'create' && !X.created) exploit({ created: true }); openGroup(rows[0]); }).catch(function (e) { $('gformOk').disabled = false; $('gformStatus').textContent = friendly(e); });
+    call.then(function (rows) { jingle(); if (gformMode === 'create' && !X.created) exploit({ created: true }); if (gformMode === 'create') openInvite(rows[0]); else openGroup(rows[0]); }).catch(function (e) { $('gformOk').disabled = false; $('gformStatus').textContent = friendly(e); });
   });
   function openGroup(g) {
     curGroup = g; gTab = 'hub';
@@ -2166,11 +2323,22 @@ body.playing { background: var(--cream); }
     $('gCode').textContent = T('Inviter');
     closeScreens(); openScreen('groupScreen'); loadGroup();
   }
-  $('gCode').addEventListener('click', function () {
-    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', curGroup.name, curGroup.code) + ' https://proutbox.com';
-    if (navigator.share) navigator.share({ text: txt }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { gStatus(T('CODE COPIÉ !')); }, function () {});
-  });
+  // Inviter : la feuille de partage du téléphone (Messages, WhatsApp, Mail, AirDrop…) avec le nom du groupe, son code et le lien.
+  // Sans feuille de partage (ordinateur), le message est copié. Juste après la création d'un groupe, un écran montre le code
+  // en grand avec ce bouton : avant, « Inviter » n'était qu'un petit lien dans le bandeau du groupe.
+  function sendInvite(g, say) {
+    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', g.name, g.code) + ' https://proutbox.com';
+    if (navigator.share) navigator.share({ text: txt }).then(function () { say(T('ENVOYÉ !'), true); }, function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { say(T('CODE COPIÉ !'), true); }, function () {});
+  }
+  var invGroup = null;
+  function openInvite(g) {
+    invGroup = g; $('invCode').textContent = g.code; $('invStatus').textContent = ''; $('invLater').textContent = T('Plus tard');
+    closeScreens(); openScreen('inviteScreen');
+  }
+  $('invGo').addEventListener('click', function () { if (invGroup) sendInvite(invGroup, function (t, ok) { $('invStatus').textContent = t; if (ok) $('invLater').textContent = T('Continuer'); }); });
+  $('invLater').addEventListener('click', function () { if (invGroup) openGroup(invGroup); });
+  $('gCode').addEventListener('click', function () { sendInvite(curGroup, gStatus); });
   function goView(v) { gTab = v; blip(760, .05); loadGroup(); }
   $('gTitle').addEventListener('click', function () { if (gTab !== 'band') goView('band'); });
   $('gPlay').addEventListener('click', function () { if (hubGames[hubIdx]) goView(hubGames[hubIdx].v); });
@@ -2180,6 +2348,7 @@ body.playing { background: var(--cream); }
     var hub = gTab === 'hub', band = gTab === 'band', guess = gTab === 'guess', defi = gTab === 'jour' || gTab === 'imit';
     $('gHub').hidden = !(hub || band); $('gHub').classList.toggle('list', band);
     $('gPlay').hidden = !hub; $('gCode').hidden = !(hub || band); $('gLeave').hidden = !band;
+    $('gRow').classList.remove('alone');
     $('gNames').hidden = !guess; $('gNames').innerHTML = '';
     $('gRow').classList.toggle('nob', !(hub || band || guess));
     $('gSub').hidden = hub || guess; $('gSub').textContent = (hub || guess) ? '' : T(GVIEWS[gTab]);
@@ -2203,6 +2372,7 @@ body.playing { background: var(--cream); }
   function renderHub() {
     var box = $('gHub');
     var others = gMembers.length - 1;
+    $('gRow').classList.toggle('alone', others < 1); // seul dans le groupe : « Inviter » passe en gros, « Jouer » en petit
     var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
     var theme = themeOfDay();
     var todays = gRows.filter(function (r) { return r.kind === 'jour' && r.theme === theme && sameDay(r.created_at); });

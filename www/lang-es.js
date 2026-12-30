@@ -508,5 +508,17 @@
   "Classique": "Clásico",
   "SUR CE PAD": "EN ESTE PAD",
   "Boîte à musique": "Caja de música",
-  "Le prout du pad": "El pedo del pad"
+  "Le prout du pad": "El pedo del pad",
+  "{0} s sur {1} s": "{0} s de {1} s",
+  "Continuer": "Continuar",
+  "Couper": "Recortar",
+  "Couper le début ou la fin": "Recortar el principio o el final",
+  "Couper ton prout": "Recortar tu pedo",
+  "Écouter": "Escuchar",
+  "Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.": "Envíaselo a tus amigos por mensaje: tocan «Unirse» en Minijuegos y escriben este código.",
+  "Garde le meilleur": "Quédate con lo mejor",
+  "Glisse les deux bords : seule la partie entre les deux est gardée.": "Arrastra los dos bordes: solo se guarda la parte que queda entre ellos.",
+  "IMPOSSIBLE DE COUPER CE PROUT": "ESTE PEDO NO SE PUEDE RECORTAR",
+  "Inviter tes potes": "Invitar a tus amigos",
+  "Le code de ton groupe": "El código de tu grupo"
 };
