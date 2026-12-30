@@ -474,6 +474,7 @@ body.playing { background: var(--cream); }
 .ls .bar i { background: var(--or); box-shadow: none; }
 .ls .xbody { -webkit-mask-image: none; mask-image: none; padding-bottom: 12px; }
 .ls .medals { gap: 0 14px; }
+.ls .defi .rem { display: block; margin: 12px 0 0; padding: 4px 0; border: 0; background: none; color: var(--ink2); font: 400 14px/1.3 var(--txt); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; text-shadow: none; cursor: pointer; }
 .ls .medal { border: 0; border-bottom: 1.5px solid var(--ink2); padding: 12px 0 10px; text-align: left; color: var(--ink2); font: 400 12px/1.3 var(--txt); text-shadow: none; box-shadow: none; opacity: .38; animation: none; }
 .ls .medal.on { opacity: 1; color: var(--ink2); border-color: var(--ink2); text-shadow: none; box-shadow: none; }
 .ls .medal .ic { display: none; }
@@ -1533,7 +1534,7 @@ body.playing { background: var(--cream); }
     mine.push(r); saveRec(r);
     closeScreens();
     index = list().length - 1; show();
-    if (recContext && recContext.kind === 'daily') { recContext = null; X.daily = today(); X.dailyCount = (X.dailyCount || 0) + 1; }
+    if (recContext && recContext.kind === 'daily') { recContext = null; X.daily = today(); X.dailyCount = (X.dailyCount || 0) + 1; setTimeout(remindSync, 1500); } // défi fait : le rappel d'aujourd'hui est retiré
     exploitRecording(r);
     index = list().length - 1; show(); // recalculé ici : un nouveau titre ajoute un prout bonus dans la liste, avant les enregistrements
     if (recContext && recContext.kind === 'pad') { // enregistré pour un pad de la boîte à musique : il va dessus, et on y retourne
@@ -2539,6 +2540,12 @@ body.playing { background: var(--cream); }
     openGform('join'); $('gName').value = code; $('gformHint').textContent = T('TU ES INVITÉ : CHOISIS TON PSEUDO ET VALIDE');
   }
   window.proutboxJoin = joinFromCode;
+  // app iPhone ouverte par un lien d'invitation (lien universel) : le module Invite de SceneDelegate.swift garde le code
+  window.proutboxInvite = function () {
+    var m = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Invite; if (!m || !m.take) return;
+    m.take().then(function (r) { if (r && r.code) joinFromCode(r.code); }).catch(function () {});
+  };
+  setTimeout(window.proutboxInvite, 700);
   (function () {
     var m = /^#g=([A-Za-z]{6})$/.exec(location.hash || ''); if (!m) return;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -2987,6 +2994,24 @@ body.playing { background: var(--cream); }
   function fitMedals(grid) {
     Array.prototype.forEach.call(grid.querySelectorAll('b'), function (b) { var fs = 17, n = 0; while (b.scrollWidth > b.clientWidth + 1 && fs > 9.5 && n++ < 16) { fs -= .5; b.style.fontSize = fs + 'px'; } });
   }
+  // Rappel du défi du jour : dans l'app iPhone seulement (module Reminder de SceneDelegate.swift), et seulement si le joueur l'a
+  // demandé (`proutbox.remind`). À chaque ouverture on replanifie les sept prochains rappels, à 18 h 30, avec le thème du jour ;
+  // celui d'aujourd'hui saute si le défi est fait. Sans ouverture de l'app pendant une semaine, les rappels s'arrêtent d'eux-mêmes.
+  function themeOn(d) { var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); return THEMES[n % THEMES.length]; }
+  var REMIND = false; // éteint : Noa doute de l'intérêt du défi du jour (30/12/2026) ; passer à true pour montrer le lien dans Exploits
+  function remindPlugin() { if (!REMIND) return null; var m = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Reminder; return m && m.set ? m : null; }
+  function remindOn() { try { return localStorage.getItem('proutbox.remind') === '1'; } catch (e) { return false; } }
+  function remindSync() {
+    var m = remindPlugin(); if (!m) return Promise.resolve(false);
+    if (!remindOn()) return m.clear().then(function () { return false; }, function () { return false; });
+    var items = [], now = new Date();
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 18, 30, 0);
+      if (d <= now || (i === 0 && X.daily === today())) continue;
+      items.push({ id: 'defi-' + i, at: d.getTime(), title: 'Prout Box', body: T('Défi du jour : {0}. À toi de jouer !', T(themeOn(d)).toLowerCase()) });
+    }
+    return m.set({ items: items }).then(function (r) { return !!(r && r.granted); }, function () { return false; });
+  }
   function renderExploits() {
     var body = $('xbody'); body.innerHTML = '';
     var home = xTab === 'home', ri = rankIdx(), pts0 = points(), rk0 = rank(pts0);
@@ -3027,7 +3052,20 @@ body.playing { background: var(--cream); }
       var pp = document.createElement('p'); pp.textContent = T('THÈME : {0}', T(theme)) + (done ? T(' · FAIT ✓') : T(' · UN NOUVEAU THÈME CHAQUE JOUR')); card.appendChild(pp);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pxbtn' + (done ? ' dim' : ''); b.textContent = done ? T('● Refaire') : T('● Enregistrer');
       b.addEventListener('click', function () { recContext = { kind: 'daily', theme: theme }; closeScreens(); note(T('Défi du jour : {0} — à toi !', T(theme))); setTimeout(function () { if (!recording) startRec(); }, 500); });
-      card.appendChild(b); body.appendChild(card);
+      card.appendChild(b);
+      if (remindPlugin()) { // app iPhone : le joueur peut demander un rappel chaque jour (notification locale à 18 h 30)
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rem'; rm.textContent = remindOn() ? T('Rappel activé · arrêter') : T('Me le rappeler chaque jour');
+        rm.addEventListener('click', function () {
+          var on = !remindOn(); try { localStorage.setItem('proutbox.remind', on ? '1' : '0'); } catch (e) {}
+          blip(on ? 880 : 440, .06);
+          remindSync().then(function (ok) {
+            if (on && !ok) { try { localStorage.setItem('proutbox.remind', '0'); } catch (e) {} renderExploits(); $('medalStatus').textContent = T('AUTORISE LES NOTIFICATIONS DE PROUT BOX DANS LES RÉGLAGES'); return; }
+            renderExploits();
+          });
+        });
+        card.appendChild(rm);
+      }
+      body.appendChild(card);
       // missions still open, the closest to completion first; the pioneer one always on top
       var open = MEDALS.filter(function (m) { return !X.medals[m.id]; });
       open.sort(function (a, b) { if (a.id === 'pionnier') return -1; if (b.id === 'pionnier') return 1; var pa = a.prog(X), pb = b.prog(X); return pb[0] / pb[1] - pa[0] / pa[1]; });
@@ -3069,6 +3107,7 @@ body.playing { background: var(--cream); }
   $('medalsClose').addEventListener('click', function () { closeScreens(); blip(440, .08); });
   X.streak = streak(); medalBadge();
   // pioneer rank: asked once, kept forever (the server remembers the order of arrival)
+  if (remindOn()) setTimeout(remindSync, 1200);
   if (online() && !X.pioneer) rpc('claim_pioneer', { p_device: device }).then(function (n) { if (n > 0) exploit({ pioneer: n }); }).catch(function () {});
 
   // ================= le coussin de l'accueil =================

@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "772LDD7BCT.com.proutbox.app"
+        ],
+        "components": [
+          {
+            "/": "/i/*",
+            "comment": "invitations de groupe"
+          },
+          {
+            "/": "/i"
+          }
+        ]
+      }
+    ]
+  }
+}

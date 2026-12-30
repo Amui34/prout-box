@@ -541,5 +541,9 @@
   "MUSIQUE {0}": "MÚSICA {0}",
   "Ta musique": "Tu música",
   "TA MUSIQUE EST PRÊTE !": "¡TU MÚSICA ESTÁ LISTA!",
-  "TOUCHE UNE MUSIQUE POUR L’ÉCOUTER": "TOCA UNA MÚSICA PARA ESCUCHARLA"
+  "TOUCHE UNE MUSIQUE POUR L’ÉCOUTER": "TOCA UNA MÚSICA PARA ESCUCHARLA",
+  "Rappel activé · arrêter": "Recordatorio activado · quitar",
+  "Me le rappeler chaque jour": "Recordármelo cada día",
+  "AUTORISE LES NOTIFICATIONS DE PROUT BOX DANS LES RÉGLAGES": "PERMITE LAS NOTIFICACIONES DE PROUT BOX EN AJUSTES",
+  "Défi du jour : {0}. À toi de jouer !": "Reto del día: {0}. ¡Te toca!"
 };

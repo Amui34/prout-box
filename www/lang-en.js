@@ -541,5 +541,9 @@
   "MUSIQUE {0}": "TUNE {0}",
   "Ta musique": "Your tune",
   "TA MUSIQUE EST PRÊTE !": "YOUR TUNE IS READY!",
-  "TOUCHE UNE MUSIQUE POUR L’ÉCOUTER": "TAP A TUNE TO HEAR IT"
+  "TOUCHE UNE MUSIQUE POUR L’ÉCOUTER": "TAP A TUNE TO HEAR IT",
+  "Rappel activé · arrêter": "Reminder on · turn off",
+  "Me le rappeler chaque jour": "Remind me every day",
+  "AUTORISE LES NOTIFICATIONS DE PROUT BOX DANS LES RÉGLAGES": "ALLOW PROUT BOX NOTIFICATIONS IN SETTINGS",
+  "Défi du jour : {0}. À toi de jouer !": "Dare of the day: {0}. Your turn!"
 };
