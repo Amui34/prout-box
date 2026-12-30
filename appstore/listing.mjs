@@ -6,6 +6,7 @@
 // 1.4 (décembre 2026) : refonte « affiche » de Lucas : plus de canette ni d'arcade, un coussin péteur à écraser ;
 // le verdict n'affiche plus que la réplique du juge le plus généreux, et plus les statistiques (Richter, pigeons).
 // 1.4.1 (10/12/2026) : accueil avec un bouton « Menu », nom du prout à écrire, cinq corrections d'utilisation.
+// 1.5 (19/12/2026) : la boîte à musique. 1.5.1 (30/12/2026) : couper un prout, invitation par message, « Noter Prout Box ».
 
 const fr = {
   name: 'Prout Box : le party game',
@@ -33,9 +34,10 @@ LE COUSSIN
 Et pour s'échauffer : appuie sur le coussin péteur et tiens, ou retourne ton téléphone. Ça prout tant que tu appuies. Six prouts classiques synthétisés en direct.
 
 En français, en anglais et en espagnol. Aucun compte, aucune pub, 100 % gratuit. Bon prout !`,
-  whatsNew: `• Nouveau : la boîte à musique. Huit pads, un prout par pad : touche-les pour jouer ta musique. Pour chaque pad, choisis un de tes prouts ou enregistres-en un. Elle se débloque quand tu as gardé 5 prouts.
-• Mini-jeux plus lisibles : tes groupes sont en haut, bien visibles.
-• Petites corrections.`
+  whatsNew: `• Nouveau : coupe ton prout avant de le garder. Glisse les deux bords et ne garde que le meilleur moment.
+• Inviter tes potes dans un groupe est plus simple : un bouton, et un message tout prêt part par Messages, WhatsApp ou l'appli de ton choix.
+• Tu peux noter Prout Box depuis le Menu.
+• Retouches : les titres tiennent mieux sur l'écran.`
 };
 
 const en = {
@@ -64,9 +66,10 @@ THE CUSHION
 And to warm up: press the whoopee cushion and hold, or flip your phone. It toots for as long as you press. Six classic toots synthesized live.
 
 In English, French and Spanish. No account, no ads, 100% free. Happy tooting!`,
-  whatsNew: `• New: the music box. Eight pads, one toot per pad: tap them to play your music. For each pad, pick one of your toots or record a new one. It unlocks once you have kept 5 toots.
-• Easier to read mini-games: your groups now sit at the top.
-• Small fixes.`
+  whatsNew: `• New: trim your toot before you keep it. Drag the two edges and keep only the best bit.
+• Inviting friends to a group is easier: one button, and a ready-made message goes out through Messages, WhatsApp or the app of your choice.
+• You can rate Prout Box from the Menu.
+• Touch-ups: titles fit the screen better.`
 };
 
 const es = {
@@ -95,9 +98,10 @@ EL COJÍN
 Y para calentar: pulsa el cojín de broma y mantén, o dale la vuelta al teléfono. Suena mientras pulsas. Seis pedos clásicos sintetizados en directo.
 
 En español, inglés y francés. Sin cuenta, sin publicidad, 100 % gratis. ¡Buen provecho!`,
-  whatsNew: `• Nuevo: la caja de música. Ocho pads, un pedo en cada uno: tócalos para hacer tu música. Para cada pad, elige uno de tus pedos o graba uno nuevo. Se desbloquea cuando has guardado 5 pedos.
-• Minijuegos más claros: tus grupos están arriba, bien visibles.
-• Pequeñas correcciones.`
+  whatsNew: `• Nuevo: recorta tu pedo antes de guardarlo. Arrastra los dos bordes y quédate solo con lo mejor.
+• Invitar a tus colegas a un grupo es más fácil: un botón, y un mensaje ya escrito sale por Mensajes, WhatsApp o la app que elijas.
+• Puedes valorar Prout Box desde el Menú.
+• Retoques: los títulos caben mejor en la pantalla.`
 };
 
 // Langues de la fiche. en-US sert aussi aux boutiques anglophones sans traduction propre ; es-MX couvre l'Amérique latine.
@@ -106,7 +110,7 @@ export const LISTING = { 'fr-FR': fr, 'en-US': en, 'es-ES': es, 'es-MX': es };
 // Notes pour l'équipe de vérification (champ « Remarques », en anglais).
 export const REVIEW_NOTES = `Prout Box is a party game built around user recordings. A three-judge comic jury scores each recording; friends play "Who tooted?" in private groups (6-letter code); there are daily and imitation challenges, missions, 39 medals and titles; and a world ranking by country.
 
-What is new in 1.5: a new solo mini-game, the music box (Menu > Mini-games > Music box). It shows eight coloured pads; tapping a pad plays its sound, and the "change" link on a pad lets the player pick one of their sounds or record a new one (same recording flow and same jury as the rest of the app; nothing is published from there). The music box is locked until the player has kept 5 recordings; the demo described below creates 5 sample recordings and therefore unlocks it. The Mini-games screen was also reordered: the player's groups come first, as dark cards. The main screen is unchanged since 1.4.1: the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind the "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish).
+What is new in 1.5.1: (1) on the verdict screen shown after a recording, a link "Trim the start or the end" opens a screen with the waveform and two handles; the player keeps only the part between the handles, and the jury scores that part again. Nothing else changes in the publishing flow or in the safeguards below: the trimmed recording goes through the same on-device speech check before it can be published. (2) Inviting friends to a private group: after creating a group, a screen shows the 6-letter code with a "Send" button, which opens the iOS share sheet with a ready-made text (who invites, the group name, the code and a link to the app). (3) A "Rate Prout Box" link at the bottom of the Menu opens the App Store page of the app. (4) Layout fixes on a few titles. The music box added in 1.5 (Menu > Mini-games > Music box) is unchanged: it is locked until the player has kept 5 recordings, and the demo described below creates 5 sample recordings and therefore unlocks it. The main screen is unchanged: the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind the "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish).
 
 User-generated content safeguards (unchanged): player names, recording names and group names go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
 

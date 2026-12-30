@@ -520,5 +520,6 @@
   "Le code de ton groupe": "El código de tu grupo",
   "COPIÉ, COLLE-LE DANS UN MESSAGE": "COPIADO, PÉGALO EN UN MENSAJE",
   "Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.": "Tus colegas reciben el enlace para descargar la app, el nombre del grupo, tu nombre y este código.",
-  "Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}": "¡Alerta de gas! {0} te invita al grupo «{1}» en Prout Box: grabamos nuestros pedos y adivinamos quién ha sido. Tu código: {2}. Descarga la app, que urge: {3}"
+  "Alerte au gaz ! {0} t’invite dans le groupe « {1} » sur Prout Box : on enregistre nos prouts et on devine qui a pété. Ton code : {2}. Télécharge l’appli, ça urge : {3}": "¡Alerta de gas! {0} te invita al grupo «{1}» en Prout Box: grabamos nuestros pedos y adivinamos quién ha sido. Tu código: {2}. Descarga la app, que urge: {3}",
+  "Noter Prout Box": "Valorar Prout Box"
 };

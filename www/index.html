@@ -267,6 +267,8 @@ body.playing { background: var(--cream); }
 .mlist i { flex-shrink: 0; font: 500 12px/1 var(--lab); font-style: normal; letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; }
 .mlang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; padding: 14px 0 16px; flex-shrink: 0; font-size: 15px; } /* sur un écran étroit les trois langues passent sous le mot « Langue » */
 .mlang[hidden] { display: none; }
+.ls .mrate { align-self: flex-start; flex-shrink: 0; width: auto; margin: -4px 0 14px; padding: 6px 0; border: 0; background: none; color: var(--ink2); font: 400 15px/1.2 var(--txt); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; text-shadow: none; cursor: pointer; }
+.ls .mrate[hidden] { display: none; }
 .mlang div { display: flex; gap: 6px; }
 .ls .mlang button { height: 40px; padding: 0 13px; border: 1.5px solid var(--ink2); border-radius: 99px; background: none; color: var(--ink2); font: 500 12px/1 var(--lab); letter-spacing: 1px; text-shadow: none; cursor: pointer; }
 .ls .mlang button.on { background: var(--ink2); color: var(--cream); }
@@ -349,6 +351,7 @@ body.playing { background: var(--cream); }
 .screen.ls::before, .screen.ls::after { display: none; }
 .screen.ls > *:not(.row):not(.back) { width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .screen.ls .back { top: max(14px, env(safe-area-inset-top, 0px)); left: 10px; width: 48px; height: 44px; border: 0; background: none; box-shadow: none; color: var(--ink2); font: 400 26px/1 var(--mono); text-shadow: none; transform: none; }
+#groupsScreen h2 { white-space: nowrap; max-width: 100%; }
 .screen.ls h2 { font: 400 min(17vw, 78px)/.95 var(--xb); text-transform: uppercase; letter-spacing: 0; color: var(--ink2); text-shadow: none; text-align: left; display: block; min-height: 0; padding: 0; margin: 46px auto 8px; }
 .screen.ls #gformTitle { font-size: min(12vw, 54px); }
 .screen.ls#boardScreen h2 { font-size: min(16.5vw, 76px); white-space: nowrap; }
@@ -466,7 +469,7 @@ body.playing { background: var(--cream); }
 .ls .medal::before { content: ""; display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink2); margin-bottom: 8px; box-sizing: border-box; }
 .ls .medal.on::before { background: var(--or); border-color: var(--or); }
 .ls .medal.on.new::before { box-shadow: 0 0 0 4px var(--cream), 0 0 0 6px var(--or); }
-.ls .medal b { font: 400 17px/1 var(--xb); text-transform: uppercase; margin-bottom: 4px; }
+.ls .medal b { font: 400 17px/1 var(--xb); text-transform: uppercase; margin-bottom: 4px; overflow-wrap: normal; } /* un mot long (« MARATHONIEN ») ne se coupe plus : fitMedals() le rétrécit */
 .ls .medal small { font: 400 12px/1.3 var(--txt); opacity: 1; color: var(--ink2); }
 .ls .medal em { font: 500 7px/1.4 var(--lab); letter-spacing: 1.2px; text-transform: uppercase; }
 .ls .mission { grid-template-columns: 1fr auto; gap: 8px; padding: 11px 0; border: 0; border-bottom: 1.5px solid var(--ink2); }
@@ -583,6 +586,7 @@ body.playing { background: var(--cream); }
     <button id="medalsBtn" type="button" aria-label="Mes exploits et le défi du jour"><b>Exploits</b><i id="medalCount"></i></button>
   </div>
   <div class="mlang" id="menuLang" hidden><span>Langue</span><div id="langChips"></div></div>
+  <button class="mrate" id="rateBtn" type="button" hidden>Noter Prout Box</button>
   <button class="band" id="menuRec" type="button"><span class="band-in"><span class="sq dot"></span><b>Enregistrer</b></span></button>
 </div>
 
@@ -1342,6 +1346,11 @@ body.playing { background: var(--cream); }
     $('groupsBtn').classList.toggle('todo', musicOpen() && !musicSeen()); // point orange : la boîte à musique vient de se débloquer
     openScreen('menuScreen'); blip(660, .06);
   }
+  // « Noter Prout Box » : dans l'app iPhone seulement, ouvre la page de l'App Store sur « Rédiger un avis » (la fenêtre native de
+  // askReview() ne convient pas à un bouton : iOS peut décider de ne rien afficher).
+  var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  $('rateBtn').hidden = !NATIVE;
+  $('rateBtn').addEventListener('click', function () { blip(660, .06); window.open('https://apps.apple.com/app/id6827309393?action=write-review', '_blank'); });
   $('menuBtn').addEventListener('click', openMenu);
   $('menuClose').addEventListener('click', function () { closeScreens(); blip(440, .06); });
   $('menuList').addEventListener('click', function (e) { if (e.target.closest('button')) $('menuScreen').hidden = true; }, true);
@@ -2197,7 +2206,7 @@ body.playing { background: var(--cream); }
 
   function openGroups() {
     if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
-    closeScreens(); openScreen('groupsScreen');
+    closeScreens(); openScreen('groupsScreen'); fitWord($('groupsScreen').querySelector('h2')); // « MINI-GAMES » passait sur deux lignes, « MINIJUEGOS » touchait le bord
     $('glist').innerHTML = ''; $('gEmpty').hidden = true; $('gStatus').textContent = T('CHARGEMENT…');
     var solo = function () { ghead($('glist'), T('EN SOLO')); $('glist').appendChild(musicCard()); };
     solo(); // visible tout de suite, et même si le serveur ne répond pas
@@ -2746,6 +2755,9 @@ body.playing { background: var(--cream); }
     if (m.rare) { var r = document.createElement('em'); r.textContent = T(m.rare); d.appendChild(r); }
     return d;
   }
+  function fitMedals(grid) {
+    Array.prototype.forEach.call(grid.querySelectorAll('b'), function (b) { var fs = 17, n = 0; while (b.scrollWidth > b.clientWidth + 1 && fs > 9.5 && n++ < 16) { fs -= .5; b.style.fontSize = fs + 'px'; } });
+  }
   function renderExploits() {
     var body = $('xbody'); body.innerHTML = '';
     var home = xTab === 'home', ri = rankIdx(), pts0 = points(), rk0 = rank(pts0);
@@ -2806,12 +2818,12 @@ body.playing { background: var(--cream); }
       var wonM = ALL.filter(function (m) { return X.medals[m.id]; }).sort(function (a, b) { return X.medals[b.id] < X.medals[a.id] ? -1 : 1; });
       var lost = MEDALS.filter(function (m) { return !X.medals[m.id]; });
       wonM.concat(lost).forEach(function (m) { grid.appendChild(medalEl(m, X.medals[m.id])); });
-      body.appendChild(grid);
+      body.appendChild(grid); fitMedals(grid);
     } else {
       var intro = document.createElement('p'); intro.className = 'hint'; intro.textContent = T('DES MÉDAILLES SECRÈTES. UN INDICE, ET À TOI DE DEVINER.'); body.appendChild(intro);
       var g2 = document.createElement('div'); g2.className = 'medals';
       MYSTERIES.forEach(function (m) { g2.appendChild(medalEl(m, X.medals[m.id])); });
-      body.appendChild(g2);
+      body.appendChild(g2); fitMedals(g2);
     }
     var won = Object.keys(X.medals).length;
     $('medalStatus').textContent = T('{0} / {1} MÉDAILLES', won, ALL.length) + (X.streak >= 2 ? T(' · SÉRIE : {0} JOURS', X.streak) : '');
