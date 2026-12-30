@@ -167,7 +167,6 @@
   "Classement des meilleurs prouts": "Ranking of the best toots",
   "CLASSEMENT EN LIGNE": "ONLINE RANKING",
   "CODE : {0} · PARTAGER": "CODE: {0} · SHARE",
-  "CODE COPIÉ !": "CODE COPIED!",
   "CODE DU GROUPE": "GROUP CODE",
   "CODE INCONNU": "UNKNOWN CODE",
   "COLLECTIONNEUR": "COLLECTOR",
@@ -418,7 +417,6 @@
   "REFUSÉ": "REJECTED",
   "Rejoindre": "Join",
   "REJOINDRE UN GROUPE": "JOIN A GROUP",
-  "Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !": "Join my group “{0}” on Prout Box with the code {1}!",
   "Rejoins un groupe": "Join a group",
   "Relève le défi du jour": "Take on the daily dare",
   "REMPLIS LES DEUX CASES": "FILL IN BOTH BOXES",
@@ -515,10 +513,12 @@
   "Couper le début ou la fin": "Trim the start or the end",
   "Couper ton prout": "Trim your toot",
   "Écouter": "Listen",
-  "Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.": "Text it to your friends: they tap “Join” in Mini-games and type this code.",
   "Garde le meilleur": "Keep the best bit",
   "Glisse les deux bords : seule la partie entre les deux est gardée.": "Drag the two edges: only the part between them is kept.",
   "IMPOSSIBLE DE COUPER CE PROUT": "THIS TOOT CAN’T BE TRIMMED",
   "Inviter tes potes": "Invite your friends",
-  "Le code de ton groupe": "Your group code"
+  "Le code de ton groupe": "Your group code",
+  "COPIÉ, COLLE-LE DANS UN MESSAGE": "COPIED, PASTE IT IN A MESSAGE",
+  "Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.": "Your friends get the link to download the app, the group name, your name and this code.",
+  "{0} t’invite dans le groupe « {1} » sur Prout Box. Télécharge l’appli : {2} (sans iPhone : {3}) puis rejoins le groupe avec le code {4}": "{0} invites you to the group “{1}” on Prout Box. Get the app: {2} (no iPhone? {3}) then join the group with the code {4}"
 };

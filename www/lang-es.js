@@ -167,7 +167,6 @@
   "Classement des meilleurs prouts": "Ranking de los mejores pedos",
   "CLASSEMENT EN LIGNE": "RANKING EN LÍNEA",
   "CODE : {0} · PARTAGER": "CÓDIGO: {0} · COMPARTIR",
-  "CODE COPIÉ !": "¡CÓDIGO COPIADO!",
   "CODE DU GROUPE": "CÓDIGO DEL GRUPO",
   "CODE INCONNU": "CÓDIGO DESCONOCIDO",
   "COLLECTIONNEUR": "COLECCIONISTA",
@@ -418,7 +417,6 @@
   "REFUSÉ": "RECHAZADO",
   "Rejoindre": "Unirse",
   "REJOINDRE UN GROUPE": "UNIRSE A UN GRUPO",
-  "Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !": "¡Únete a mi grupo «{0}» en Prout Box con el código {1}!",
   "Rejoins un groupe": "Únete a un grupo",
   "Relève le défi du jour": "Supera el reto del día",
   "REMPLIS LES DEUX CASES": "COMPLETA LOS DOS CAMPOS",
@@ -515,10 +513,12 @@
   "Couper le début ou la fin": "Recortar el principio o el final",
   "Couper ton prout": "Recortar tu pedo",
   "Écouter": "Escuchar",
-  "Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.": "Envíaselo a tus amigos por mensaje: tocan «Unirse» en Minijuegos y escriben este código.",
   "Garde le meilleur": "Quédate con lo mejor",
   "Glisse les deux bords : seule la partie entre les deux est gardée.": "Arrastra los dos bordes: solo se guarda la parte que queda entre ellos.",
   "IMPOSSIBLE DE COUPER CE PROUT": "ESTE PEDO NO SE PUEDE RECORTAR",
   "Inviter tes potes": "Invitar a tus amigos",
-  "Le code de ton groupe": "El código de tu grupo"
+  "Le code de ton groupe": "El código de tu grupo",
+  "COPIÉ, COLLE-LE DANS UN MESSAGE": "COPIADO, PÉGALO EN UN MENSAJE",
+  "Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.": "Tus colegas reciben el enlace para descargar la app, el nombre del grupo, tu nombre y este código.",
+  "{0} t’invite dans le groupe « {1} » sur Prout Box. Télécharge l’appli : {2} (sans iPhone : {3}) puis rejoins le groupe avec le code {4}": "{0} te invita al grupo «{1}» en Prout Box. Descarga la app: {2} (sin iPhone: {3}) y únete al grupo con el código {4}"
 };

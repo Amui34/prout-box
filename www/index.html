@@ -329,6 +329,7 @@ body.playing { background: var(--cream); }
 .pg .mid .cutlen { margin-top: 20px; color: var(--ink2); }
 #cutScreen .play { margin-top: 18px; flex-shrink: 0; }
 .pg .invc { font-size: min(23vw, 100px); letter-spacing: 3px; margin-top: 10px; color: var(--ink2); }
+@media (max-height: 620px) { .pg .invc { font-size: min(19vw, 72px); } }
 @media (max-height: 620px) { #scoreCut { padding-top: 6px; font-size: 13px; } .pg .cutw { height: 90px; margin-top: 16px; } #cutScreen .play { width: 52px; height: 52px; margin-top: 12px; } }
 .pg .mid .note2 { font-size: 16px; line-height: 1.35; margin-top: 16px; max-width: 320px; }
 .pg .mid .status { font: 500 10px/1.5 var(--lab); letter-spacing: 2px; text-transform: uppercase; color: var(--or-dd); min-height: 1.5em; margin-top: 12px; text-shadow: none; }
@@ -663,10 +664,10 @@ body.playing { background: var(--cream); }
   <div class="mid">
     <p class="lab">Le code de ton groupe</p>
     <div class="huge invc" id="invCode"></div>
-    <p class="note2">Envoie-le à tes potes par message : ils touchent « Rejoindre » dans Mini-jeux et tapent ce code.</p>
+    <p class="note2">Tes potes reçoivent le lien pour télécharger l’appli, le nom du groupe, ton nom et ce code.</p>
     <p class="status" id="invStatus"></p>
   </div>
-  <div class="band two"><button id="invGo" type="button"><b>Inviter</b></button><button class="lnk" id="invLater" type="button">Plus tard</button></div>
+  <div class="band two"><button id="invGo" type="button"><b>Envoyer</b></button><button class="lnk" id="invLater" type="button">Plus tard</button></div>
 </div>
 
 <!-- Retro screen 4: pick your country -->
@@ -2323,22 +2324,29 @@ body.playing { background: var(--cream); }
     $('gCode').textContent = T('Inviter');
     closeScreens(); openScreen('groupScreen'); loadGroup();
   }
-  // Inviter : la feuille de partage du téléphone (Messages, WhatsApp, Mail, AirDrop…) avec le nom du groupe, son code et le lien.
-  // Sans feuille de partage (ordinateur), le message est copié. Juste après la création d'un groupe, un écran montre le code
-  // en grand avec ce bouton : avant, « Inviter » n'était qu'un petit lien dans le bandeau du groupe.
-  function sendInvite(g, say) {
-    var txt = T('Rejoins mon groupe « {0} » sur Prout Box avec le code {1} !', g.name, g.code) + ' https://proutbox.com';
-    if (navigator.share) navigator.share({ text: txt }).then(function () { say(T('ENVOYÉ !'), true); }, function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { say(T('CODE COPIÉ !'), true); }, function () {});
+  // Inviter : un seul message, sans choix (demande de Noa du 30/12/2026) : qui invite, le nom du groupe, le lien pour télécharger
+  // l'appli (App Store, et la version web pour qui n'a pas d'iPhone) et le code. Il part par la feuille de partage du téléphone
+  // (Messages, WhatsApp, Mail, AirDrop…) ; sans feuille de partage (ordinateur), il est copié.
+  var APP_LINK = 'https://apps.apple.com/app/id6827309393', WEB_LINK = 'https://proutbox.com/app/';
+  function inviteText(g) {
+    return T('{0} t’invite dans le groupe « {1} » sur Prout Box. Télécharge l’appli : {2} (sans iPhone : {3}) puis rejoins le groupe avec le code {4}', g.pseudo || '', g.name, APP_LINK, WEB_LINK, g.code).trim();
   }
+  function sendInvite(g, say) {
+    if (!g) return;
+    var txt = inviteText(g);
+    if (navigator.share) navigator.share({ text: txt }).then(function () { say(T('ENVOYÉ !')); }, function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { say(T('COPIÉ, COLLE-LE DANS UN MESSAGE')); }, function () {});
+  }
+  // après la création d'un groupe : le code en grand et « Envoyer »
   var invGroup = null;
   function openInvite(g) {
     invGroup = g; $('invCode').textContent = g.code; $('invStatus').textContent = ''; $('invLater').textContent = T('Plus tard');
     closeScreens(); openScreen('inviteScreen');
   }
-  $('invGo').addEventListener('click', function () { if (invGroup) sendInvite(invGroup, function (t, ok) { $('invStatus').textContent = t; if (ok) $('invLater').textContent = T('Continuer'); }); });
+  $('invGo').addEventListener('click', function () { sendInvite(invGroup, function (t) { $('invStatus').textContent = t; $('invLater').textContent = T('Continuer'); }); });
   $('invLater').addEventListener('click', function () { if (invGroup) openGroup(invGroup); });
-  $('gCode').addEventListener('click', function () { sendInvite(curGroup, gStatus); });
+  // dans un groupe : « Inviter » ouvre tout de suite la feuille de partage
+  $('gCode').addEventListener('click', function () { sendInvite(curGroup, function (t) { gStatus(t, true); }); });
   function goView(v) { gTab = v; blip(760, .05); loadGroup(); }
   $('gTitle').addEventListener('click', function () { if (gTab !== 'band') goView('band'); });
   $('gPlay').addEventListener('click', function () { if (hubGames[hubIdx]) goView(hubGames[hubIdx].v); });
