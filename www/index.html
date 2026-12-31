@@ -523,6 +523,14 @@ body.playing { background: var(--cream); }
 .ls .gq .huge { font-size: min(14.5vw, 64px); margin-top: 18px; max-width: 100%; text-wrap: balance; } /* plus de nowrap : « ¿QUIÉN HA SIDO? » sortait de l'écran des deux côtés, il passe sur deux lignes */
 .ls .gcush { width: min(64vw, 250px); height: min(60vw, 236px); overflow: visible; cursor: pointer; transition: transform .12s; outline: none; -webkit-tap-highlight-color: transparent; }
 .ls .gcush.on { transform: scale(.92); animation: gshake .09s linear infinite; }
+.ls .gq .imr { list-style: none; width: 100%; max-width: 300px; margin: 16px auto 0; padding: 0; }
+.ls .gq .imr li { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0 5px; border-bottom: 1.5px solid var(--ink2); font: 500 10px/1.4 var(--lab); letter-spacing: 2px; text-transform: uppercase; }
+.ls .gq .imr li:first-child { border-top: 1.5px solid var(--ink2); }
+.ls .gq .imr li b { font: 400 22px/1 var(--xb); letter-spacing: 0; }
+.ls .gq .imr li.none { justify-content: center; border: 0; opacity: .7; }
+.ls .gq .imnav { display: flex; align-items: center; gap: 18px; margin-top: 16px; font: 500 10px/1 var(--lab); letter-spacing: 2px; }
+.ls .gq .imnav button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink2); color: var(--cream); font: 400 24px/1 var(--txt); padding: 0 0 3px; cursor: pointer; }
+@media (max-height: 620px) { .ls .gq .imr { margin-top: 8px; } .ls .gq .imr li b { font-size: 18px; } .ls .gq .imnav { margin-top: 8px; } .ls .gq .imnav button { width: 36px; height: 36px; } }
 @keyframes gshake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
 .ls .gnames { flex: 1; min-width: 0; display: flex; align-items: center; gap: 18px; overflow-x: auto; scrollbar-width: none; }
 .ls .gnames::-webkit-scrollbar { display: none; }
@@ -2266,7 +2274,7 @@ body.playing { background: var(--cream); }
   // MINI-JEUX (refait le 30/12/2026, demande de Noa : « on clique sur Qui a pété, puis on choisit le groupe ») : les trois jeux
   // d'abord, cliquables ; avec un seul groupe on entre tout de suite dans le jeu, avec plusieurs le même écran demande
   // « DANS QUEL GROUPE ? » (gPick). Puis ses groupes (cartes noires : toucher = entrer dans le groupe), puis le solo.
-  function games() { return [['guess', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')], ['jour', T('LE PROUT DU JOUR'), T('FAIS MIEUX QUE TES POTES, LE GROUPE NOTE')], ['imit', T('L’IMITATEUR'), T('REPRODUIS UN PROUT CLASSIQUE')]]; }
+  function games() { return [['guess', T('QUI A PÉTÉ ?'), T('ÉCOUTE UN PROUT, DEVINE LE COUPABLE')], ['jour', T('LE PROUT DU JOUR'), T('FAIS MIEUX QUE TES POTES, LE GROUPE NOTE')], ['imit', T('L’IMITATEUR'), T('IMITE LE PROUT D’UN POTE')]]; }
   var myGroups = [], gPick = null, gFrom = null;
   function groupCard(g) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'gcard';
@@ -2289,9 +2297,9 @@ body.playing { background: var(--cream); }
     h.textContent = gPick ? gPick[1] : T('MINI-JEUX'); fitWord(h); // « MINI-GAMES » passait sur deux lignes, « MINIJUEGOS » touchait le bord
     $('groupsSub').textContent = gPick ? T('DANS QUEL GROUPE ?') : T('À JOUER AVEC TES POTES, EN GROUPE PRIVÉ');
     if (gPick) { myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); return; }
+    if (myGroups.length) { ghead(box, T('TES GROUPES')); myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); } // les groupes d'abord (Noa, 30/12)
     ghead(box, T('ENTRE POTES'));
     games().forEach(function (gm) { box.appendChild(gameCard('', gm[1], gm[2], '', false, function () { pickGame(gm); })); });
-    if (myGroups.length) { ghead(box, T('TES GROUPES')); myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); }
     ghead(box, T('EN SOLO')); box.appendChild(musicCard());
   }
   function openGroups() {
@@ -2612,7 +2620,7 @@ body.playing { background: var(--cream); }
   function groupBack() { if (gFrom && gTab === gFrom) { openGroups(); return; } if (gTab === 'gallery' || gTab === 'scores') { gTab = 'band'; loadGroup(); } else if (gTab !== 'hub') { gTab = 'hub'; loadGroup(); } else openGroups(); }
   // shows the containers of the current view, emptied
   function showView() {
-    var hub = gTab === 'hub', band = gTab === 'band', guess = gTab === 'guess', defi = gTab === 'jour' || gTab === 'imit';
+    var hub = gTab === 'hub', band = gTab === 'band', imit = gTab === 'imit', guess = gTab === 'guess' || imit, defi = gTab === 'jour'; // l'imitateur a la même mise en page que « Qui a pété ? »
     $('gHub').hidden = !(hub || band); $('gHub').classList.toggle('list', band);
     $('gCode').hidden = !(hub || band); $('gLeave').hidden = !band;
     $('gRow').classList.remove('alone');
@@ -2630,7 +2638,7 @@ body.playing { background: var(--cream); }
     Promise.all([rpc('group_members', { p_device: device, p_group: curGroup.id }), rpc('group_gallery', { p_device: device, p_group: curGroup.id, p_limit: 100 })]).then(function (res) {
       if (seq !== gSeq) return;
       gMembers = res[0] || []; gRows = res[1] || []; gStatus('');
-      if (gTab === 'hub') renderHub(); else if (gTab === 'band') renderBand(); else if (gTab === 'gallery') renderGallery(gRows, true); else if (gTab === 'guess') renderGuess();
+      if (gTab === 'hub') renderHub(); else if (gTab === 'band') renderBand(); else if (gTab === 'gallery') renderGallery(gRows, true); else if (gTab === 'imit') renderImit(); else if (gTab === 'guess') renderGuess();
       else if (gTab === 'jour') renderJour(); else if (gTab === 'imit') renderImit(); else renderScores();
     }).catch(function (e) { if (seq === gSeq) gStatus(friendly(e)); });
   }
@@ -2644,11 +2652,11 @@ body.playing { background: var(--cream); }
     var pool = gRows.filter(function (r) { return !r.mine && !r.author; }).length;
     var todays = gRows.filter(function (r) { return r.kind === 'jour' && sameDay(r.created_at); });
     var done = todays.some(function (r) { return r.mine; }), rivals = todays.filter(function (r) { return !r.mine; }).length;
-    var best = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); })[0];
+    var toIm = gRows.filter(function (r) { return r.kind !== 'imitation' && !r.mine; }).length;
     hubGames = [
       { v: 'guess', t: T('QUI A PÉTÉ ?'), s: others < 1 ? T('Invite tes potes pour commencer.') : pool ? P(pool, '{0} prout attend son coupable.', '{0} prouts attendent leur coupable.') : T('Rien à renifler pour l’instant.') },
       { v: 'jour', t: T('LE PROUT DU JOUR'), s: done ? T('Déjà fait aujourd’hui.') : rivals ? P(rivals, '{0} prout à battre aujourd’hui.', '{0} prouts à battre aujourd’hui.') : T('Lâche le premier prout du jour.') },
-      { v: 'imit', t: T('L’IMITATEUR'), s: best ? T('Record à battre : {0} %.', best.similarity || 0) : T('Refais un grand classique.') }
+      { v: 'imit', t: T('L’IMITATEUR'), s: toIm ? P(toIm, '{0} prout à imiter.', '{0} prouts à imiter.') : T('Lance un défi à tes potes.') }
     ];
     hubGames.forEach(function (g) {
       var b = document.createElement('button'), mid = document.createElement('span'), t = document.createElement('b'), sm = document.createElement('small'), ar = document.createElement('span');
@@ -2679,7 +2687,7 @@ body.playing { background: var(--cream); }
     rows.forEach(function (row, i) {
       var li = rowEl(i, row.author ? row.author.toUpperCase() : '???', proutName(row.title, row.species), (row.votes ? num(Number(row.avg).toFixed(1).replace('.', ',')) + ' / 5' : '–'), P(row.votes, '{0} VOTE', '{0} VOTES'));
       if (row.kind === 'jour') tag2(li, T('PROUT DU JOUR'));
-      if (row.kind === 'imitation') tag2(li, T('IMITE {0} · {1} %', presetName(row.target), row.similarity || 0));
+      if (row.kind === 'imitation') tag2(li, row.target ? T('IMITE {0} · {1} %', presetName(row.target), row.similarity || 0) : T('IMITATION · {0} %', row.similarity || 0));
       var rate = null;
       li.addEventListener('click', function (e) {
         if (rate && rate.contains(e.target)) return;
@@ -2754,23 +2762,24 @@ body.playing { background: var(--cream); }
   // upload + publish a local recording into a group (free, daily theme, or imitation with its similarity)
   function publishToGroup(r, rc) {
     if (!online()) return;
-    curGroup = rc.group; gTab = rc.kind === 'jour' ? 'jour' : rc.kind === 'imitation' ? 'imit' : 'gallery'; // on revient dans le jeu d'où l'on vient
+    curGroup = rc.group; gTab = rc.back || (rc.kind === 'jour' ? 'jour' : rc.kind === 'imitation' ? 'imit' : 'gallery'); // on revient dans le jeu d'où l'on vient
     closeScreens(); openScreen('groupScreen');
     $('gTitle').textContent = rc.group.name.toUpperCase() + ' ›'; $('gCode').textContent = T('Inviter');
     showView(); gStatus(T('ENVOI DANS LE GROUPE…'));
     var ext = /mp4|m4a|aac/.test(r.blob.type) ? 'm4a' : /webm/.test(r.blob.type) ? 'webm' : /ogg/.test(r.blob.type) ? 'ogg' : /wav/.test(r.blob.type) ? 'wav' : 'bin';
     var path, file = 'g' + r.id + '-' + Date.now().toString(36) + '.' + ext;
+    // imitation : on mesure la ressemblance avec le prout imité (celui d'un membre, retéléchargé ; ou un classique pour les anciens défis)
     var prep = (rc.kind === 'imitation' && rc.similarity == null)
-      ? renderPreset(rc.target).then(function (b) { return analyzeBlob(b, true); }).then(function (st) { rc.similarity = similarity(r.stats, st); })
+      ? (rc.model ? fetch(audioUrl(rc.model.path)).then(function (x) { if (!x.ok) throw new Error('HTTP ' + x.status); return x.blob(); }) : renderPreset(rc.target)).then(function (b) { return analyzeBlob(b, true); }).then(function (st) { rc.similarity = similarity(r.stats, st); })
       : Promise.resolve();
     prep.then(function () { return ready; }).then(folder).then(function (f) { path = f + '/' + file; return upload(path, r.blob); }).then(function () {
-      var args = { p_device: device, p_group: rc.group.id, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_kind: rc.kind || 'libre', p_theme: rc.theme || null, p_target: rc.target || null, p_similarity: rc.similarity == null ? null : rc.similarity };
+      var args = { p_device: device, p_group: rc.group.id, p_path: path, p_mime: r.blob.type || 'audio/mp4', p_species: (r.stats && r.stats.species) || '', p_jury: r.score || 0, p_kind: rc.kind || 'libre', p_theme: rc.model ? rc.model.id : rc.theme || null, p_target: rc.target || null, p_similarity: rc.similarity == null ? null : rc.similarity };
       if (r.title) args.p_title = r.title;
       return rpc('publish_group_prout', args);
     }).then(function () {
       jingle(); note(''); loadGroup();
       if (rc.kind === 'imitation') exploit({ imit: Math.max(X.imit, rc.similarity || 0), imits: (X.imits || 0) + ((rc.similarity || 0) >= 80 ? 1 : 0) });
-      setTimeout(function () { gStatus(rc.kind === 'imitation' ? T('IMITATION ENVOYÉE : {0} % DE RESSEMBLANCE', rc.similarity) : T('PROUT ENVOYÉ DANS LE GROUPE !')); }, 600);
+      setTimeout(function () { gStatus(rc.kind === 'imitation' ? T('IMITATION ENVOYÉE : {0} % DE RESSEMBLANCE', rc.similarity) : rc.back === 'imit' ? T('DÉFI LANCÉ !') : T('PROUT ENVOYÉ DANS LE GROUPE !')); }, 600);
       // un prout qu'on vient d'enregistrer pour le groupe peut aussi aller au classement : la même question qu'en solo, puis retour au jeu
       if (rc.fresh && !r.remoteId && !(r.stats && r.stats.recale)) setTimeout(function () { if (!$('groupScreen').hidden && $('pubScreen').hidden) openPublish(r, false, 'group'); }, 2000);
     }).catch(function (e) { loadGroup(); setTimeout(function () { gStatus(friendly(e)); }, 600); });
@@ -2837,25 +2846,62 @@ body.playing { background: var(--cream); }
     ghead(box, todays.length ? P(todays.length, '{0} PARTICIPATION AUJOURD’HUI', '{0} PARTICIPATIONS AUJOURD’HUI') + T(' · TOUCHE POUR ÉCOUTER') : T('PERSONNE N’A ENCORE OSÉ.'));
     renderGallery(todays, false);
   }
+  // L'imitateur (refait le 30/12/2026, Noa : « faut pas que ça soit des modèles, faut qu'on puisse mettre les siens qu'on imite ») :
+  // on imite le prout d'un membre du groupe. Même mise en page que « Qui a pété ? » : le coussin pour écouter, le nom du prout,
+  // les meilleures imitations, « Imiter » dans le bandeau ; « Lancer un défi » enregistre un prout que les autres imiteront.
+  // Tout prout du groupe qui n'est pas lui-même une imitation peut être imité. Une imitation porte l'identifiant du prout imité
+  // dans la colonne `theme` (la colonne `target`, coupée à 20 caractères, ne garde que l'ancien nom de classique).
+  var imitIdx = 0;
   function renderImit() {
-    var box = $('gDefis');
-    var imits = gRows.filter(function (r) { return r.kind === 'imitation'; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); });
-    var d2 = document.createElement('div'); d2.className = 'defi';
-    var p2a = document.createElement('p'); p2a.textContent = T('REPRODUIS UN PROUT CLASSIQUE, LE PROUT-O-MÈTRE MESURE LA RESSEMBLANCE.'); d2.appendChild(p2a);
-    var sel = document.createElement('select'); sel.setAttribute('aria-label', T('Le prout à imiter')); SOUNDS.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = T(s.name).toUpperCase(); sel.appendChild(o); }); d2.appendChild(sel);
-    var row2 = document.createElement('div'); row2.className = 'row';
-    var lis = document.createElement('button'); lis.type = 'button'; lis.className = 'pxbtn dim'; lis.textContent = T('▶ Modèle');
-    lis.addEventListener('click', function () { if (!unlockAudio()) return; playPreset(sel.value); });
-    var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pxbtn'; b2.textContent = T('● Imiter');
-    b2.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'imitation', target: sel.value }); });
-    row2.appendChild(lis); row2.appendChild(b2); d2.appendChild(row2); box.appendChild(d2);
-    var best = imits[0];
-    ghead(box, best ? T('RECORD DU GROUPE : {0} · {1} · {2} %', best.author ? best.author.toUpperCase() : '???', presetName(best.target), best.similarity) : T('AUCUNE IMITATION POUR L’INSTANT.'));
-    renderGallery(imits, false);
+    var box = $('gGuess'), who = $('gNames'); box.innerHTML = ''; who.innerHTML = '';
+    var models = gRows.filter(function (r) { return r.kind !== 'imitation'; });
+    var launch = function (big) {
+      var b = document.createElement('button'); b.type = 'button'; if (!big) b.className = 'next'; b.textContent = T('Lancer un défi');
+      b.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'libre', back: 'imit' }); }); who.appendChild(b);
+    };
+    var wrap = document.createElement('div'); wrap.className = 'gq'; box.appendChild(wrap);
+    if (!models.length) {
+      wrap.innerHTML = '<div class="huge"></div><p></p>';
+      wrap.children[0].textContent = T('L’IMITATEUR'); fitWord(wrap.children[0]);
+      wrap.children[1].textContent = T('Enregistre un prout : tes potes devront l’imiter.');
+      launch(true); return;
+    }
+    if (imitIdx >= models.length || imitIdx < 0) imitIdx = 0;
+    var row = models[imitIdx];
+    var tries = gRows.filter(function (r) { return r.kind === 'imitation' && r.theme === row.id; }).sort(function (a, b) { return (b.similarity || 0) - (a.similarity || 0); });
+    wrap.innerHTML = '<svg class="gcush" viewBox="-160 -160 340 320" role="button" tabindex="0"><circle cx="8" cy="11" r="134" fill="rgba(22,21,20,.16)"/><use href="#cush"/></svg><div class="huge"></div><p></p><ol class="imr"></ol>';
+    var cu = wrap.children[0], title = wrap.children[1], info = wrap.children[2], rank = wrap.children[3];
+    cu.setAttribute('aria-label', T('Écouter'));
+    title.textContent = proutName(row.title, row.species); fitWord(title);
+    info.textContent = row.mine ? T('C’est ton prout. À tes potes de l’imiter.') : T('Écrase le coussin pour écouter, puis imite-le.');
+    tries.slice(0, 3).forEach(function (t, k) {
+      var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b');
+      a.textContent = (k + 1) + ' · ' + (t.mine ? T('TOI') : t.author ? t.author.toUpperCase() : '???'); b.textContent = (t.similarity || 0) + ' %'; li.appendChild(a); li.appendChild(b); rank.appendChild(li);
+    });
+    if (!tries.length) { var none = document.createElement('li'); none.className = 'none'; none.textContent = T('PERSONNE NE L’A ENCORE IMITÉ.'); rank.appendChild(none); }
+    if (models.length > 1) { // plusieurs prouts à imiter : on passe de l'un à l'autre
+      var nav = document.createElement('div'), prev = document.createElement('button'), nx = document.createElement('button'), n = document.createElement('span'); nav.className = 'imnav';
+      prev.type = nx.type = 'button'; prev.textContent = '‹'; nx.textContent = '›'; prev.setAttribute('aria-label', T('Précédent')); nx.setAttribute('aria-label', T('Suivant')); n.textContent = (imitIdx + 1) + ' / ' + models.length;
+      prev.addEventListener('click', function () { imitIdx = (imitIdx + models.length - 1) % models.length; blip(600, .05); renderImit(); });
+      nx.addEventListener('click', function () { imitIdx = (imitIdx + 1) % models.length; blip(700, .05); renderImit(); });
+      nav.appendChild(prev); nav.appendChild(n); nav.appendChild(nx); wrap.appendChild(nav);
+    }
+    var listen = function () {
+      if (!unlockAudio()) return;
+      cu.classList.add('on');
+      playRemote(row).then(function (d) { setTimeout(function () { cu.classList.remove('on'); }, d * 1000); }).catch(function () { cu.classList.remove('on'); gStatus(T('LECTURE IMPOSSIBLE')); });
+    };
+    cu.addEventListener('click', listen);
+    cu.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); listen(); } });
+    if (!row.mine) {
+      var im = document.createElement('button'); im.type = 'button'; im.textContent = T('Imiter');
+      im.addEventListener('click', function () { startChallenge({ group: curGroup, kind: 'imitation', model: row }); }); who.appendChild(im);
+      launch(false);
+    } else launch(true);
   }
   function startChallenge(rc) {
     recContext = rc; closeScreens();
-    note(rc.kind === 'jour' ? T('Prout du jour : à toi !') : T('Imite {0} — à toi !', presetName(rc.target)));
+    note(rc.kind === 'jour' ? T('Prout du jour : à toi !') : rc.kind === 'imitation' ? T('Imite ce prout : à toi !') : T('Lance ton défi : à toi !'));
     setTimeout(function () { if (!recording) startRec(); }, 500);
   }
   // 0-100 : how close the recording's stats are to the classic's
