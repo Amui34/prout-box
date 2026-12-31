@@ -7,6 +7,8 @@
 // le verdict n'affiche plus que la réplique du juge le plus généreux, et plus les statistiques (Richter, pigeons).
 // 1.4.1 (10/12/2026) : accueil avec un bouton « Menu », nom du prout à écrire, cinq corrections d'utilisation.
 // 1.5 (19/12/2026) : la boîte à musique. 1.5.1 (30/12/2026) : couper un prout, invitation par message, « Noter Prout Box ».
+// 1.5.2 (31/12/2026) : mini-jeux refaits (on touche un jeu puis le groupe), prout du jour sans thème, imitateur entre potes,
+// boîte à musique à enregistrer et à envoyer.
 
 const fr = {
   name: 'Prout Box : le party game',
@@ -22,7 +24,7 @@ LE JURY
 Chaque enregistrement passe devant trois juges : Mamie Josette (la puissance), le Professeur Von Pfft (la durée et les rafales) et DJ Flatule (le groove). Le Prout-o-mètre calcule un score sur 10 000, identifie l'espèce (la Mitraillette, la Trompette de Jéricho, le Pneu qui se dégonfle…), et le plus généreux des trois juges rend son verdict.
 
 LES DÉFIS
-Le prout du jour, avec un thème différent chaque jour. L'imitateur : reproduis un prout classique, le Prout-o-mètre mesure la ressemblance en pourcentage. Et des missions à accomplir au fil des jours.
+Le prout du jour : lâche ton meilleur prout, tes potes essaient de faire mieux et le groupe note. L'imitateur : imite le prout d'un pote, le Prout-o-mètre mesure la ressemblance en pourcentage. Et des missions à accomplir au fil des jours.
 
 MISSIONS, MÉDAILLES ET TITRES
 27 médailles à décrocher (Prout d'or, Marathonien, Fin nez, Chef de bande…), 12 médailles mystères à deviner grâce à un indice, et des titres qui montent avec tes exploits, d'Apprenti péteur à Légende du slip. Chaque nouveau titre débloque une couleur de coussin et un prout bonus. Les 1000 premiers joueurs reçoivent la médaille Pionnier.
@@ -34,10 +36,11 @@ LE COUSSIN
 Et pour s'échauffer : appuie sur le coussin péteur et tiens, ou retourne ton téléphone. Ça prout tant que tu appuies. Six prouts classiques synthétisés en direct.
 
 En français, en anglais et en espagnol. Aucun compte, aucune pub, 100 % gratuit. Bon prout !`,
-  whatsNew: `• Nouveau : coupe ton prout avant de le garder. Glisse les deux bords et ne garde que le meilleur moment.
-• Inviter tes potes dans un groupe est plus simple : un bouton, et un message tout prêt part par Messages, WhatsApp ou l'appli de ton choix.
-• Tu peux noter Prout Box depuis le Menu.
-• Retouches : les titres tiennent mieux sur l'écran.`
+  whatsNew: `• Les mini-jeux sont plus simples : touche un jeu, choisis ton groupe, c'est parti. Tes groupes sont tout en haut.
+• Le prout du jour : plus de thème. Tu lâches ton meilleur prout, tes potes essaient de faire mieux, et le groupe note.
+• L'imitateur change : tu imites le prout d'un pote, plus un modèle. Lance un défi, et que le meilleur imitateur gagne.
+• Boîte à musique : enregistre ce que tu joues, réécoute, garde ta musique et envoie-la en vidéo.
+• Après un prout envoyé dans un groupe, tu peux aussi le publier dans le classement mondial.`
 };
 
 const en = {
@@ -54,7 +57,7 @@ THE JURY
 Every recording faces three judges: Granny Josette (power), Professor Von Pfft (duration and bursts) and DJ Flatule (groove). The Toot-o-meter computes a score out of 10,000, names the species (the Machine Gun, the Trumpet of Jericho, the Leaky Tire…), and the most generous of the three judges delivers the verdict.
 
 THE DARES
-The toot of the day, with a new theme every day. The copycat: reproduce a classic toot and the Toot-o-meter measures how close you get, in percent. Plus missions to complete day after day.
+The toot of the day: drop your best toot, your friends try to beat it, and the group rates. The copycat: imitate a friend's toot and the Toot-o-meter measures how close you get, in percent. Plus missions to complete day after day.
 
 MISSIONS, MEDALS AND TITLES
 27 medals to earn (Golden Toot, Marathon Runner, Sharp Nose, Gang Leader…), 12 secret medals to work out from a single clue, and titles that rise with your feats, from Toot Trainee to Legend of the Underpants. Every new title unlocks a cushion colour and a bonus toot. The first 1000 players receive the Pioneer medal.
@@ -66,10 +69,11 @@ THE CUSHION
 And to warm up: press the whoopee cushion and hold, or flip your phone. It toots for as long as you press. Six classic toots synthesized live.
 
 In English, French and Spanish. No account, no ads, 100% free. Happy tooting!`,
-  whatsNew: `• New: trim your toot before you keep it. Drag the two edges and keep only the best bit.
-• Inviting friends to a group is easier: one button, and a ready-made message goes out through Messages, WhatsApp or the app of your choice.
-• You can rate Prout Box from the Menu.
-• Touch-ups: titles fit the screen better.`
+  whatsNew: `• Mini-games are simpler: tap a game, pick your group, play. Your groups are at the top.
+• Toot of the day: no more theme. Drop your best toot, your friends try to beat it, and the group rates.
+• The copycat has changed: you imitate a friend's toot, not a preset. Send a challenge, and may the best copycat win.
+• Music box: record what you play, listen again, keep your tune and send it as a video.
+• After a toot sent to a group, you can also publish it to the world ranking.`
 };
 
 const es = {
@@ -86,7 +90,7 @@ EL JURADO
 Cada grabación pasa ante tres jueces: la Abuela Josefina (la potencia), el Profesor Von Pfft (la duración y las ráfagas) y DJ Flatule (el ritmo). El Pedómetro calcula una puntuación sobre 10 000, identifica la especie (la Metralleta, la Trompeta de Jericó, la Rueda que se desinfla…), y el más generoso de los tres jueces da su veredicto.
 
 LOS RETOS
-El pedo del día, con un tema distinto cada día. El imitador: reproduce un pedo clásico y el Pedómetro mide el parecido en porcentaje. Y misiones que cumplir día tras día.
+El pedo del día: suelta tu mejor pedo, tus colegas intentan superarlo y el grupo puntúa. El imitador: imita el pedo de un colega y el Pedómetro mide el parecido en porcentaje. Y misiones que cumplir día tras día.
 
 MISIONES, MEDALLAS Y TÍTULOS
 27 medallas por conseguir, 12 medallas secretas que descubrir con una sola pista y títulos que suben con tus hazañas. Cada título nuevo desbloquea un color de cojín y un pedo extra. Los primeros 1000 jugadores reciben la medalla Pionero.
@@ -98,10 +102,11 @@ EL COJÍN
 Y para calentar: pulsa el cojín de broma y mantén, o dale la vuelta al teléfono. Suena mientras pulsas. Seis pedos clásicos sintetizados en directo.
 
 En español, inglés y francés. Sin cuenta, sin publicidad, 100 % gratis. ¡Buen provecho!`,
-  whatsNew: `• Nuevo: recorta tu pedo antes de guardarlo. Arrastra los dos bordes y quédate solo con lo mejor.
-• Invitar a tus colegas a un grupo es más fácil: un botón, y un mensaje ya escrito sale por Mensajes, WhatsApp o la app que elijas.
-• Puedes valorar Prout Box desde el Menú.
-• Retoques: los títulos caben mejor en la pantalla.`
+  whatsNew: `• Los minijuegos son más sencillos: toca un juego, elige tu grupo y a jugar. Tus grupos están arriba del todo.
+• El pedo del día: ya no hay tema. Suelta tu mejor pedo, tus colegas intentan superarlo y el grupo puntúa.
+• El imitador cambia: imitas el pedo de un colega, ya no un modelo. Lanza un reto, y que gane el mejor imitador.
+• Caja de música: graba lo que tocas, vuelve a escucharlo, guarda tu música y envíala en vídeo.
+• Después de enviar un pedo a un grupo, también puedes publicarlo en la clasificación mundial.`
 };
 
 // Langues de la fiche. en-US sert aussi aux boutiques anglophones sans traduction propre ; es-MX couvre l'Amérique latine.
@@ -110,7 +115,7 @@ export const LISTING = { 'fr-FR': fr, 'en-US': en, 'es-ES': es, 'es-MX': es };
 // Notes pour l'équipe de vérification (champ « Remarques », en anglais).
 export const REVIEW_NOTES = `Prout Box is a party game built around user recordings. A three-judge comic jury scores each recording; friends play "Who tooted?" in private groups (6-letter code); there are daily and imitation challenges, missions, 39 medals and titles; and a world ranking by country.
 
-What is new in 1.5.1: (1) on the verdict screen shown after a recording, a link "Trim the start or the end" opens a screen with the waveform and two handles; the player keeps only the part between the handles, and the jury scores that part again. Nothing else changes in the publishing flow or in the safeguards below: the trimmed recording goes through the same on-device speech check before it can be published. (2) Inviting friends to a private group: after creating a group, a screen shows the 6-letter code with a "Send" button, which opens the iOS share sheet with a ready-made text (who invites, the group name, the code and a link to the app). (3) A "Rate Prout Box" link at the bottom of the Menu opens the App Store page of the app. (4) Layout fixes on a few titles. The music box added in 1.5 (Menu > Mini-games > Music box) is unchanged: it is locked until the player has kept 5 recordings, and the demo described below creates 5 sample recordings and therefore unlocks it. The main screen is unchanged: the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind the "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish).
+What is new in 1.5.2: (1) Menu > Mini-games is reorganised: the player's private groups come first, then the three group games (Who tooted?, Toot of the day, The copycat), then the music box. Tapping a game opens it in the player's group (or asks which group when there are several); inside a group the three games are stacked rows instead of a carousel. (2) Toot of the day no longer has a theme: members record their best sound and rate each other. (3) The copycat: a member now imitates a recording sent by another member of the same private group (instead of a built-in preset); the app shows a similarity percentage. (4) After a recording is sent to a group, the usual "Publish it?" screen offers to also publish it to the public ranking; this is the same publishing flow as before, with the same safeguards described below (on-device speech check, automatic re-check, reporting, deletion). (5) Music box (Menu > Mini-games > Music box): a "Record" button captures what the player taps on the eight pads; the tune can be replayed, kept on the device, or shared as a video through the iOS share sheet. A tune contains no new audio: it replays the player's own pad sounds. The music box is locked until the player has kept 5 recordings; the demo described below creates 5 sample recordings and therefore unlocks it. No new data is collected and there is no new permission. The main screen is unchanged: the whoopee cushion (press and hold it to play a sound, or flip the phone), the sound picker and the Record button; everything else is behind the "Menu" button at the top right: Mini-games, Top toots, My toots, Feats, and the language (English, French, Spanish).
 
 User-generated content safeguards (unchanged): player names, recording names and group names go through a server-side blocklist. Before publishing, the app analyses the recording on the device and refuses to publish anything that clearly sounds like speech. A published recording appears in the public ranking immediately. After publication, an automated check listens to every recording again and removes speech and empty recordings, within a few hours at most. Each entry has a Report button, entries are hidden automatically after three reports, and a moderator reviews the reports. Authors can delete their own entries at any time, and private groups hide a reported entry immediately. Contact: see the support URL.
 
