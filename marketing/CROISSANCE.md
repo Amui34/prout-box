@@ -53,8 +53,8 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 
 ## Actions de Noa (pas à pas)
 - [ ] Essayer les mini-jeux et l'imitateur (simulateur ou proutbox.com/app sur ton téléphone), idéalement à deux, et dire si ça te va.
-- [ ] Dire « oui pour la 1.5.2 » pour que je la prépare et la soumette à Apple.
-- [ ] Dire « oui pour la base » pour les défis du jour en solo (que des ajouts, rien de supprimé).
+- [x] Accord pour la 1.5.2 et pour la base : donné le 31/12/2026.
+- [ ] BLOQUANT pour la 1.5.2 : ouvrir developer.apple.com/account avec ton compte Apple et regarder s'il y a un bandeau en haut (nouveau contrat à accepter, ou adhésion à renouveler). Depuis le 31/12, Apple refuse de signer l'app. Une fois réglé, dis-le-moi et j'envoie la 1.5.2.
 - [ ] Notifications : créer la clé sur developer.apple.com › Certificates, IDs & Profiles › Keys › « + » › cocher « Apple Push Notifications service », télécharger le fichier (une seule fois possible) et me donner son identifiant.
 - [ ] Sur un vrai iPhone : toucher « Noter Prout Box » dans le Menu, et s'envoyer une invitation pour voir si l'image de Prout Box s'affiche à côté du message.
 - [ ] Publier les trois Reels (`appuie`, `especes`, `jury`), un tous les deux jours.
