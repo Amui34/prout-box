@@ -440,6 +440,66 @@ body.playing { background: var(--cream); }
 #musicScreen .pads { padding-bottom: 14px; }
 #musicScreen.cap .pad .chg { display: none; } /* pendant une prise, on ne change pas le prout d'un pad */
 #songScreen .ask { font-size: min(17vw, 72px); }
+/* Défis du jour (solo) : prout mystère et duel du jour. Un seul écran, cinq vues (.dv). */
+#dailyScreen .dv { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#dailyScreen .dv[hidden], #dailyScreen .band[hidden] { display: none; }
+#dailyScreen .mid { padding: 0 22px 12px; }
+#dailyScreen .mid > * { width: 100%; }
+#dailyScreen .lab { margin: 0 !important; color: var(--ink2); }
+#dailyScreen .huge { font-size: min(14.5vw, 62px); line-height: .92; letter-spacing: -.5px; text-wrap: balance; }
+#dailyScreen .huge.xl { font-size: min(22vw, 96px); white-space: nowrap; }
+#dailyScreen .sub { font-size: 15px; line-height: 1.35; margin: 12px auto 0; max-width: 28ch; }
+#dailyScreen .dv[data-v="home"] .mid { align-items: stretch; text-align: left; }
+#dailyScreen .dv[data-v="home"] .lab { text-align: left; }
+#dailyScreen .dv[data-v="home"] .huge { font-size: min(17vw, 74px); margin-top: 8px; }
+#dailyScreen .drow { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 20px 0; border: 0; border-bottom: 1.5px solid var(--ink2); background: none; color: var(--ink2); font: inherit; cursor: pointer; }
+#dailyScreen .drow:first-of-type { border-top: 1.5px solid var(--ink2); margin-top: 22px; }
+#dailyScreen .drow:disabled { opacity: .45; cursor: default; }
+#dailyScreen .drow .t { flex: 1; min-width: 0; }
+#dailyScreen .drow .t b { display: block; font: 400 34px/.95 var(--xb); text-transform: uppercase; }
+#dailyScreen .drow .t small { display: block; font-size: 14px; margin-top: 5px; }
+#dailyScreen .dtag { font: 500 10px/1 var(--lab); letter-spacing: 2px; text-transform: uppercase; padding: 7px 10px; border-radius: 99px; background: var(--or); color: var(--ink2); white-space: nowrap; }
+#dailyScreen .dtag.ok { background: none; box-shadow: inset 0 0 0 1.5px var(--ink2); }
+#dailyScreen .dtag:empty { display: none; }
+#dailyScreen #dStreak { margin-top: 22px !important; min-height: 1.4em; }
+#dailyScreen .status { text-align: left; }
+#dailyScreen .ear { width: min(56vw, 230px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--or); display: grid; place-items: center; margin: 36px auto 4px; box-shadow: 10px 12px 0 rgba(22,21,20,.14); transition: transform .08s, background .12s; flex-shrink: 0; cursor: pointer; }
+#dailyScreen .ear::before { content: ""; border-left: 44px solid var(--ink2); border-top: 28px solid transparent; border-bottom: 28px solid transparent; margin-left: 12px; }
+#dailyScreen .ear.on { background: var(--gaz); transform: scale(.94); }
+#dailyScreen .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 22px calc(18px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+#dailyScreen .choices button { min-height: 68px; border: 0; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--ink2); background: none; color: var(--ink2); display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; cursor: pointer; min-width: 0; }
+#dailyScreen .choices button i { font-style: normal; font-size: 26px; }
+#dailyScreen .choices button b { font: 400 21px/1 var(--xb); text-transform: uppercase; min-width: 0; overflow-wrap: anywhere; }
+#dailyScreen .choices button:active { background: var(--ink2); color: var(--cream); }
+#dailyScreen .bars { margin-top: 22px; text-align: left; }
+#dailyScreen .dbar { position: relative; display: flex; align-items: center; gap: 7px; height: 54px; margin-top: 8px; padding: 0 12px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.2); }
+#dailyScreen .dbar > span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(22,21,20,.12); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+#dailyScreen .dbar.good > span { background: var(--or); }
+#dailyScreen .dbar b, #dailyScreen .dbar em, #dailyScreen .dbar u { position: relative; }
+#dailyScreen .dbar b { font: 400 17px/1.2 var(--xb); text-transform: uppercase; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dailyScreen .dbar u { text-decoration: none; font: 500 8px/1 var(--lab); letter-spacing: 1.2px; background: var(--ink2); color: var(--cream); padding: 4px 6px; border-radius: 99px; }
+#dailyScreen .dbar em { font: 400 19px/1 var(--xb); font-style: normal; }
+#dailyScreen .say { min-height: 18px; margin: 12px 0 0 !important; }
+#dailyScreen .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 30px; }
+#dailyScreen .duo button { aspect-ratio: 1 / 1.45; border: 0; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; text-align: left; transition: transform .08s, background .12s; cursor: pointer; color: var(--ink2); }
+#dailyScreen .duo button:nth-child(1) { background: var(--or); }
+#dailyScreen .duo button:nth-child(2) { background: var(--ink2); color: var(--cream); }
+#dailyScreen .duo button.on { background: var(--gaz); color: var(--ink2); transform: scale(.95); }
+#dailyScreen .duo button span { font: 500 10px/1.3 var(--lab); letter-spacing: 2px; text-transform: uppercase; }
+#dailyScreen .duo button b { font: 400 min(26vw, 110px)/.8 var(--xb); }
+#dailyScreen .band { min-height: 96px; }
+#dailyScreen .band b { font-size: min(40px, 10.6vw); white-space: nowrap; }
+#dailyScreen .band.hint { justify-content: center; cursor: default; }
+#dailyScreen .band.hint p { font: 500 11px/1.4 var(--lab); letter-spacing: 2.2px; text-transform: uppercase; margin: 0; text-align: center; }
+#dailyScreen .band.vote button { flex: 1; text-align: left; }
+#dailyScreen .band.vote button + button { text-align: right; }
+@media (max-height: 620px) {
+  #dailyScreen .huge { font-size: min(12.5vw, 50px); } #dailyScreen .huge.xl { font-size: min(19vw, 76px); } #dailyScreen .dv[data-v="home"] .huge { font-size: min(14vw, 54px); }
+  #dailyScreen .ear { width: 116px; margin-top: 14px; } #dailyScreen .ear::before { border-left-width: 30px; border-top-width: 19px; border-bottom-width: 19px; }
+  #dailyScreen .choices button { min-height: 52px; } #dailyScreen .band { min-height: 76px; }
+  #dailyScreen .drow { padding: 13px 0; } #dailyScreen .drow .t b { font-size: 28px; } #dailyScreen .dbar { height: 40px; margin-top: 6px; } #dailyScreen .bars { margin-top: 12px; }
+  #dailyScreen .duo { margin-top: 14px; } #dailyScreen .duo button { aspect-ratio: 1 / .9; } #dailyScreen .duo button b { font-size: 64px; }
+}
 .pg .spads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 280px; margin-top: 22px; }
 .pg .spads i { aspect-ratio: 1; border-radius: 10px; background: var(--c); box-shadow: inset 0 0 0 1.5px rgba(22,21,20,.18); transition: transform .08s, filter .08s; }
 .pg .spads i.hit { transform: scale(.84); filter: brightness(1.3); }
@@ -757,6 +817,52 @@ body.playing { background: var(--cream); }
     <p class="status" id="songStatus"></p>
   </div>
   <div class="band two"><button id="songSend" type="button"><b>Envoyer</b></button><button class="lnk" id="songKeep" type="button">Garder</button></div>
+</div>
+<!-- Défis du jour (solo) : le même prout mystère et le même duel pour tous, chaque jour (RPC daily_get / daily_answer) -->
+<div class="screen pg" id="dailyScreen" hidden role="dialog" aria-label="Défis du jour">
+  <section class="dv" data-v="home">
+    <div class="mid">
+      <p class="lab" id="dDay"></p>
+      <div class="huge">Défis du jour</div>
+      <button class="drow" id="dGoM" type="button"><span class="t"><b>Prout mystère</b><small>D’où vient ce prout ?</small></span><span class="dtag" id="dTagM"></span></button>
+      <button class="drow" id="dGoD" type="button"><span class="t"><b>Duel du jour</b><small>Lequel est le meilleur ?</small></span><span class="dtag" id="dTagD"></span></button>
+      <p class="lab" id="dStreak"></p>
+      <p class="status" id="dStatus"></p>
+    </div>
+  </section>
+  <section class="dv" data-v="myst" hidden>
+    <div class="mid">
+      <div class="huge">D’où vient ce prout ?</div>
+      <button class="ear" id="dEar" type="button" aria-label="Écouter"></button>
+    </div>
+    <div class="choices" id="dChoices"></div>
+  </section>
+  <section class="dv" data-v="mystEnd" hidden>
+    <div class="mid">
+      <div class="huge xl" id="dVerdict"></div>
+      <p class="sub" id="dTruth"></p>
+      <div class="bars" id="dBarsM"></div>
+      <p class="lab say" id="dSayM"></p>
+    </div>
+    <div class="band two"><button id="dShareM" type="button"><b>Partager</b></button><button class="lnk" id="dNextM" type="button">Continuer</button></div>
+  </section>
+  <section class="dv" data-v="duel" hidden>
+    <div class="mid">
+      <div class="huge">Lequel est le meilleur ?</div>
+      <div class="duo"><button id="dPadA" type="button"><span>À ma gauche</span><b>A</b></button><button id="dPadB" type="button"><span>À ma droite</span><b>B</b></button></div>
+    </div>
+    <div class="band hint" id="dHint"><p>Écoute les deux, puis vote</p></div>
+    <div class="band two vote" id="dVote" hidden><button id="dVoteA" type="button"><b>Le A</b></button><button id="dVoteB" type="button"><b>Le B</b></button></div>
+  </section>
+  <section class="dv" data-v="duelEnd" hidden>
+    <div class="mid">
+      <div class="huge xl" id="dPct"></div>
+      <p class="sub" id="dLine"></p>
+      <div class="bars" id="dBarsD"></div>
+      <p class="lab say" id="dSayD"></p>
+    </div>
+    <div class="band two"><button id="dShareD" type="button"><b>Partager</b></button><button class="lnk" id="dNextD" type="button">Continuer</button></div>
+  </section>
 </div>
 <div class="screen ls" id="songsScreen" hidden role="dialog" aria-label="Mes musiques">
   <h2>MES MUSIQUES</h2>
@@ -1367,7 +1473,7 @@ body.playing { background: var(--cream); }
     };
     vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard);
   })();
-  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen', 'nudgeScreen', 'songScreen', 'songsScreen'].forEach(function (id) { $(id).hidden = true; }); if (cap) capStop(true); if (songRun) songStop(); }
+  function closeScreens() { screenOpen = false; ['menuScreen', 'scoreScreen', 'boardScreen', 'pubScreen', 'countryScreen', 'groupsScreen', 'gformScreen', 'groupScreen', 'medalsScreen', 'shareScreen', 'musicScreen', 'padScreen', 'cutScreen', 'inviteScreen', 'nudgeScreen', 'songScreen', 'songsScreen', 'dailyScreen'].forEach(function (id) { $(id).hidden = true; }); if (cap) capStop(true); if (songRun) songStop(); dStop(); }
   // One « ‹ » back button at the top left of every retro screen (the score screen keeps Valider / Jeter only).
   var BACK = {
     boardScreen: function () { closeScreens(); },
@@ -1379,6 +1485,7 @@ body.playing { background: var(--cream); }
     padScreen: function () { openMusic(); },
     songScreen: function () { var sv = songSaved; song = null; if (sv) openSongs(); else openMusic(); },
     songsScreen: function () { openMusic(); },
+    dailyScreen: function () { if (dView !== 'home') { blip(440, .06); dShow('home'); } else if (dFrom === 'medals') openMedals(); else openGroups(); },
     gformScreen: function () { openGroups(); },
     groupScreen: function () { groupBack(); },
     medalsScreen: function () { if (xTab !== 'home') { xTab = 'home'; renderExploits(); } else closeScreens(); },
@@ -1893,10 +2000,10 @@ body.playing { background: var(--cream); }
 
   // --- remote playback (cached) ---
   var remoteBufs = {};
-  function playRemote(row) {
+  function playRemote(row, hold) { // hold (facultatif) : un objet qui reçoit la source en cours, pour pouvoir la couper
     var go = function (buf) {
       var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = .55;
-      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration); return buf.duration;
+      s.connect(g); g.connect(master); s.start(); keepAudio(buf.duration); if (hold) hold.src = s; return buf.duration;
     };
     if (remoteBufs[row.id]) return Promise.resolve(go(remoteBufs[row.id]));
     if (!row.path) return Promise.reject(new Error('pas encore écoutable')); // ancien dépôt en attente du robot (voir top_prouts)
@@ -2300,7 +2407,7 @@ body.playing { background: var(--cream); }
     if (myGroups.length) { ghead(box, T('TES GROUPES')); myGroups.forEach(function (g) { box.appendChild(groupCard(g)); }); } // les groupes d'abord (Noa, 30/12)
     ghead(box, T('ENTRE POTES'));
     games().forEach(function (gm) { box.appendChild(gameCard('', gm[1], gm[2], '', false, function () { pickGame(gm); })); });
-    ghead(box, T('EN SOLO')); box.appendChild(musicCard());
+    ghead(box, T('EN SOLO')); box.appendChild(dailyCard()); box.appendChild(musicCard());
   }
   function openGroups() {
     if (!online()) { note(T('Les groupes arrivent avec le classement en ligne')); return; }
@@ -2334,6 +2441,145 @@ body.playing { background: var(--cream); }
   }
   function savePads() { try { localStorage.setItem('proutbox.pads', JSON.stringify(pads)); } catch (e) {} }
   function padPlay(c) { if (recording || !unlockAudio()) return; if (c.kind === 'rec') playRecording(c.rec).catch(function () {}); else playPreset(c.id); }
+  // ───────── Défis du jour, en solo (décision de Noa du 30/12/2026) ─────────
+  // Deux jeux par jour, les mêmes pour tous, tirés par le serveur : le PROUT MYSTÈRE (on écoute, on devine le pays
+  // parmi quatre, un seul essai) et le DUEL DU JOUR (deux prouts, on vote). Le serveur ne dit rien du prout avant la
+  // réponse, et ne donne que des pourcentages (jamais un nombre de réponses ; `alone` quand on est le seul).
+  var DLY = null, dView = 'home', dFrom = null, dHeard = {}, dBusy = false;
+  function dailyCard() { var done = X.daily === today(); return gameCard('', T('DÉFIS DU JOUR'), T('PROUT MYSTÈRE ET DUEL DU JOUR'), done ? T('FAIT') : T('À FAIRE'), done, function () { blip(660, .06); openDaily('games'); }); }
+  function dShow(v) {
+    dStop(); dView = v; Array.prototype.forEach.call(document.querySelectorAll('#dailyScreen .dv'), function (x) { x.hidden = x.dataset.v !== v; });
+    if (v === 'home') dPaintHome();
+    if (v === 'mystEnd') fitWord($('dVerdict')); if (v === 'duelEnd') fitWord($('dPct')); // « ¡ACERTASTE! » sortait d'un écran de 320 px
+  }
+  function dGap(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+  function dStreakNow() { var st = X.dstreak; if (!st || !DLY || !DLY.day) return 0; var g = dGap(st.day, DLY.day); return g === 0 || g === 1 ? st.n : 0; }
+  // les deux jeux du jour sont faits : le défi du jour compte (médailles, point orange du Menu) et la série avance
+  function dailySync() {
+    if (!DLY || !DLY.day) return;
+    var games = ['mystery', 'duel'].filter(function (k) { return DLY[k]; });
+    if (!games.length || !games.every(function (k) { return DLY[k].done; })) return;
+    var st = X.dstreak, patch = {};
+    if (!st || st.day !== DLY.day) patch.dstreak = { day: DLY.day, n: st && dGap(st.day, DLY.day) === 1 ? st.n + 1 : 1 };
+    if (X.daily !== today()) { patch.daily = today(); patch.dailyCount = (X.dailyCount || 0) + 1; }
+    if (patch.dstreak || patch.daily) exploit(patch);
+  }
+  function dailyLoad() {
+    return rpc('daily_get', { p_device: device }).then(function (j) {
+      DLY = j && j.day ? j : null; dailySync();
+      $('dStatus').textContent = DLY ? '' : T('PAS DE DÉFI AUJOURD’HUI, REVIENS DEMAIN');
+      if (dView === 'home') dPaintHome();
+    }).catch(function (e) { // pas de message technique du serveur ici : hors ligne, ou « reviens plus tard »
+      $('dStatus').textContent = /Failed to fetch|NetworkError|Load failed/i.test((e && e.message) || '') ? T('HORS LIGNE') : T('DÉFIS INDISPONIBLES POUR L’INSTANT, REVIENS PLUS TARD');
+    });
+  }
+  function openDaily(from) {
+    if (!online()) { note(T('Les défis du jour arrivent avec le classement en ligne')); return; }
+    dFrom = from || null; closeScreens(); openScreen('dailyScreen'); dShow('home');
+    $('dStatus').textContent = DLY ? '' : T('CHARGEMENT…'); dailyLoad();
+  }
+  function dPaintHome() {
+    var day = ''; try { day = new Date().toLocaleDateString(LANG, { day: 'numeric', month: 'long' }); } catch (e) {}
+    $('dDay').textContent = T('Aujourd’hui') + (day ? ' · ' + day : '');
+    [['mystery', 'dTagM', 'dGoM'], ['duel', 'dTagD', 'dGoD']].forEach(function (p) {
+      var g = DLY && DLY[p[0]], t = $(p[1]);
+      t.textContent = !DLY ? '' : !g ? T('Demain') : g.done ? T('Fait') : T('À faire'); t.classList.toggle('ok', !!(g && g.done));
+      $(p[2]).disabled = !g;
+    });
+    var n = dStreakNow(); $('dStreak').textContent = n >= 2 ? P(n, '{0} jour de suite', '{0} jours de suite') : '';
+  }
+  var dNow = null; // le son en cours : un nouveau son coupe le précédent (au duel, A et B ne doivent pas se superposer)
+  function dStop() { if (!dNow) return; var n = dNow; dNow = null; n.dead = true; try { if (n.src) n.src.stop(); } catch (e) {} n.el.classList.remove('on'); }
+  function dPlay(p, el) {
+    if (!p || !unlockAudio()) return;
+    dStop(); var me = { el: el }; dNow = me; el.classList.add('on');
+    playRemote({ id: 'daily:' + p.path, path: p.path }, me).then(function (d) {
+      if (me.dead) { try { me.src.stop(); } catch (e) {} return; } // un autre son a démarré pendant le chargement
+      setTimeout(function () { if (dNow === me) { dNow = null; el.classList.remove('on'); } }, d * 1000);
+    }).catch(function () { if (dNow === me) dNow = null; el.classList.remove('on'); note(T('LECTURE IMPOSSIBLE')); });
+  }
+  function dBar(box, label, pct, good, mine) {
+    var d = document.createElement('div'), sp = document.createElement('span'), b = document.createElement('b');
+    d.className = 'dbar' + (good ? ' good' : ''); b.textContent = label; d.appendChild(sp); d.appendChild(b);
+    if (mine) { var u = document.createElement('u'); u.textContent = T('TOI'); d.appendChild(u); }
+    if (pct != null) { var em = document.createElement('em'); em.textContent = pct + ' %'; d.appendChild(em); setTimeout(function () { sp.style.width = pct + '%'; }, 60); }
+    box.appendChild(d);
+  }
+  function dAnswer(game, choice) {
+    if (dBusy || !DLY) return; dBusy = true;
+    rpc('daily_answer', { p_device: device, p_game: game, p_choice: choice, p_day: DLY.day }).then(function (j) {
+      dBusy = false;
+      if (!j || !j[game] || !j[game].done) throw new Error('réponse non enregistrée');
+      DLY = j; dailySync(); if (game === 'mystery') dEndM(true); else dEndD(true);
+    }).catch(function (e) { dBusy = false; note(friendly(e)); dShow('home'); dailyLoad(); }); // par exemple minuit est passé : on recharge le défi du jour
+  }
+  function dShare(txt, say) {
+    if (navigator.share) navigator.share({ text: txt }).then(function () { say.textContent = T('ENVOYÉ !'); }, function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { say.textContent = T('COPIÉ, COLLE-LE DANS UN MESSAGE'); }, function () {});
+  }
+  var D_LINK = 'https://proutbox.com';
+  // le prout mystère
+  function dOpenM() {
+    var m = DLY && DLY.mystery; if (!m) return;
+    if (m.done) { dEndM(false); return; }
+    var box = $('dChoices'); box.innerHTML = '';
+    m.options.forEach(function (cc) {
+      var b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b');
+      b.type = 'button'; i.textContent = flag(cc); i.setAttribute('aria-hidden', 'true'); n.textContent = countryName(cc); b.appendChild(i); b.appendChild(n);
+      b.addEventListener('click', function () { dAnswer('mystery', cc); });
+      box.appendChild(b);
+    });
+    dShow('myst');
+  }
+  function dEndM(fresh) {
+    var m = DLY.mystery, box = $('dBarsM'); box.innerHTML = '';
+    $('dVerdict').textContent = m.correct ? T('Trouvé !') : T('Raté.');
+    $('dTruth').textContent = (m.correct ? T('Quel nez.') + ' ' : '') + T('Ce prout vient d’ici : {0}.', countryName(m.answer));
+    if (m.alone || !m.pct) $('dSayM').textContent = T('TU ES LE PREMIER À RÉPONDRE AUJOURD’HUI');
+    else { $('dSayM').textContent = ''; m.options.slice().sort(function (a, b) { return (m.pct[b] || 0) - (m.pct[a] || 0); }).forEach(function (cc) { dBar(box, flag(cc) + '  ' + countryName(cc), m.pct[cc] || 0, cc === m.answer, cc === m.choice); }); }
+    if (fresh) { if (m.correct) jingle(); else blip(180, .3, .08); }
+    dShow('mystEnd');
+  }
+  $('dEar').addEventListener('click', function () { if (DLY && DLY.mystery) dPlay(DLY.mystery.prout, $('dEar')); });
+  $('dShareM').addEventListener('click', function () {
+    var m = DLY && DLY.mystery; if (!m) return;
+    dShare(m.correct ? T('Prout mystère du jour : trouvé. Et toi, tu devines d’où il vient ? {0}', D_LINK) : T('Prout mystère du jour : raté. Et toi, tu devines d’où il vient ? {0}', D_LINK), $('dSayM'));
+  });
+  // le duel du jour : le vote n'apparaît qu'après avoir écouté les deux
+  function dOpenD() {
+    var d = DLY && DLY.duel; if (!d) return;
+    if (d.done) { dEndD(false); return; }
+    dHeard = {}; $('dHint').hidden = false; $('dVote').hidden = true; dShow('duel');
+  }
+  function dEndD(fresh) {
+    var d = DLY.duel, box = $('dBarsD'), mine = d.pct ? d.pct[d.choice] || 0 : 0, alone = d.alone || !d.pct; box.innerHTML = '';
+    $('dPct').textContent = alone ? T('Premier !') : mine + ' %';
+    $('dLine').textContent = alone ? T('Tu es le premier à voter aujourd’hui. Reviens voir ce qu’en pensent les autres.') : mine >= 50 ? T('ont voté comme toi. Tu as l’oreille du peuple.') : T('ont voté comme toi. Tu as des goûts à part.');
+    var pa = alone ? null : d.pct.a || 0, pb = alone ? null : d.pct.b || 0;
+    dBar(box, 'A · ' + proutName(d.a.title, d.a.species), pa, !alone && pa >= pb, d.choice === 'a');
+    dBar(box, 'B · ' + proutName(d.b.title, d.b.species), pb, !alone && pb > pa, d.choice === 'b');
+    $('dSayD').textContent = '';
+    if (fresh) jingle();
+    dShow('duelEnd');
+  }
+  [['a', 'dPadA'], ['b', 'dPadB']].forEach(function (p) {
+    $(p[1]).addEventListener('click', function () {
+      var d = DLY && DLY.duel; if (!d) return;
+      dPlay(d[p[0]], $(p[1])); dHeard[p[0]] = true;
+      if (dHeard.a && dHeard.b) { $('dHint').hidden = true; $('dVote').hidden = false; }
+    });
+  });
+  $('dVoteA').addEventListener('click', function () { dAnswer('duel', 'a'); });
+  $('dVoteB').addEventListener('click', function () { dAnswer('duel', 'b'); });
+  $('dShareD').addEventListener('click', function () {
+    var d = DLY && DLY.duel; if (!d) return; var k = d.choice === 'a' ? 'A' : 'B';
+    dShare(d.alone || !d.pct ? T('Duel du jour : j’ai voté {0}. Et toi ? {1}', k, D_LINK) : T('Duel du jour : j’ai voté {0}, comme {1} % des joueurs. Et toi ? {2}', k, d.pct[d.choice] || 0, D_LINK), $('dSayD'));
+  });
+  $('dGoM').addEventListener('click', function () { blip(660, .06); dOpenM(); });
+  $('dGoD').addEventListener('click', function () { blip(660, .06); dOpenD(); });
+  $('dNextM').addEventListener('click', function () { blip(520, .06); dShow('home'); });
+  $('dNextD').addEventListener('click', function () { blip(520, .06); dShow('home'); });
+
   function musicCard() {
     if (musicOpen()) return gameCard('', T('BOÎTE À MUSIQUE'), T('HUIT PADS, UN PROUT PAR PAD'), musicSeen() ? '' : T('NOUVEAU'), false, openMusic);
     return gameCard('', T('BOÎTE À MUSIQUE'), T('GARDE {0} PROUTS POUR LA DÉBLOQUER', MUSIC_AT), T('VERROUILLÉ') + ' · ' + musicCount() + ' / ' + MUSIC_AT, true);
@@ -3107,12 +3353,12 @@ body.playing { background: var(--cream); }
     var t2 = document.createElement('small'); t2.textContent = p + ' PP' + (rk.next ? T(' · {0} PP AVANT {1}', rk.next[0] - p, T(rk.next[1])) : T(' · TITRE MAXIMAL')); box.appendChild(t2);
     box.appendChild(bar(rk.next ? p - rk.from : 1, rk.next ? rk.next[0] - rk.from : 1));
     if (xTab === 'missions') {
-      var theme = themeOfDay(), done = X.daily === today();
+      var done = X.daily === today(); // les défis du jour sont maintenant les deux jeux en solo (prout mystère, duel)
       var card = document.createElement('div'); card.className = 'defi';
-      var h = document.createElement('h3'); h.textContent = T('🌞 DÉFI DU JOUR'); card.appendChild(h);
-      var pp = document.createElement('p'); pp.textContent = T('THÈME : {0}', T(theme)) + (done ? T(' · FAIT ✓') : T(' · UN NOUVEAU THÈME CHAQUE JOUR')); card.appendChild(pp);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pxbtn' + (done ? ' dim' : ''); b.textContent = done ? T('● Refaire') : T('● Enregistrer');
-      b.addEventListener('click', function () { recContext = { kind: 'daily', theme: theme }; closeScreens(); note(T('Défi du jour : {0} — à toi !', T(theme))); setTimeout(function () { if (!recording) startRec(); }, 500); });
+      var h = document.createElement('h3'); h.textContent = T('DÉFIS DU JOUR'); card.appendChild(h);
+      var pp = document.createElement('p'); pp.textContent = T('PROUT MYSTÈRE ET DUEL DU JOUR') + (done ? T(' · FAIT ✓') : T(' · À FAIRE')); card.appendChild(pp);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pxbtn' + (done ? ' dim' : ''); b.textContent = done ? T('● Revoir') : T('● Jouer');
+      b.addEventListener('click', function () { blip(660, .06); openDaily('medals'); });
       card.appendChild(b);
       if (remindPlugin()) { // app iPhone : le joueur peut demander un rappel chaque jour (notification locale à 18 h 30)
         var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rem'; rm.textContent = remindOn() ? T('Rappel activé · arrêter') : T('Me le rappeler chaque jour');
