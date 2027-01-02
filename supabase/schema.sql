@@ -1243,3 +1243,263 @@ grant execute on function admin_legacy(uuid, int) to anon, authenticated;
 grant execute on function admin_repath(uuid, text, uuid, text) to anon, authenticated;
 grant execute on function admin_mature(uuid) to anon, authenticated;
 grant execute on function rotate_device(uuid, uuid) to anon, authenticated;
+
+-- ═════════════════════════════════════════════════════════════════════════
+--  DÉFIS DU JOUR (31/12/2026) : deux jeux en solo, un tirage par jour (à l'heure de Paris), le même pour tous.
+--    1. PROUT MYSTÈRE : on écoute un prout du classement et on devine son pays parmi quatre. Un seul essai.
+--    2. DUEL DU JOUR  : deux prouts, A et B ; on vote pour le meilleur.
+--  Que des ajouts : aucune table, colonne ni fonction existante n'est touchée.
+--
+--  Le tirage (`daily`) se fait tout seul au premier appel du jour. Prouts retenus : en ligne (approuvés, non masqués)
+--  et écoutables par tous (même règle que top_prouts : jamais un ancien chemin qui commence par l'identifiant de son
+--  auteur). Un prout déjà sorti dans les 30 derniers jours n'est repris que s'il n'en reste pas d'autre.
+--  Avant d'avoir répondu, l'app ne reçoit que de quoi jouer (le chemin du son, les quatre pays) : ni pays, ni titre,
+--  ni auteur, ni identifiant du prout. Après : la bonne réponse, les prouts, et les résultats en pourcentages
+--  seulement. Jamais un nombre de réponses (décision de Noa du 30/12/2026), juste `alone` quand on est le seul.
+--  Garde-fous, comme pour les votes : appareil enregistré (_seen), quota par adresse (200 réponses par jour), et les
+--  pourcentages ne comptent que les appareils connus depuis une heure (_trusted), plus la réponse de celui qui regarde.
+--  Limite connue : le chemin du son figure aussi dans top_prouts, un tricheur peut donc y retrouver le pays ; et un
+--  appareil jetable peut répondre pour voir la solution. Il n'y a rien à gagner côté serveur.
+-- ═════════════════════════════════════════════════════════════════════════
+
+-- Le tirage : une ligne par jour. Pas de clé étrangère vers `prouts` : un prout tiré peut être supprimé par son auteur
+-- ou masqué dans la journée ; son jeu est alors retiré (s'il n'a pas encore de réponse) ou absent jusqu'au lendemain,
+-- et la ligne garde la mémoire de ce qui est déjà sorti.
+create table if not exists daily (
+  day          date primary key,            -- le jour, à l'heure de Paris
+  mystery_id   uuid,                        -- le prout mystère
+  mystery_opts text[],                      -- les 4 pays proposés (le bon et 3 autres), dans l'ordre d'affichage, figé
+  duel_a       uuid,                        -- les deux prouts du duel
+  duel_b       uuid,
+  created_at   timestamptz not null default now()
+);
+alter table daily enable row level security;
+
+-- Les réponses : une par appareil, par jour et par jeu.
+create table if not exists daily_answers (
+  day        date not null,
+  game       text not null check (game in ('mystery', 'duel')),
+  device_id  uuid not null,
+  choice     text not null,                 -- 'mystery' : un des 4 codes pays ; 'duel' : 'a' ou 'b'
+  created_at timestamptz not null default now(),
+  primary key (day, game, device_id)
+);
+alter table daily_answers enable row level security;
+
+-- ---------- fonctions internes (jamais exposées à la clé publique) ----------
+
+-- le jour en cours, à l'heure de Paris
+create or replace function _daily_day() returns date
+language sql stable set search_path = public as $$
+  select (now() at time zone 'Europe/Paris')::date;
+$$;
+
+-- un prout peut-il servir de défi ? En ligne, avec un pays, et un fichier que tout le monde peut écouter.
+create or replace function _daily_ok(p prouts) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(p.approved and not p.hidden and p.country ~ '^[A-Z]{2}$' and p.path not like p.device_id::text || '/%', false);
+$$;
+
+-- Les prouts qui peuvent servir, avec leur « fraîcheur » ; le tirage prend la plus petite d'abord, au hasard dedans.
+--   0 = pas sorti depuis 30 jours ; 1 = déjà sorti, dans la moitié la plus ancienne ; 2 = dans la moitié la plus
+--   récente ; 3 = déjà pris aujourd'hui par l'autre jeu.
+-- (Avec peu de prouts, tout est vite « déjà sorti » : on pioche alors au hasard parmi les plus anciens, ce qui évite
+--  de resservir un prout de la veille comme de rejouer les mêmes trios dans le même ordre.)
+create or replace function _daily_pool(p_day date) returns table (id uuid, country text, tier int)
+language sql stable security definer set search_path = public as $$
+  with used as (
+    select x.id, max(d.day) as last
+    from daily d cross join lateral (values (d.mystery_id), (d.duel_a), (d.duel_b)) as x(id)
+    where d.day between p_day - 30 and p_day and x.id is not null
+    group by x.id
+  )
+  select p.id, p.country,
+         case when u.last is null then 0
+              when u.last = p_day then 3
+              else (ntile(2) over (partition by (u.last < p_day) order by u.last, random()))::int end
+  from prouts p left join used u on u.id = p.id
+  where _daily_ok(p);
+$$;
+
+-- un jeu du tirage est-il jouable ? (ses prouts sont toujours en ligne ; le pays du mystère est bien parmi les 4)
+create or replace function _daily_live(d daily, p_game text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(case p_game
+    when 'mystery' then exists (select 1 from prouts p where p.id = d.mystery_id and _daily_ok(p) and p.country = any (d.mystery_opts))
+    when 'duel' then d.duel_a <> d.duel_b
+                 and exists (select 1 from prouts p where p.id = d.duel_a and _daily_ok(p))
+                 and exists (select 1 from prouts p where p.id = d.duel_b and _daily_ok(p))
+    end, false);
+$$;
+
+-- Le tirage du jour, fait au premier appel. Deux appels en même temps : le second attend le premier (la ligne du jour
+-- est verrouillée) et repart avec le même tirage. Un jeu qui n'a pas pu être tiré (pas assez de prouts) reste vide et
+-- sera retenté à l'appel suivant ; un jeu dont un prout a disparu est retiré tant que personne n'y a répondu.
+create or replace function _daily_row(p_day date) returns daily
+language plpgsql security definer set search_path = public as $$
+declare d daily; v_m uuid; v_c text; v_opts text[]; v_ids uuid[];
+begin
+  select t.* into d from daily t where t.day = p_day;
+  if _daily_live(d, 'mystery') and _daily_live(d, 'duel') then return d; end if;  -- tous les appels, sauf le premier du jour
+
+  insert into daily (day) values (p_day) on conflict (day) do nothing;
+  select t.* into d from daily t where t.day = p_day for update;
+
+  if not _daily_live(d, 'mystery') and not exists (select 1 from daily_answers x where x.day = p_day and x.game = 'mystery') then
+    -- le prout : d'abord les plus « frais », et parmi eux un pays au hasard puis un prout de ce pays
+    -- (sans cela, le pays qui a le plus de prouts serait la bonne réponse un jour sur deux)
+    select q.id, q.country into v_m, v_c from (
+      select o.id, o.country, o.tier, row_number() over (partition by o.tier, o.country order by random()) as rn
+      from _daily_pool(p_day) o
+    ) q order by q.tier, q.rn, random() limit 1;
+    if v_m is not null then
+      -- les 3 mauvais pays : de préférence des pays qui ont des prouts en ligne, sinon pris dans une petite liste
+      select array_agg(z.c order by random()) into v_opts from (
+        select v_c as c
+        union all
+        (select w.c from (
+           select y.c, min(y.pri) as pri from (
+             select distinct p.country as c, 0 as pri from prouts p where p.approved and not p.hidden
+             union all
+             select unnest(array['FR','US','ES','GB','DE','IT','BE','CH','CA','MX','FI','JP','BR']), 1
+           ) y where y.c <> v_c group by y.c
+         ) w order by w.pri, random() limit 3)
+      ) z;
+      update daily t set mystery_id = v_m, mystery_opts = v_opts where t.day = p_day;
+    end if;
+  end if;
+
+  if not _daily_live(d, 'duel') and not exists (select 1 from daily_answers x where x.day = p_day and x.game = 'duel') then
+    -- deux prouts différents ; le mystère du jour vient d'être écrit : il a la pire fraîcheur et n'est pris qu'en dernier recours
+    select array_agg(q.id) into v_ids from (select o.id from _daily_pool(p_day) o order by o.tier, random() limit 2) q;
+    if coalesce(array_length(v_ids, 1), 0) = 2 then
+      update daily t set duel_a = v_ids[1], duel_b = v_ids[2] where t.day = p_day;
+    end if;
+  end if;
+
+  select t.* into d from daily t where t.day = p_day;
+  return d;
+end $$;
+
+-- Les résultats d'un jeu en pourcentages entiers dont la somme fait 100 (méthode du plus fort reste), dans l'ordre des
+-- choix proposés. Ne comptent que les appareils connus depuis une heure, plus celui qui regarde. Aucun nombre ne sort.
+create or replace function _daily_pct(p_day date, p_game text, p_opts text[], p_device uuid) returns json
+language sql stable security definer set search_path = public as $$
+  with o as (select t.opt, t.ord from unnest(p_opts) with ordinality as t(opt, ord)),
+  c as (
+    select o.opt, o.ord,
+           (select count(*) from daily_answers a
+            where a.day = p_day and a.game = p_game and a.choice = o.opt
+              and (a.device_id = p_device or _trusted(a.device_id, interval '1 hour')))::int as c
+    from o
+  ),
+  b as (select c.opt, c.ord, c.c, (sum(c.c) over ())::int as n from c),
+  r as (
+    select b.opt, b.ord, b.n, (100 * b.c) / b.n as base,
+           row_number() over (order by (100 * b.c) % b.n desc, b.c desc, b.ord) as rk,
+           100 - sum((100 * b.c) / b.n) over () as rest
+    from b where b.n > 0
+  )
+  select json_build_object(
+    'pct',   (select json_object_agg(r.opt, r.base + case when r.rk <= r.rest then 1 else 0 end order by r.ord) from r),
+    'alone', (select max(r.n) = 1 from r));
+$$;
+
+-- ce qu'on dit d'un prout : son chemin seulement tant que le joueur n'a pas répondu, sa fiche ensuite
+create or replace function _daily_card(p prouts, p_open boolean) returns json
+language sql stable set search_path = public as $$
+  select case when p_open
+    then json_build_object('path', p.path, 'id', p.id, 'title', p.title, 'species', p.species, 'initials', p.initials, 'country', p.country)
+    else json_build_object('path', p.path) end;
+$$;
+
+-- L'état des deux jeux pour un appareil. Un jeu absent (pas assez de prouts, ou prout disparu) vaut null.
+create or replace function _daily_state(p_device uuid, d daily) returns json
+language plpgsql security definer set search_path = public as $$
+declare m prouts; a prouts; b prouts; v_choice text; r json; j_m json; j_d json;
+begin
+  if d.day is null then return null; end if;
+
+  select p.* into m from prouts p where p.id = d.mystery_id and _daily_ok(p) and p.country = any (d.mystery_opts);
+  if m.id is not null then
+    select x.choice into v_choice from daily_answers x where x.day = d.day and x.game = 'mystery' and x.device_id = p_device;
+    if v_choice is null then
+      j_m := json_build_object('done', false, 'prout', _daily_card(m, false), 'options', to_json(d.mystery_opts));
+    else
+      r := _daily_pct(d.day, 'mystery', d.mystery_opts, p_device);
+      j_m := json_build_object('done', true, 'prout', _daily_card(m, true), 'options', to_json(d.mystery_opts),
+                               'choice', v_choice, 'answer', m.country, 'correct', v_choice = m.country,
+                               'pct', r->'pct', 'alone', r->'alone');
+    end if;
+  end if;
+
+  select p.* into a from prouts p where p.id = d.duel_a and _daily_ok(p);
+  select p.* into b from prouts p where p.id = d.duel_b and _daily_ok(p);
+  if a.id is not null and b.id is not null and a.id <> b.id then
+    v_choice := null;
+    select x.choice into v_choice from daily_answers x where x.day = d.day and x.game = 'duel' and x.device_id = p_device;
+    if v_choice is null then
+      j_d := json_build_object('done', false, 'a', _daily_card(a, false), 'b', _daily_card(b, false));
+    else
+      r := _daily_pct(d.day, 'duel', array['a', 'b'], p_device);
+      j_d := json_build_object('done', true, 'a', _daily_card(a, true), 'b', _daily_card(b, true),
+                               'choice', v_choice, 'pct', r->'pct', 'alone', r->'alone');
+    end if;
+  end if;
+
+  return json_build_object('day', d.day, 'mystery', j_m, 'duel', j_d);
+end $$;
+
+-- ---------- API ----------
+
+-- Les défis du jour pour cet appareil (p_device peut être null : on reçoit alors de quoi jouer, sans réponse).
+--   { "day": "2026-12-31",
+--     "mystery": { "done": false, "prout": { "path": "…" }, "options": ["FI","FR","MX","US"] },
+--     "duel":    { "done": false, "a": { "path": "…" }, "b": { "path": "…" } } }
+-- Après réponse (done = true) : "prout" / "a" / "b" portent aussi id, title, species, initials, country ; s'ajoutent
+-- "choice", "pct" (pourcentages par choix, somme 100), "alone", et pour le mystère "answer" et "correct".
+create or replace function daily_get(p_device uuid) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  return _daily_state(p_device, _daily_row(_daily_day()));
+end $$;
+
+-- Répondre : p_game = 'mystery' (p_choice = un des 4 pays) ou 'duel' (p_choice = 'a' ou 'b'). Une seule réponse par
+-- jour et par jeu : la suivante ne change rien et renvoie l'état, comme daily_get. p_day (facultatif) : le jour reçu
+-- de daily_get ; s'il n'est plus le jour en cours (minuit est passé entre l'écoute et la réponse), la réponse est
+-- refusée au lieu de compter pour un défi que le joueur n'a pas entendu.
+create or replace function daily_answer(p_device uuid, p_game text, p_choice text, p_day date default null) returns json
+language plpgsql security definer set search_path = public as $$
+declare v_day date := _daily_day(); d daily; v_choice text;
+begin
+  if p_device is null then raise exception 'appareil manquant'; end if;
+  if p_game is null or p_game not in ('mystery', 'duel') then raise exception 'jeu inconnu'; end if;
+  if p_day is not null and p_day <> v_day then raise exception 'défi terminé'; end if;
+  perform _daily_row(v_day);                                             -- fait le tirage s'il n'existe pas encore
+  select t.* into d from daily t where t.day = v_day for share;         -- et le fige le temps d'écrire la réponse
+  if not _daily_live(d, p_game) then raise exception 'pas de défi aujourd''hui'; end if;
+  if p_game = 'mystery' then
+    v_choice := upper(trim(coalesce(p_choice, '')));
+    if not (v_choice = any (d.mystery_opts)) then raise exception 'choix invalide'; end if;
+  else
+    v_choice := lower(trim(coalesce(p_choice, '')));
+    if v_choice not in ('a', 'b') then raise exception 'choix invalide'; end if;
+  end if;
+  if not exists (select 1 from daily_answers x where x.day = v_day and x.game = p_game and x.device_id = p_device) then
+    perform _seen(p_device);
+    if not _ip_hit('daily', 200) then raise exception 'trop de réponses aujourd''hui'; end if;
+    insert into daily_answers (day, game, device_id, choice) values (v_day, p_game, p_device, v_choice) on conflict do nothing;
+  end if;
+  return _daily_state(p_device, d);
+end $$;
+
+revoke execute on function _daily_day() from public, anon, authenticated;
+revoke execute on function _daily_ok(prouts) from public, anon, authenticated;
+revoke execute on function _daily_pool(date) from public, anon, authenticated;
+revoke execute on function _daily_live(daily, text) from public, anon, authenticated;
+revoke execute on function _daily_row(date) from public, anon, authenticated;
+revoke execute on function _daily_pct(date, text, text[], uuid) from public, anon, authenticated;
+revoke execute on function _daily_card(prouts, boolean) from public, anon, authenticated;
+revoke execute on function _daily_state(uuid, daily) from public, anon, authenticated;
+grant execute on function daily_get(uuid) to anon, authenticated;
+grant execute on function daily_answer(uuid, text, text, date) to anon, authenticated;
