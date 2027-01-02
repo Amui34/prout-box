@@ -34,7 +34,7 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 - [x] Mini-jeux refaits (on touche un jeu puis on choisit le groupe, « Tes groupes » en haut, jeux empilés), prout du jour sans thème, Top prouts proposé après un prout de groupe, nouvel imitateur (on imite le prout d'un pote) : sur le web (31/12). Pas encore sur iPhone.
 - [ ] [APP-01] Version 1.5.2 pour l'iPhone : tout ce qui n'est que sur le web, plus le lien d'invitation qui ouvre l'app. Attend l'accord de Noa. Avant de soumettre : vérifier l'anglais, l'espagnol et le petit écran, refaire les captures des mini-jeux.
 - [ ] [APP-02] Essai à deux vrais téléphones des mini-jeux et de l'imitateur (jusqu'ici testés avec de faux groupes). Si les pourcentages de l'imitateur sont trop faciles, durcir la mesure.
-- [ ] [APP-03] Défis du jour en solo : prout mystère (deviner le pays) et duel du jour (voter, pourcentage seul). Écrits dans l'app en local et essayés avec un faux serveur (01/01/2027) ; la partie base est prête et testée. Reste : Noa se reconnecte à Supabase dans Chrome pour que j'applique la base, essai avec de vrais prouts, puis « mets en ligne ».
+- [ ] [APP-03] Défis du jour en solo : prout mystère (deviner le pays) et duel du jour (voter, pourcentage seul). Dans l'app en local ; base appliquée le 02/01/2027 et vérifiée avec le vrai tirage et les vrais sons. Reste : le « mets en ligne » de Noa pour le web ; sur iPhone avec la 1.5.2.
 - [ ] [APP-04] Notifications de groupe (« Tom a prouté, fais mieux »). Hypothèse : c'est ce qui manque pour que les groupes vivent. Indicateur : prouts envoyés dans les groupes (0 aujourd'hui). Attend la clé de notifications Apple (Noa) et le feu vert pour la base ; iPhone seulement.
 - [ ] [APP-05] Rappel du défi du jour : écrit mais éteint. À décider : le retirer, ou le rallumer avec les nouveaux défis.
 - [x] [APP-06] Les 4 derniers prouts de la maison (extraits 28, 09, 39, 41) : publiés le 02/01/2027.
@@ -54,7 +54,8 @@ Rangé dans `marketing/` et non dans `docs/` : dans ce projet, `docs/` est le si
 ## Actions de Noa (pas à pas)
 - [ ] Essayer les mini-jeux et l'imitateur (simulateur ou proutbox.com/app sur ton téléphone), idéalement à deux, et dire si ça te va.
 - [x] Accord pour la 1.5.2 et pour la base : donné le 31/12/2026.
-- [ ] Se reconnecter à Supabase dans Chrome (onglet « Sign in », « Continue with GitHub »), puis me dire « c'est bon » : j'applique la base des défis du jour.
+- [x] Se reconnecter à Supabase dans Chrome : fait le 02/01/2027, base des défis du jour appliquée.
+- [ ] Dire « mets en ligne » pour que les défis du jour arrivent sur proutbox.com/app.
 - [ ] (02/01/2027 : Noa dit avoir tout rempli chez Apple ; la signature est encore refusée, il reste la vérification par Apple. Me transmettre tout e-mail d'Apple à ce sujet.) BLOQUANT pour la 1.5.2 : finir la migration du compte Apple vers « Organisation » (developer.apple.com/account › « Poursuivre la migration » : nom légal de la société et numéro D-U-N-S). Tant qu'elle est en cours, Apple ne signe plus aucune app. Une fois terminée, dis-le-moi et j'envoie la 1.5.2.
 - [ ] Notifications : créer la clé sur developer.apple.com › Certificates, IDs & Profiles › Keys › « + » › cocher « Apple Push Notifications service », télécharger le fichier (une seule fois possible) et me donner son identifiant.
 - [ ] Sur un vrai iPhone : toucher « Noter Prout Box » dans le Menu, et s'envoyer une invitation pour voir si l'image de Prout Box s'affiche à côté du message.
