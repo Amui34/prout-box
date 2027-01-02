@@ -586,5 +586,6 @@
   "À ma gauche": "On my left",
   "Écoute les deux, puis vote": "Listen to both, then vote",
   "● Jouer": "● Play",
-  "● Revoir": "● See again"
+  "● Revoir": "● See again",
+  "DÉFIS INDISPONIBLES POUR L’INSTANT, REVIENS PLUS TARD": "CHALLENGES UNAVAILABLE RIGHT NOW, COME BACK LATER"
 };

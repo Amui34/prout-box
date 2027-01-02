@@ -36,5 +36,5 @@ try {
     const d = new Date(p.created_at);
     console.log(`- ${p.initials} ${p.country}${p.city ? ' · ' + p.city : ''} · ${p.species || '?'} · score ${p.jury} · ${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${p.votes} vote(s)${p.reports ? ' · ⚠ ' + p.reports + ' signalement(s)' : ''}${p.approved ? ' · en ligne' : ' · EN ATTENTE'}${p.hidden ? ' · masqué' : ''}`);
   }
-  console.log('\nJuger : https://amui34.github.io/prout-box/admin.html');
+  console.log('\nJuger : https://proutbox.com/admin.html');
 } catch (e) { console.log('modération indisponible :', e.message); }

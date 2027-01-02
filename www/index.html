@@ -2469,7 +2469,9 @@ body.playing { background: var(--cream); }
       DLY = j && j.day ? j : null; dailySync();
       $('dStatus').textContent = DLY ? '' : T('PAS DE DÉFI AUJOURD’HUI, REVIENS DEMAIN');
       if (dView === 'home') dPaintHome();
-    }).catch(function (e) { $('dStatus').textContent = friendly(e); });
+    }).catch(function (e) { // pas de message technique du serveur ici : hors ligne, ou « reviens plus tard »
+      $('dStatus').textContent = /Failed to fetch|NetworkError|Load failed/i.test((e && e.message) || '') ? T('HORS LIGNE') : T('DÉFIS INDISPONIBLES POUR L’INSTANT, REVIENS PLUS TARD');
+    });
   }
   function openDaily(from) {
     if (!online()) { note(T('Les défis du jour arrivent avec le classement en ligne')); return; }

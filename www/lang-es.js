@@ -586,5 +586,6 @@
   "À ma gauche": "A mi izquierda",
   "Écoute les deux, puis vote": "Escucha los dos y vota",
   "● Jouer": "● Jugar",
-  "● Revoir": "● Ver otra vez"
+  "● Revoir": "● Ver otra vez",
+  "DÉFIS INDISPONIBLES POUR L’INSTANT, REVIENS PLUS TARD": "RETOS NO DISPONIBLES POR AHORA, VUELVE MÁS TARDE"
 };
